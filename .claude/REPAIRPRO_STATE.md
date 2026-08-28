@@ -524,3 +524,18 @@ traffic for all the tests above. Confirmed working this session.
 ## Resume Keyword
 
 REPAIRPRO-CONTINUE
+
+## Version Control
+
+Repo was not under git at the start of this session (`git status` failed with
+"not a git repository"). User asked to `git init` + commit. Added a
+`.gitignore` first (`node_modules/`, `.env`, `.env.local`, `*.log`,
+`.DS_Store`) — none existed before, and `backend/.env`/root `.env` contain real
+secrets (DB password, JWT secret) that must never be committed. Verified via
+`git diff --cached --name-only` that no `.env` or `node_modules` paths were
+staged before committing. Root commit `111cced` — 62 files, everything through
+the PHASE 4 vertical-config work (backend + frontend + this state file). Root-
+level stale duplicate files and `mnt/user-data/outputs/...` (see "Audit
+findings" above) were committed as-is, matching `CLAUDE.md`'s "leave them,
+they're dead weight pending cleanup" guidance — not excluded, not cleaned up,
+just present in history now like they were on disk.
