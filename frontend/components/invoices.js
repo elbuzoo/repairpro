@@ -1,0 +1,393 @@
+/**
+ * RepairPro - Invoices View
+ */
+import { api, formatCurrency, formatDate, statusBadge, toast, openModal, closeModal, pluralTerm, terms } from '../app.js';
+
+export async function render(container) {
+  container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
+
+  let filterStatus = '';
+  let search = '';
+
+  async function loadAndRender() {
+    let data;
+    try {
+      const params = new URLSearchParams({ limit: 100 });
+      if (filterStatus) params.append('status', filterStatus);
+      if (search)       params.append('search', search);
+      data = await api(`/invoices?${params}`);
+    } catch (err) {
+      container.innerHTML = `<div class="alert alert-danger">${err.message}</div>`; return;
+    }
+
+    const invoices = data.data || [];
+    const totalAR  = invoices.filter(i => ['sent','overdue','partial'].includes(i.status))
+                             .reduce((s,i) => s + Number(i.amount_due), 0);
+
+    container.innerHTML = `
+      <div class="page-header">
+        <div>
+          <h2>${pluralTerm('invoice')}</h2>
+          <p>${invoices.length} invoice${invoices.length !== 1 ? 's' : ''} · AR: <strong>${formatCurrency(totalAR)}</strong></p>
+        </div>
+        <button class="btn btn-primary" id="new-inv-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New ${terms.invoice}
+        </button>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="form-input" id="inv-search" placeholder="Search by invoice # or customer…" value="${search}">
+          </div>
+          <select class="form-select" id="inv-status-filter" style="width:auto;">
+            <option value="">All Statuses</option>
+            ${['draft','sent','paid','partial','overdue','void'].map(s =>
+              `<option value="${s}" ${filterStatus===s?'selected':''}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`
+            ).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Invoice #</th>
+                <th>Customer</th>
+                <th>Work Order</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Total</th>
+                <th>Balance</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${invoices.length === 0
+                ? `<tr><td colspan="9"><div class="empty-state">
+                    <div class="empty-state-icon">📄</div>
+                    <h3>No invoices yet</h3>
+                    <p>Create your first invoice to start billing.</p>
+                   </div></td></tr>`
+                : invoices.map(inv => `
+                    <tr>
+                      <td class="td-mono td-primary">${inv.invoice_number}</td>
+                      <td>${inv.customer_name}</td>
+                      <td class="td-mono" style="color:var(--gray-500);">${inv.order_number || '—'}</td>
+                      <td style="color:var(--gray-500);">${formatDate(inv.issue_date)}</td>
+                      <td style="color:${new Date(inv.due_date) < new Date() && inv.status !== 'paid' ? 'var(--red-600)' : 'var(--gray-500)'};">${formatDate(inv.due_date)}</td>
+                      <td class="td-mono">${formatCurrency(inv.total)}</td>
+                      <td class="td-mono ${inv.amount_due > 0 ? 'priority-urgent' : ''}">${formatCurrency(inv.amount_due)}</td>
+                      <td>${statusBadge(inv.status)}</td>
+                      <td>
+                        <div style="display:flex;gap:6px;">
+                          <button class="btn btn-secondary btn-xs view-inv-btn" data-id="${inv.id}">View</button>
+                          ${inv.status !== 'paid' && inv.status !== 'void' ? `<button class="btn btn-success btn-xs pay-inv-btn" data-id="${inv.id}">Pay</button>` : ''}
+                          <a href="http://localhost:3001/api/invoices/${inv.id}/pdf" target="_blank" class="btn btn-secondary btn-xs">PDF</a>
+                        </div>
+                      </td>
+                    </tr>`).join('')
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    // Events
+    let st;
+    container.querySelector('#inv-search').addEventListener('input', (e) => {
+      clearTimeout(st); st = setTimeout(() => { search = e.target.value; loadAndRender(); }, 350);
+    });
+    container.querySelector('#inv-status-filter').addEventListener('change', (e) => {
+      filterStatus = e.target.value; loadAndRender();
+    });
+    container.querySelector('#new-inv-btn').addEventListener('click', openNewInvoiceModal);
+    container.querySelectorAll('.view-inv-btn').forEach(b => b.addEventListener('click', () => openInvoiceDetail(b.dataset.id)));
+    container.querySelectorAll('.pay-inv-btn').forEach(b => b.addEventListener('click', () => openPaymentModal(b.dataset.id)));
+  }
+
+  // ── New Invoice Modal ────────────────────────────────────────────────────────
+  async function openNewInvoiceModal() {
+    openModal(`New ${terms.invoice}`, `<div class="loading-state"><div class="spinner"></div></div>`, { size: 'lg' });
+    try {
+      const [{ data: customers }, { data: workOrders }, { data: inventory }] = await Promise.all([
+        api('/customers?limit=200'),
+        api('/work-orders?limit=200'),
+        api('/inventory')
+      ]);
+
+      const today = new Date().toISOString().split('T')[0];
+      const due14 = new Date(Date.now() + 14*86400000).toISOString().split('T')[0];
+
+      let lineItems = [{ description: 'Labor', item_type: 'labor', quantity: 1, unit_price: 85.00 }];
+
+      const body = document.getElementById('modal-body');
+
+      function renderItems() {
+        const sub = lineItems.reduce((s,i) => s + (i.quantity * i.unit_price), 0);
+        const tax = sub * 0.08;
+        body.querySelector('#inv-items-body').innerHTML = lineItems.map((item, idx) => `
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px;">
+            <input class="form-input" style="margin:0;" placeholder="Description" value="${item.description}"
+              data-idx="${idx}" data-field="description">
+            <select class="form-select" style="margin:0;" data-idx="${idx}" data-field="item_type">
+              ${['part','labor','service','other'].map(t => `<option value="${t}" ${item.item_type===t?'selected':''}>${t}</option>`).join('')}
+            </select>
+            <input class="form-input" style="margin:0;" type="number" min="0.01" step="0.01" placeholder="Qty" value="${item.quantity}"
+              data-idx="${idx}" data-field="quantity">
+            <input class="form-input" style="margin:0;" type="number" min="0" step="0.01" placeholder="Unit Price" value="${item.unit_price}"
+              data-idx="${idx}" data-field="unit_price">
+            <button class="btn btn-danger btn-xs rm-item" data-idx="${idx}">&times;</button>
+          </div>
+        `).join('') + `
+          <hr class="divider" style="margin:12px 0;">
+          <div style="display:flex;justify-content:flex-end;flex-direction:column;align-items:flex-end;gap:4px;">
+            <div class="inv-total-row" style="width:240px;"><span>Subtotal</span><span class="td-mono">${formatCurrency(sub)}</span></div>
+            <div class="inv-total-row" style="width:240px;"><span>Tax (8%)</span><span class="td-mono">${formatCurrency(tax)}</span></div>
+            <div class="inv-total-row grand" style="width:240px;"><span>Total</span><span class="td-mono">${formatCurrency(sub + tax)}</span></div>
+          </div>`;
+
+        body.querySelectorAll('[data-field]').forEach(el => {
+          el.addEventListener('input', (e) => {
+            const idx = parseInt(e.target.dataset.idx);
+            const field = e.target.dataset.field;
+            lineItems[idx][field] = field === 'quantity' || field === 'unit_price' ? parseFloat(e.target.value) || 0 : e.target.value;
+            renderItems();
+          });
+        });
+
+        body.querySelectorAll('.rm-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            lineItems.splice(parseInt(btn.dataset.idx), 1);
+            renderItems();
+          });
+        });
+      }
+
+      body.innerHTML = `
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">${terms.customer} *</label>
+            <select class="form-select" id="inv-customer" required>
+              <option value="">Select customer…</option>
+              ${customers.map(c => `<option value="${c.id}">${c.first_name} ${c.last_name}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">${terms.workOrder} (optional)</label>
+            <select class="form-select" id="inv-wo">
+              <option value="">None</option>
+              ${workOrders.map(w => `<option value="${w.id}">${w.order_number} — ${w.customer_name}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Issue Date</label>
+            <input type="date" class="form-input" id="inv-issue" value="${today}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Due Date</label>
+            <input type="date" class="form-input" id="inv-due" value="${due14}">
+          </div>
+        </div>
+
+        <div style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-weight:600;font-size:14px;">Line Items</div>
+          <button class="btn btn-secondary btn-sm" id="add-line-btn">+ Add Line</button>
+        </div>
+        <div id="inv-items-body"></div>
+
+        <div class="form-group" style="margin-top:16px;">
+          <label class="form-label">Notes (visible on invoice)</label>
+          <textarea class="form-textarea" id="inv-notes" rows="2"></textarea>
+        </div>
+
+        <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
+          <button class="btn btn-secondary" id="inv-cancel">Cancel</button>
+          <button class="btn btn-primary" id="inv-create">Create ${terms.invoice}</button>
+        </div>
+      `;
+
+      renderItems();
+
+      body.querySelector('#add-line-btn').addEventListener('click', () => {
+        lineItems.push({ description: '', item_type: 'part', quantity: 1, unit_price: 0 });
+        renderItems();
+      });
+
+      body.querySelector('#inv-cancel').addEventListener('click', closeModal);
+      body.querySelector('#inv-create').addEventListener('click', async () => {
+        const customerId = body.querySelector('#inv-customer').value;
+        if (!customerId) { toast('Please select a customer.', 'error'); return; }
+        if (lineItems.length === 0) { toast('Add at least one line item.', 'error'); return; }
+
+        try {
+          await api('/invoices', {
+            method: 'POST',
+            body: JSON.stringify({
+              customer_id:   customerId,
+              work_order_id: body.querySelector('#inv-wo').value || null,
+              issue_date:    body.querySelector('#inv-issue').value,
+              due_date:      body.querySelector('#inv-due').value,
+              items:         lineItems,
+              notes:         body.querySelector('#inv-notes').value.trim()
+            })
+          });
+          toast('Invoice created.');
+          closeModal();
+          loadAndRender();
+        } catch (err) { toast(err.message, 'error'); }
+      });
+
+    } catch (err) {
+      document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+    }
+  }
+
+  // ── Invoice Detail ───────────────────────────────────────────────────────────
+  async function openInvoiceDetail(invId) {
+    openModal(terms.invoice, `<div class="loading-state"><div class="spinner"></div></div>`, { size: 'lg' });
+    try {
+      const inv = await api(`/invoices/${invId}`);
+      document.getElementById('modal-title').textContent = inv.invoice_number;
+      const body = document.getElementById('modal-body');
+
+      body.innerHTML = `
+        <div class="invoice-header">
+          <div>
+            <div style="font-size:13px;color:var(--gray-500);">Bill To</div>
+            <div style="font-weight:700;font-size:16px;">${inv.customer_name}</div>
+            <div style="font-size:13px;color:var(--gray-600);">${inv.customer_phone || ''}</div>
+            <div style="font-size:13px;color:var(--gray-600);">${inv.customer_email || ''}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:13px;color:var(--gray-500);">Invoice #</div>
+            <div style="font-family:var(--font-mono);font-weight:700;">${inv.invoice_number}</div>
+            <div style="font-size:13px;color:var(--gray-500);margin-top:4px;">Issue: ${formatDate(inv.issue_date)}</div>
+            <div style="font-size:13px;color:var(--gray-500);">Due: ${formatDate(inv.due_date)}</div>
+            <div style="margin-top:6px;">${statusBadge(inv.status)}</div>
+          </div>
+        </div>
+
+        <table style="margin-bottom:20px;">
+          <thead><tr><th>Description</th><th>Type</th><th>Qty</th><th style="text-align:right;">Unit</th><th style="text-align:right;">Total</th></tr></thead>
+          <tbody>
+            ${inv.items.map(item => `
+              <tr>
+                <td>${item.description}</td>
+                <td><span class="badge badge-gray">${item.item_type}</span></td>
+                <td>${item.quantity}</td>
+                <td class="td-mono" style="text-align:right;">${formatCurrency(item.unit_price)}</td>
+                <td class="td-mono" style="text-align:right;">${formatCurrency(item.total)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+
+        <div style="display:flex;justify-content:flex-end;margin-bottom:20px;">
+          <div style="min-width:260px;">
+            <div class="inv-total-row"><span>Subtotal</span><span class="td-mono">${formatCurrency(inv.subtotal)}</span></div>
+            ${inv.discount_amount > 0 ? `<div class="inv-total-row"><span>Discount</span><span class="td-mono">-${formatCurrency(inv.discount_amount)}</span></div>` : ''}
+            <div class="inv-total-row"><span>Tax (${(inv.tax_rate*100).toFixed(0)}%)</span><span class="td-mono">${formatCurrency(inv.tax_amount)}</span></div>
+            <div class="inv-total-row grand"><span>Total</span><span class="td-mono">${formatCurrency(inv.total)}</span></div>
+            <div class="inv-total-row"><span style="color:var(--gray-500);">Paid</span><span class="td-mono" style="color:var(--green-600);">-${formatCurrency(inv.amount_paid)}</span></div>
+            <div class="inv-total-row ${inv.amount_due > 0 ? 'balance-due' : ''}">
+              <span>${inv.amount_due > 0 ? 'Balance Due' : 'Paid in Full'}</span>
+              <span class="td-mono">${inv.amount_due > 0 ? formatCurrency(inv.amount_due) : '✓'}</span>
+            </div>
+          </div>
+        </div>
+
+        ${inv.payments.length ? `
+          <div style="margin-bottom:20px;">
+            <div style="font-weight:600;font-size:14px;margin-bottom:8px;">Payment History</div>
+            ${inv.payments.map(p => `
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gray-100);font-size:13.5px;">
+                <span style="color:var(--gray-600);">${formatDate(p.payment_date)} · ${p.payment_method.replace('_',' ')}</span>
+                <span class="td-mono" style="color:var(--green-700);font-weight:600;">${formatCurrency(p.amount)}</span>
+              </div>`).join('')}
+          </div>` : ''}
+
+        <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
+          <a href="http://localhost:3001/api/invoices/${invId}/pdf" target="_blank" class="btn btn-secondary">
+            📄 Download PDF
+          </a>
+          ${inv.status !== 'paid' && inv.status !== 'void' ? `
+            <button class="btn btn-primary" id="inv-pay-btn">Record Payment</button>` : ''}
+          <button class="btn btn-secondary" onclick="document.getElementById('modal-overlay').style.display='none'">Close</button>
+        </div>
+      `;
+
+      body.querySelector('#inv-pay-btn')?.addEventListener('click', () => { closeModal(); openPaymentModal(invId); });
+    } catch (err) {
+      document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+    }
+  }
+
+  // ── Record Payment Modal ─────────────────────────────────────────────────────
+  async function openPaymentModal(invId) {
+    const inv = await api(`/invoices/${invId}`);
+    const body = openModal(`Record ${terms.payment}`, `
+      <div class="form-group">
+        <label class="form-label">${terms.invoice}</label>
+        <div style="font-family:var(--font-mono);font-weight:700;">${inv.invoice_number} — Balance Due: ${formatCurrency(inv.amount_due)}</div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">${terms.payment} Method *</label>
+          <select class="form-select" id="pm-method">
+            <option value="cash">Cash</option>
+            <option value="credit_card">Credit Card</option>
+            <option value="debit_card">Debit Card</option>
+            <option value="bank_transfer">Bank Transfer</option>
+            <option value="check">Check</option>
+            <option value="mobile">Mobile Payment</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Amount *</label>
+          <input type="number" class="form-input" id="pm-amount" value="${Number(inv.amount_due).toFixed(2)}" step="0.01" min="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">${terms.payment} Date</label>
+          <input type="date" class="form-input" id="pm-date" value="${new Date().toISOString().split('T')[0]}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reference # (optional)</label>
+          <input class="form-input" id="pm-ref" placeholder="Check #, transaction ID…">
+        </div>
+      </div>
+      <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
+        <button class="btn btn-secondary" id="pm-cancel">Cancel</button>
+        <button class="btn btn-success" id="pm-save">Record Payment</button>
+      </div>
+    `, { size: 'sm' });
+
+    body.querySelector('#pm-cancel').addEventListener('click', closeModal);
+    body.querySelector('#pm-save').addEventListener('click', async () => {
+      const amount = parseFloat(body.querySelector('#pm-amount').value);
+      if (!amount || amount <= 0) { toast('Enter a valid amount.', 'error'); return; }
+      try {
+        await api('/payments', {
+          method: 'POST',
+          body: JSON.stringify({
+            invoice_id:       invId,
+            payment_method:   body.querySelector('#pm-method').value,
+            amount,
+            payment_date:     body.querySelector('#pm-date').value,
+            reference_number: body.querySelector('#pm-ref').value.trim() || null
+          })
+        });
+        toast('Payment recorded.');
+        closeModal();
+        loadAndRender();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  }
+
+  await loadAndRender();
+}

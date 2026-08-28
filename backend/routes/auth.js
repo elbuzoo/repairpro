@@ -1,0 +1,230 @@
+/**
+ * RepairPro - Auth Routes
+ * POST /api/auth/login
+ * POST /api/auth/refresh
+ * GET  /api/auth/me
+ * POST /api/auth/logout
+ */
+
+import { Router } from 'express';
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+import { query, transaction } from '../services/db.js';
+import { authenticate, JWT_SECRET } from '../middleware/auth.js';
+import { TARGET_BUSINESS_TYPES, getVerticalConfig } from '../config/verticals/index.js';
+
+const router = Router();
+
+const ALLOWED_BUSINESS_TYPES = TARGET_BUSINESS_TYPES;
+const ALLOWED_LANGUAGES = ['en', 'es'];
+
+// ── Signup ─────────────────────────────────────────────────────────────────────
+router.post('/signup', async (req, res, next) => {
+  try {
+    const {
+      company_name, first_name, last_name, email, password,
+      business_type = 'appliance_repair', language = 'en',
+      currency = 'USD', timezone = 'America/New_York'
+    } = req.body;
+
+    if (!company_name || !first_name || !last_name || !email || !password) {
+      return res.status(400).json({ error: 'Company name, first name, last name, email, and password are required.' });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+    }
+    if (!ALLOWED_BUSINESS_TYPES.includes(business_type)) {
+      return res.status(400).json({ error: 'Invalid business type.' });
+    }
+    if (!ALLOWED_LANGUAGES.includes(language)) {
+      return res.status(400).json({ error: 'Invalid language.' });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+    const [existing] = await query('SELECT id FROM users WHERE email = ?', [normalizedEmail]);
+    if (existing.length) {
+      return res.status(409).json({ error: 'An account with this email already exists.' });
+    }
+
+    const [adminRoleRows] = await query('SELECT id FROM roles WHERE name = ?', ['admin']);
+    if (!adminRoleRows.length) {
+      return res.status(500).json({ error: 'Admin role is not configured.' });
+    }
+    const adminRoleId = adminRoleRows[0].id;
+
+    const passwordHash = await bcrypt.hash(password, 10);
+
+    const userId = await transaction(async (conn) => {
+      const [companyResult] = await conn.execute(
+        `INSERT INTO companies (name, currency, timezone, business_type, language)
+         VALUES (?, ?, ?, ?, ?)`,
+        [company_name, currency, timezone, business_type, language]
+      );
+      const companyId = companyResult.insertId;
+
+      const [userResult] = await conn.execute(
+        `INSERT INTO users (company_id, role_id, first_name, last_name, email, password_hash)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [companyId, adminRoleId, first_name, last_name, normalizedEmail, passwordHash]
+      );
+
+      const vertical = getVerticalConfig(business_type);
+      for (const c of vertical.defaultSeed.categories) {
+        await conn.execute(
+          'INSERT INTO appliance_categories (company_id, name, icon) VALUES (?, ?, ?)',
+          [companyId, c.name, c.icon || null]
+        );
+      }
+      for (const s of vertical.defaultSeed.statuses) {
+        await conn.execute(
+          'INSERT INTO repair_statuses (company_id, name, display_name, color, sort_order) VALUES (?, ?, ?, ?, ?)',
+          [companyId, s.name, s.displayName, s.color || null, s.sortOrder || 0]
+        );
+      }
+
+      return userResult.insertId;
+    });
+
+    const [rows] = await query(
+      `SELECT u.id, u.company_id, u.first_name, u.last_name, u.email,
+              r.name AS role, r.permissions,
+              c.name AS company_name
+       FROM users u
+       JOIN roles r ON r.id = u.role_id
+       JOIN companies c ON c.id = u.company_id
+       WHERE u.id = ?`,
+      [userId]
+    );
+    const user = rows[0];
+
+    const payload = { userId: user.id, companyId: user.company_id, role: user.role };
+    const accessToken  = jwt.sign(payload, JWT_SECRET, { expiresIn: '8h' });
+    const refreshToken = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: '30d' });
+
+    const refreshHash = await bcrypt.hash(refreshToken, 10);
+    await query('UPDATE users SET refresh_token_hash = ? WHERE id = ?', [refreshHash, user.id]);
+
+    res.status(201).json({
+      accessToken,
+      refreshToken,
+      user: {
+        id:          user.id,
+        firstName:   user.first_name,
+        lastName:    user.last_name,
+        email:       user.email,
+        role:        user.role,
+        permissions: user.permissions,
+        companyId:   user.company_id,
+        companyName: user.company_name
+      }
+    });
+  } catch (err) { next(err); }
+});
+
+// ── Login ──────────────────────────────────────────────────────────────────────
+router.post('/login', async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required.' });
+    }
+
+    const [rows] = await query(
+      `SELECT u.id, u.company_id, u.first_name, u.last_name, u.email,
+              u.password_hash, u.is_active,
+              r.name AS role, r.permissions,
+              c.name AS company_name
+       FROM users u
+       JOIN roles r ON r.id = u.role_id
+       JOIN companies c ON c.id = u.company_id
+       WHERE u.email = ?`,
+      [email.toLowerCase().trim()]
+    );
+
+    const user = rows[0];
+    if (!user || !user.is_active) {
+      return res.status(401).json({ error: 'Invalid credentials.' });
+    }
+
+    const valid = await bcrypt.compare(password, user.password_hash);
+    if (!valid) {
+      return res.status(401).json({ error: 'Invalid credentials.' });
+    }
+
+    // Update last_login_at
+    await query('UPDATE users SET last_login_at = NOW() WHERE id = ?', [user.id]);
+
+    const payload = { userId: user.id, companyId: user.company_id, role: user.role };
+    const accessToken  = jwt.sign(payload, JWT_SECRET, { expiresIn: '8h' });
+    const refreshToken = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: '30d' });
+
+    // Store hashed refresh token
+    const refreshHash = await bcrypt.hash(refreshToken, 10);
+    await query('UPDATE users SET refresh_token_hash = ? WHERE id = ?', [refreshHash, user.id]);
+
+    res.json({
+      accessToken,
+      refreshToken,
+      user: {
+        id:          user.id,
+        firstName:   user.first_name,
+        lastName:    user.last_name,
+        email:       user.email,
+        role:        user.role,
+        permissions: user.permissions,
+        companyId:   user.company_id,
+        companyName: user.company_name
+      }
+    });
+  } catch (err) { next(err); }
+});
+
+// ── Refresh Token ──────────────────────────────────────────────────────────────
+router.post('/refresh', async (req, res, next) => {
+  try {
+    const { refreshToken } = req.body;
+    if (!refreshToken) return res.status(400).json({ error: 'Refresh token required.' });
+
+    const decoded = jwt.verify(refreshToken, JWT_SECRET);
+
+    const [rows] = await query(
+      'SELECT id, refresh_token_hash, is_active FROM users WHERE id = ?',
+      [decoded.userId]
+    );
+    const user = rows[0];
+    if (!user || !user.is_active) return res.status(401).json({ error: 'Invalid token.' });
+
+    const valid = await bcrypt.compare(refreshToken, user.refresh_token_hash || '');
+    if (!valid) return res.status(401).json({ error: 'Invalid refresh token.' });
+
+    const [fullRows] = await query(
+      `SELECT u.id, u.company_id, r.name AS role FROM users u
+       JOIN roles r ON r.id = u.role_id WHERE u.id = ?`,
+      [user.id]
+    );
+    const payload = { userId: fullRows[0].id, companyId: fullRows[0].company_id, role: fullRows[0].role };
+    const accessToken = jwt.sign(payload, JWT_SECRET, { expiresIn: '8h' });
+    res.json({ accessToken });
+  } catch (err) {
+    if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') {
+      return res.status(401).json({ error: 'Invalid or expired refresh token.' });
+    }
+    next(err);
+  }
+});
+
+// ── Get current user ───────────────────────────────────────────────────────────
+router.get('/me', authenticate, (req, res) => {
+  const { id, company_id, first_name, last_name, email, role, permissions } = req.user;
+  res.json({ id, companyId: company_id, firstName: first_name, lastName: last_name, email, role, permissions });
+});
+
+// ── Logout ─────────────────────────────────────────────────────────────────────
+router.post('/logout', authenticate, async (req, res, next) => {
+  try {
+    await query('UPDATE users SET refresh_token_hash = NULL WHERE id = ?', [req.user.id]);
+    res.json({ message: 'Logged out successfully.' });
+  } catch (err) { next(err); }
+});
+
+export default router;

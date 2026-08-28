@@ -1,0 +1,283 @@
+/**
+ * RepairPro - Customers View
+ */
+import { api, formatCurrency, formatDate, toast, openModal, closeModal, pluralTerm, terms } from '../app.js';
+
+export async function render(container) {
+  container.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>Loading customers…</p></div>`;
+
+  let search = '';
+
+  async function loadAndRender() {
+    let data;
+    try {
+      data = await api(`/customers?search=${encodeURIComponent(search)}&limit=50`);
+    } catch (err) {
+      container.innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+      return;
+    }
+
+    const rows = data.data || [];
+
+    container.innerHTML = `
+      <div class="page-header">
+        <div>
+          <h2>${pluralTerm('customer')}</h2>
+          <p>${data.total ?? rows.length} registered customers</p>
+        </div>
+        <button class="btn btn-primary" id="add-customer-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add ${terms.customer}
+        </button>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="form-input" id="customer-search" placeholder="Search by name, email, phone…" value="${search}">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>City</th>
+                <th>Orders</th>
+                <th>Balance Due</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.length === 0
+                ? `<tr><td colspan="7"><div class="empty-state">
+                    <div class="empty-state-icon">👥</div>
+                    <h3>No customers yet</h3>
+                    <p>Add your first customer to get started.</p>
+                   </div></td></tr>`
+                : rows.map(c => `
+                  <tr>
+                    <td>
+                      <div class="td-primary">${c.first_name} ${c.last_name}</div>
+                    </td>
+                    <td style="color:var(--gray-600);">${c.phone || '—'}</td>
+                    <td style="color:var(--gray-600);">${c.email || '—'}</td>
+                    <td style="color:var(--gray-500);">${c.city || '—'}</td>
+                    <td class="td-mono" style="text-align:center;">${c.total_orders || 0}</td>
+                    <td class="td-mono ${c.balance_due > 0 ? 'priority-urgent' : ''}">${formatCurrency(c.balance_due)}</td>
+                    <td>
+                      <div style="display:flex;gap:6px;">
+                        <button class="btn btn-secondary btn-xs view-customer-btn" data-id="${c.id}">View</button>
+                        <button class="btn btn-secondary btn-xs edit-customer-btn" data-id="${c.id}"
+                          data-first="${c.first_name}" data-last="${c.last_name}"
+                          data-email="${c.email || ''}" data-phone="${c.phone || ''}"
+                          data-address="${c.address || ''}" data-city="${c.city || ''}"
+                          data-state="${c.state || ''}" data-zip="${c.zip || ''}">
+                          Edit
+                        </button>
+                      </div>
+                    </td>
+                  </tr>`).join('')
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    // ── Event Listeners ──────────────────────────────────────────────────────
+    let searchTimeout;
+    container.querySelector('#customer-search').addEventListener('input', (e) => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => { search = e.target.value; loadAndRender(); }, 350);
+    });
+
+    container.querySelector('#add-customer-btn').addEventListener('click', () => openCustomerForm());
+
+    container.querySelectorAll('.view-customer-btn').forEach(btn => {
+      btn.addEventListener('click', () => openCustomerHistory(btn.dataset.id));
+    });
+
+    container.querySelectorAll('.edit-customer-btn').forEach(btn => {
+      btn.addEventListener('click', () => openCustomerForm(btn.dataset));
+    });
+  }
+
+  // ── Add / Edit Customer Modal ──────────────────────────────────────────────
+  function openCustomerForm(data = null) {
+    const isEdit = !!data?.id;
+    const body = openModal(isEdit ? `Edit ${terms.customer}` : `New ${terms.customer}`, `
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">First Name *</label>
+          <input class="form-input" id="cf-first" value="${data?.first || data?.['data-first'] || ''}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name *</label>
+          <input class="form-input" id="cf-last" value="${data?.last || data?.['data-last'] || ''}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input class="form-input" id="cf-phone" value="${data?.phone || data?.['data-phone'] || ''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" id="cf-email" value="${data?.email || data?.['data-email'] || ''}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Street Address</label>
+        <input class="form-input" id="cf-address" value="${data?.address || data?.['data-address'] || ''}">
+      </div>
+      <div class="form-grid-3">
+        <div class="form-group">
+          <label class="form-label">City</label>
+          <input class="form-input" id="cf-city" value="${data?.city || data?.['data-city'] || ''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">State</label>
+          <input class="form-input" id="cf-state" value="${data?.state || data?.['data-state'] || ''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">ZIP</label>
+          <input class="form-input" id="cf-zip" value="${data?.zip || data?.['data-zip'] || ''}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea class="form-textarea" id="cf-notes"></textarea>
+      </div>
+      <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
+        <button class="btn btn-secondary" id="cf-cancel">Cancel</button>
+        <button class="btn btn-primary" id="cf-save">${isEdit ? 'Save Changes' : `Create ${terms.customer}`}</button>
+      </div>
+    `);
+
+    body.querySelector('#cf-cancel').addEventListener('click', closeModal);
+    body.querySelector('#cf-save').addEventListener('click', async () => {
+      const payload = {
+        first_name: body.querySelector('#cf-first').value.trim(),
+        last_name:  body.querySelector('#cf-last').value.trim(),
+        phone:      body.querySelector('#cf-phone').value.trim(),
+        email:      body.querySelector('#cf-email').value.trim(),
+        address:    body.querySelector('#cf-address').value.trim(),
+        city:       body.querySelector('#cf-city').value.trim(),
+        state:      body.querySelector('#cf-state').value.trim(),
+        zip:        body.querySelector('#cf-zip').value.trim(),
+        notes:      body.querySelector('#cf-notes').value.trim(),
+      };
+      if (!payload.first_name || !payload.last_name) {
+        toast('First and last name are required.', 'error'); return;
+      }
+      try {
+        if (isEdit) {
+          await api(`/customers/${data.id}`, { method: 'PUT', body: JSON.stringify(payload) });
+          toast('Customer updated.');
+        } else {
+          await api('/customers', { method: 'POST', body: JSON.stringify(payload) });
+          toast('Customer created.');
+        }
+        closeModal();
+        loadAndRender();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  }
+
+  // ── Customer History Modal ─────────────────────────────────────────────────
+  async function openCustomerHistory(customerId) {
+    openModal(`${terms.customer} Details`, `<div class="loading-state"><div class="spinner"></div></div>`, { size: 'lg' });
+    try {
+      const [cust, history] = await Promise.all([
+        api(`/customers/${customerId}`),
+        api(`/customers/${customerId}/history`)
+      ]);
+
+      document.getElementById('modal-title').textContent = `${cust.first_name} ${cust.last_name}`;
+      const body = document.getElementById('modal-body');
+
+      body.innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+          <div>
+            <div class="form-label" style="margin-bottom:4px;">Contact</div>
+            <div style="font-size:13.5px;color:var(--gray-700);">${cust.phone || '—'}</div>
+            <div style="font-size:13.5px;color:var(--gray-700);">${cust.email || '—'}</div>
+          </div>
+          <div>
+            <div class="form-label" style="margin-bottom:4px;">Address</div>
+            <div style="font-size:13.5px;color:var(--gray-700);">
+              ${[cust.address, cust.city, cust.state, cust.zip].filter(Boolean).join(', ') || '—'}
+            </div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <div class="tab active" data-tab="orders">${pluralTerm('workOrder')} (${history.workOrders.length})</div>
+          <div class="tab" data-tab="invoices">${pluralTerm('invoice')} (${history.invoices.length})</div>
+          <div class="tab" data-tab="appliances">${pluralTerm('appliance')} (${history.appliances.length})</div>
+        </div>
+
+        <div id="history-tab-content">
+          ${renderOrdersTab(history.workOrders)}
+        </div>
+      `;
+
+      body.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          body.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          const tabContent = body.querySelector('#history-tab-content');
+          switch(tab.dataset.tab) {
+            case 'orders':    tabContent.innerHTML = renderOrdersTab(history.workOrders);    break;
+            case 'invoices':  tabContent.innerHTML = renderInvoicesTab(history.invoices);    break;
+            case 'appliances':tabContent.innerHTML = renderAppliancesTab(history.appliances);break;
+          }
+        });
+      });
+    } catch (err) {
+      document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+    }
+  }
+
+  function renderOrdersTab(orders) {
+    if (!orders.length) return `<div class="empty-state"><p>No work orders yet.</p></div>`;
+    return `<table><thead><tr><th>Order #</th><th>Appliance</th><th>Status</th><th>Date</th><th>Value</th></tr></thead>
+    <tbody>${orders.map(o => `<tr>
+      <td class="td-mono td-primary">${o.order_number}</td>
+      <td>${o.appliance || '—'}</td>
+      <td><span class="badge badge-blue">${o.status}</span></td>
+      <td style="color:var(--gray-500);">${formatDate(o.intake_date)}</td>
+      <td class="td-mono">${formatCurrency(o.total_cost)}</td>
+    </tr>`).join('')}</tbody></table>`;
+  }
+
+  function renderInvoicesTab(invoices) {
+    if (!invoices.length) return `<div class="empty-state"><p>No invoices yet.</p></div>`;
+    return `<table><thead><tr><th>Invoice #</th><th>Date</th><th>Total</th><th>Balance</th><th>Status</th></tr></thead>
+    <tbody>${invoices.map(i => `<tr>
+      <td class="td-mono td-primary">${i.invoice_number}</td>
+      <td style="color:var(--gray-500);">${formatDate(i.issue_date)}</td>
+      <td class="td-mono">${formatCurrency(i.total)}</td>
+      <td class="td-mono ${i.amount_due > 0 ? 'priority-urgent' : ''}">${formatCurrency(i.amount_due)}</td>
+      <td><span class="badge badge-blue">${i.status}</span></td>
+    </tr>`).join('')}</tbody></table>`;
+  }
+
+  function renderAppliancesTab(appliances) {
+    if (!appliances.length) return `<div class="empty-state"><p>No appliances registered.</p></div>`;
+    return `<table><thead><tr><th>Category</th><th>Brand / Model</th><th>Serial #</th><th>Warranty</th></tr></thead>
+    <tbody>${appliances.map(a => `<tr>
+      <td>${a.category_name}</td>
+      <td class="td-primary">${a.brand} ${a.model || ''}</td>
+      <td class="td-mono">${a.serial_number || '—'}</td>
+      <td style="color:var(--gray-500);">${a.warranty_expires ? formatDate(a.warranty_expires) : '—'}</td>
+    </tr>`).join('')}</tbody></table>`;
+  }
+
+  await loadAndRender();
+}

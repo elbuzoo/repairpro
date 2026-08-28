@@ -1,0 +1,76 @@
+/**
+ * RepairPro - Payments Routes
+ */
+
+import { Router } from 'express';
+import { authenticate, requirePermission } from '../middleware/auth.js';
+import { query, transaction } from '../services/db.js';
+
+const router = Router();
+router.use(authenticate);
+
+// ── List payments ──────────────────────────────────────────────────────────────
+router.get('/', requirePermission('payments', 'r'), async (req, res, next) => {
+  try {
+    const { page = 1, limit = 25 } = req.query;
+    const offset = (Number(page) - 1) * Number(limit);
+
+    const [rows] = await query(
+      `SELECT p.*, inv.invoice_number, inv.total AS invoice_total,
+              CONCAT(c.first_name,' ',c.last_name) AS customer_name
+       FROM payments p
+       JOIN invoices inv ON inv.id = p.invoice_id
+       JOIN customers c ON c.id = inv.customer_id
+       WHERE p.company_id = ?
+       ORDER BY p.payment_date DESC, p.created_at DESC
+       LIMIT ? OFFSET ?`,
+      [req.user.company_id, Number(limit), offset]
+    );
+    res.json({ data: rows });
+  } catch (err) { next(err); }
+});
+
+// ── Record payment ─────────────────────────────────────────────────────────────
+router.post('/', requirePermission('payments', 'rw'), async (req, res, next) => {
+  try {
+    const { invoice_id, payment_method, amount, reference_number, notes, payment_date } = req.body;
+
+    if (!invoice_id || !payment_method || !amount) {
+      return res.status(400).json({ error: 'Invoice, payment method, and amount are required.' });
+    }
+
+    const [invRows] = await query(
+      'SELECT * FROM invoices WHERE id = ? AND company_id = ?',
+      [invoice_id, req.user.company_id]
+    );
+    if (!invRows.length) return res.status(404).json({ error: 'Invoice not found.' });
+    const inv = invRows[0];
+
+    if (Number(amount) > Number(inv.amount_due)) {
+      return res.status(400).json({ error: 'Payment amount exceeds balance due.' });
+    }
+
+    await transaction(async (conn) => {
+      await conn.execute(
+        `INSERT INTO payments (invoice_id, company_id, payment_method, amount, reference_number, notes, payment_date, created_by)
+         VALUES (?,?,?,?,?,?,?,?)`,
+        [invoice_id, req.user.company_id, payment_method, amount,
+         reference_number || null, notes || null,
+         payment_date || new Date().toISOString().split('T')[0], req.user.id]
+      );
+
+      const newPaid = Number(inv.amount_paid) + Number(amount);
+      const newDue  = Number(inv.total) - newPaid;
+      const newStatus = newDue <= 0 ? 'paid' : 'partial';
+
+      await conn.execute(
+        'UPDATE invoices SET amount_paid = ?, amount_due = ?, status = ? WHERE id = ?',
+        [newPaid, Math.max(0, newDue), newStatus, invoice_id]
+      );
+    });
+
+    res.status(201).json({ message: 'Payment recorded successfully.' });
+  } catch (err) { next(err); }
+});
+
+export default router;

@@ -1,0 +1,414 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ── Models ─────────────────────────────────────────────────────────────────────
+
+model Company {
+  id        Int      @id @default(autoincrement()) @db.UnsignedInt
+  name      String   @db.VarChar(150)
+  address   String?  @db.VarChar(255)
+  city      String?  @db.VarChar(100)
+  state     String?  @db.VarChar(50)
+  zip       String?  @db.VarChar(20)
+  phone     String?  @db.VarChar(30)
+  email     String?  @db.VarChar(150)
+  website   String?  @db.VarChar(200)
+  logoUrl   String?  @map("logo_url") @db.VarChar(500)
+  taxId     String?  @map("tax_id") @db.VarChar(50)
+  taxRate   Decimal  @default(0.0800) @map("tax_rate") @db.Decimal(5, 4)
+  currency  String   @default("USD") @db.Char(3)
+  timezone  String   @default("America/New_York") @db.VarChar(50)
+  businessType String @default("appliance_repair") @map("business_type") @db.VarChar(50)
+  language  String   @default("en") @db.Char(2)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  users               User[]
+  customers           Customer[]
+  technicians         Technician[]
+  applianceCategories ApplianceCategory[]
+  repairStatuses      RepairStatus[]
+  workOrders          WorkOrder[]
+  inventory           Inventory[]
+  invoices            Invoice[]
+  payments            Payment[]
+  settings            Setting[]
+
+  @@map("companies")
+}
+
+model Role {
+  id          Int      @id @default(autoincrement()) @db.UnsignedInt
+  name        String   @unique @db.VarChar(60)
+  displayName String   @map("display_name") @db.VarChar(100)
+  permissions Json
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  users User[]
+
+  @@map("roles")
+}
+
+model User {
+  id               Int       @id @default(autoincrement()) @db.UnsignedInt
+  companyId        Int       @map("company_id") @db.UnsignedInt
+  roleId           Int       @map("role_id") @db.UnsignedInt
+  firstName        String    @map("first_name") @db.VarChar(80)
+  lastName         String    @map("last_name") @db.VarChar(80)
+  email            String    @unique @db.VarChar(150)
+  passwordHash     String    @map("password_hash") @db.VarChar(255)
+  phone            String?   @db.VarChar(30)
+  avatarUrl        String?   @map("avatar_url") @db.VarChar(500)
+  isActive         Int       @default(1) @map("is_active") @db.TinyInt
+  lastLoginAt      DateTime? @map("last_login_at") @db.Timestamp(0)
+  refreshTokenHash String?   @map("refresh_token_hash") @db.VarChar(255)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  role    Role    @relation(fields: [roleId], references: [id])
+
+  technicians        Technician[]
+  createdWorkOrders  WorkOrder[]         @relation("CreatedBy")
+  repairNotes        RepairNote[]
+  inventoryMovements InventoryMovement[]
+  createdInvoices    Invoice[]           @relation("CreatedBy")
+  createdPayments    Payment[]           @relation("CreatedBy")
+
+  @@map("users")
+}
+
+model Customer {
+  id        Int      @id @default(autoincrement()) @db.UnsignedInt
+  companyId Int      @map("company_id") @db.UnsignedInt
+  firstName String   @map("first_name") @db.VarChar(80)
+  lastName  String   @map("last_name") @db.VarChar(80)
+  email     String?  @db.VarChar(150)
+  phone     String?  @db.VarChar(30)
+  address   String?  @db.VarChar(255)
+  city      String?  @db.VarChar(100)
+  state     String?  @db.VarChar(50)
+  zip       String?  @db.VarChar(20)
+  notes     String?  @db.Text
+  isActive  Int      @default(1) @map("is_active") @db.TinyInt
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  appliances Appliance[]
+  workOrders WorkOrder[]
+  invoices   Invoice[]
+
+  @@map("customers")
+}
+
+model Technician {
+  id             Int      @id @default(autoincrement()) @db.UnsignedInt
+  userId         Int?     @map("user_id") @db.UnsignedInt
+  companyId      Int      @map("company_id") @db.UnsignedInt
+  firstName      String   @map("first_name") @db.VarChar(80)
+  lastName       String   @map("last_name") @db.VarChar(80)
+  email          String?  @db.VarChar(150)
+  phone          String?  @db.VarChar(30)
+  specializations Json     @default("[]")
+  commissionRate Decimal  @default(0.0000) @map("commission_rate") @db.Decimal(5, 4)
+  isActive       Int      @default(1) @map("is_active") @db.TinyInt
+  notes          String?  @db.Text
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  workOrders WorkOrder[]
+
+  @@map("technicians")
+}
+
+model ApplianceCategory {
+  id        Int      @id @default(autoincrement()) @db.UnsignedInt
+  companyId Int      @map("company_id") @db.UnsignedInt
+  name      String   @db.VarChar(100)
+  icon      String?  @db.VarChar(50)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+
+  company    Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  appliances Appliance[]
+
+  @@unique([companyId, name], map: "uq_appliance_categories_company_name")
+  @@map("appliance_categories")
+}
+
+model Appliance {
+  id             Int       @id @default(autoincrement()) @db.UnsignedInt
+  customerId     Int       @map("customer_id") @db.UnsignedInt
+  categoryId     Int       @map("category_id") @db.UnsignedInt
+  brand          String    @db.VarChar(100)
+  model          String?   @db.VarChar(150)
+  serialNumber   String?   @map("serial_number") @db.VarChar(100)
+  purchaseDate   DateTime? @map("purchase_date") @db.Date
+  warrantyExpires DateTime? @map("warranty_expires") @db.Date
+  notes          String?   @db.Text
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  customer Customer          @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  category ApplianceCategory @relation(fields: [categoryId], references: [id])
+
+  workOrders WorkOrder[]
+
+  @@map("appliances")
+}
+
+model RepairStatus {
+  id          Int      @id @default(autoincrement()) @db.UnsignedInt
+  companyId   Int      @map("company_id") @db.UnsignedInt
+  name        String   @db.VarChar(60)
+  displayName String   @map("display_name") @db.VarChar(100)
+  color       String?  @default("#6B7280") @db.VarChar(20)
+  sortOrder   Int      @default(0) @map("sort_order") @db.TinyInt
+
+  company    Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  workOrders WorkOrder[]
+
+  @@unique([companyId, name], map: "uq_repair_statuses_company_name")
+  @@map("repair_statuses")
+}
+
+enum Priority {
+  low
+  normal
+  high
+  urgent
+}
+
+model WorkOrder {
+  id                  Int       @id @default(autoincrement()) @db.UnsignedInt
+  orderNumber         String    @map("order_number") @db.VarChar(20)
+  companyId           Int       @map("company_id") @db.UnsignedInt
+  customerId          Int       @map("customer_id") @db.UnsignedInt
+  applianceId         Int?      @map("appliance_id") @db.UnsignedInt
+  technicianId        Int?      @map("technician_id") @db.UnsignedInt
+  statusId            Int       @default(1) @map("status_id") @db.UnsignedInt
+  problemDescription  String    @map("problem_description") @db.Text
+  diagnosis           String?   @db.Text
+  estimatedCost       Decimal   @default(0.00) @map("estimated_cost") @db.Decimal(10, 2)
+  laborCost           Decimal   @default(0.00) @map("labor_cost") @db.Decimal(10, 2)
+  partsCost           Decimal   @default(0.00) @map("parts_cost") @db.Decimal(10, 2)
+  totalCost           Decimal   @default(0.00) @map("total_cost") @db.Decimal(10, 2)
+  intakeDate          DateTime  @map("intake_date") @db.Date
+  estimatedCompletion DateTime? @map("estimated_completion") @db.Date
+  completedDate       DateTime? @map("completed_date") @db.Date
+  priority            Priority  @default(normal)
+  internalNotes       String?   @map("internal_notes") @db.Text
+  customerNotes       String?   @map("customer_notes") @db.Text
+  createdBy           Int?      @map("created_by") @db.UnsignedInt
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt           DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  company    Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer   Customer     @relation(fields: [customerId], references: [id])
+  appliance  Appliance?   @relation(fields: [applianceId], references: [id], onDelete: SetNull)
+  technician Technician?  @relation(fields: [technicianId], references: [id], onDelete: SetNull)
+  status     RepairStatus @relation(fields: [statusId], references: [id])
+  creator    User?        @relation("CreatedBy", fields: [createdBy], references: [id], onDelete: SetNull)
+
+  repairNotes        RepairNote[]
+  inventoryMovements InventoryMovement[]
+  invoices           Invoice[]
+
+  @@unique([companyId, orderNumber], map: "uq_work_orders_company_order_number")
+  @@map("work_orders")
+}
+
+model RepairNote {
+  id                Int      @id @default(autoincrement()) @db.UnsignedInt
+  workOrderId       Int      @map("work_order_id") @db.UnsignedInt
+  userId            Int?     @map("user_id") @db.UnsignedInt
+  note              String   @db.Text
+  isCustomerVisible Int      @default(0) @map("is_customer_visible") @db.TinyInt
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+
+  workOrder WorkOrder @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("repair_notes")
+}
+
+model Inventory {
+  id                 Int      @id @default(autoincrement()) @db.UnsignedInt
+  companyId          Int      @map("company_id") @db.UnsignedInt
+  sku                String?  @db.VarChar(80)
+  name               String   @db.VarChar(200)
+  description        String?  @db.Text
+  category           String?  @db.VarChar(100)
+  brand              String?  @db.VarChar(100)
+  unitCost           Decimal  @default(0.00) @map("unit_cost") @db.Decimal(10, 2)
+  sellPrice          Decimal  @default(0.00) @map("sell_price") @db.Decimal(10, 2)
+  quantityOnHand     Int      @default(0) @map("quantity_on_hand")
+  reorderLevel       Int      @default(5) @map("reorder_level")
+  supplier           String?  @db.VarChar(150)
+  supplierPartNumber String?  @map("supplier_part_number") @db.VarChar(100)
+  location           String?  @db.VarChar(100)
+  isActive           Int      @default(1) @map("is_active") @db.TinyInt
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  movements    InventoryMovement[]
+  invoiceItems InvoiceItem[]
+
+  @@map("inventory")
+}
+
+enum MovementType {
+  in
+  out
+  adjustment
+}
+
+model InventoryMovement {
+  id           Int          @id @default(autoincrement()) @db.UnsignedInt
+  inventoryId  Int          @map("inventory_id") @db.UnsignedInt
+  workOrderId  Int?         @map("work_order_id") @db.UnsignedInt
+  userId       Int?         @map("user_id") @db.UnsignedInt
+  movementType MovementType @map("movement_type")
+  quantity     Int
+  unitCost     Decimal?     @map("unit_cost") @db.Decimal(10, 2)
+  notes        String?      @db.VarChar(255)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamp(0)
+
+  inventory Inventory  @relation(fields: [inventoryId], references: [id])
+  workOrder WorkOrder? @relation(fields: [workOrderId], references: [id], onDelete: SetNull)
+  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("inventory_movements")
+}
+
+enum InvoiceStatus {
+  draft
+  sent
+  paid
+  partial
+  overdue
+  cancelled
+  void
+}
+
+enum DiscountType {
+  percent
+  fixed
+}
+
+model Invoice {
+  id             Int           @id @default(autoincrement()) @db.UnsignedInt
+  invoiceNumber  String        @map("invoice_number") @db.VarChar(20)
+  companyId      Int           @map("company_id") @db.UnsignedInt
+  customerId     Int           @map("customer_id") @db.UnsignedInt
+  workOrderId    Int?          @map("work_order_id") @db.UnsignedInt
+  status         InvoiceStatus @default(draft)
+  issueDate      DateTime      @map("issue_date") @db.Date
+  dueDate        DateTime      @map("due_date") @db.Date
+  subtotal       Decimal       @default(0.00) @db.Decimal(10, 2)
+  taxRate        Decimal       @default(0.0800) @map("tax_rate") @db.Decimal(5, 4)
+  taxAmount      Decimal       @default(0.00) @map("tax_amount") @db.Decimal(10, 2)
+  discountType   DiscountType  @default(fixed) @map("discount_type")
+  discountValue  Decimal       @default(0.00) @map("discount_value") @db.Decimal(10, 2)
+  discountAmount Decimal       @default(0.00) @map("discount_amount") @db.Decimal(10, 2)
+  total          Decimal       @default(0.00) @db.Decimal(10, 2)
+  amountPaid     Decimal       @default(0.00) @map("amount_paid") @db.Decimal(10, 2)
+  amountDue      Decimal       @default(0.00) @map("amount_due") @db.Decimal(10, 2)
+  notes          String?       @db.Text
+  terms          String?       @db.Text
+  createdBy      Int?          @map("created_by") @db.UnsignedInt
+  sentAt         DateTime?     @map("sent_at") @db.Timestamp(0)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt      DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  company   Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer  Customer   @relation(fields: [customerId], references: [id])
+  workOrder WorkOrder? @relation(fields: [workOrderId], references: [id], onDelete: SetNull)
+  creator   User?      @relation("CreatedBy", fields: [createdBy], references: [id], onDelete: SetNull)
+
+  items    InvoiceItem[]
+  payments Payment[]
+
+  @@unique([companyId, invoiceNumber], map: "uq_invoices_company_invoice_number")
+  @@map("invoices")
+}
+
+enum ItemType {
+  part
+  labor
+  service
+  other
+}
+
+model InvoiceItem {
+  id          Int      @id @default(autoincrement()) @db.UnsignedInt
+  invoiceId   Int      @map("invoice_id") @db.UnsignedInt
+  inventoryId Int?     @map("inventory_id") @db.UnsignedInt
+  itemType    ItemType @default(part) @map("item_type")
+  description String   @db.VarChar(255)
+  quantity    Decimal  @default(1.000) @db.Decimal(10, 3)
+  unitPrice   Decimal  @map("unit_price") @db.Decimal(10, 2)
+  total       Decimal  @db.Decimal(10, 2)
+  sortOrder   Int      @default(0) @map("sort_order") @db.TinyInt
+
+  invoice   Invoice    @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  inventory Inventory? @relation(fields: [inventoryId], references: [id], onDelete: SetNull)
+
+  @@map("invoice_items")
+}
+
+enum PaymentMethod {
+  cash
+  credit_card
+  debit_card
+  bank_transfer
+  check
+  mobile
+  other
+}
+
+model Payment {
+  id              Int           @id @default(autoincrement()) @db.UnsignedInt
+  invoiceId       Int           @map("invoice_id") @db.UnsignedInt
+  companyId       Int           @map("company_id") @db.UnsignedInt
+  paymentMethod   PaymentMethod @map("payment_method")
+  amount          Decimal       @db.Decimal(10, 2)
+  referenceNumber String?       @map("reference_number") @db.VarChar(100)
+  notes           String?       @db.VarChar(255)
+  paymentDate     DateTime      @map("payment_date") @db.Date
+  createdBy       Int?          @map("created_by") @db.UnsignedInt
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamp(0)
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  creator User?   @relation("CreatedBy", fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@map("payments")
+}
+
+model Setting {
+  id           Int      @id @default(autoincrement()) @db.UnsignedInt
+  companyId    Int      @map("company_id") @db.UnsignedInt
+  settingKey   String   @map("setting_key") @db.VarChar(100)
+  settingValue String?  @map("setting_value") @db.Text
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, settingKey], map: "uq_settings")
+  @@map("settings")
+}

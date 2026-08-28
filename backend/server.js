@@ -1,0 +1,103 @@
+/**
+ * RepairPro - Express.js Server
+ * Appliance Repair Management System
+ */
+
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import rateLimit from 'express-rate-limit';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import dotenv from 'dotenv';
+
+import { connectDB, pool } from './services/db.js';
+import authRoutes        from './routes/auth.js';
+import customerRoutes    from './routes/customers.js';
+import technicianRoutes  from './routes/technicians.js';
+import applianceRoutes   from './routes/appliances.js';
+import workOrderRoutes   from './routes/workOrders.js';
+import inventoryRoutes   from './routes/inventory.js';
+import invoiceRoutes     from './routes/invoices.js';
+import paymentRoutes     from './routes/payments.js';
+import reportRoutes      from './routes/reports.js';
+import settingsRoutes    from './routes/settings.js';
+import verticalRoutes    from './routes/verticals.js';
+import { errorHandler }  from './middleware/errorHandler.js';
+import { notFound }      from './middleware/notFound.js';
+
+dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname  = path.dirname(__filename);
+
+const app  = express();
+const PORT = process.env.PORT || 3001;
+
+// ── Security & Middleware ──────────────────────────────────────────────────────
+app.use(helmet({ contentSecurityPolicy: false }));
+app.use(cors({
+  origin: process.env.CLIENT_URL || 'http://localhost:3000',
+  credentials: true
+}));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true }));
+app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+
+// Rate limiting
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 500,
+  message: { error: 'Too many requests, please try again later.' }
+});
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: { error: 'Too many login attempts, please try again later.' }
+});
+app.use('/api/', limiter);
+app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/signup', authLimiter);
+
+// ── API Routes ─────────────────────────────────────────────────────────────────
+app.use('/api/auth',        authRoutes);
+app.use('/api/customers',   customerRoutes);
+app.use('/api/technicians', technicianRoutes);
+app.use('/api/appliances',  applianceRoutes);
+app.use('/api/work-orders', workOrderRoutes);
+app.use('/api/inventory',   inventoryRoutes);
+app.use('/api/invoices',    invoiceRoutes);
+app.use('/api/payments',    paymentRoutes);
+app.use('/api/reports',     reportRoutes);
+app.use('/api/settings',    settingsRoutes);
+app.use('/api/verticals',   verticalRoutes);
+
+// ── Serve Frontend ─────────────────────────────────────────────────────────────
+const frontendBuild = path.join(__dirname, '../frontend');
+app.use(express.static(frontendBuild));
+app.get('*', (req, res) => {
+  res.sendFile(path.join(frontendBuild, 'index.html'));
+});
+
+// ── Error Handling ─────────────────────────────────────────────────────────────
+app.use(notFound);
+app.use(errorHandler);
+
+// ── Start ──────────────────────────────────────────────────────────────────────
+async function start() {
+  try {
+    await connectDB();
+    app.listen(PORT, () => {
+      console.log(`✅ RepairPro server running on http://localhost:${PORT}`);
+      console.log(`   Environment: ${process.env.NODE_ENV || 'development'}`);
+    });
+  } catch (err) {
+    console.error('❌ Failed to start server:', err);
+    process.exit(1);
+  }
+}
+
+start();
+
+export default app;

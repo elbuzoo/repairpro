@@ -1,0 +1,17 @@
+{
+  "name": "repairpro-project",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "backend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=backend",
+    "start": "npm start --workspace=backend",
+    "prisma:generate": "npx prisma generate --schema=backend/prisma/schema.prisma",
+    "prisma:push": "npx prisma db push --schema=backend/prisma/schema.prisma",
+    "prisma:seed": "node backend/prisma/seed.js",
+    "postinstall": "npx prisma generate --schema=backend/prisma/schema.prisma"
+  }
+}
