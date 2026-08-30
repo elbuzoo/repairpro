@@ -61,7 +61,7 @@ async function main() {
       firstName: 'Admin',
       lastName: 'User',
       email: 'admin@repairpro.com',
-      passwordHash: '$2b$12$rJ8L7tL5qF3RpZ0vK8mXuO8sGhXIl3mRMpR1OX6hh2l.K3mBxZqiS', // bcrypt hash of 'Admin123!'
+      passwordHash: '$2b$10$AzKACCJzsWGTmRjuz4IdAOzt1Dh6u4vSt7.dJiUzjfcMgG3fNJ6yu', // bcrypt hash of 'Admin123!'
       phone: '(555) 000-1111',
       isActive: 1
     }

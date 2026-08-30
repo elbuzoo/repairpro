@@ -122,7 +122,11 @@ function logout() {
 // Maps semantic concepts (customer, workOrder, technician, ...) to the active
 // vertical's display labels. Defaults below match appliance_repair so the UI is
 // correct even before /verticals/config loads (or if it fails).
-export let terms = { customer: 'Customer', workOrder: 'Work Order', technician: 'Technician', invoice: 'Invoice', payment: 'Payment', appliance: 'Appliance', category: 'Appliance Category' };
+export let terms = { customer: 'Customer', workOrder: 'Work Order', technician: 'Technician', invoice: 'Invoice', payment: 'Payment', appliance: 'Appliance', category: 'Appliance Category', inventoryItem: 'Part' };
+
+// null until /verticals/config resolves — components should treat null as
+// "show everything" (same fail-open default as applyEnabledModules below).
+export let enabledModules = null;
 
 function pluralize(label) {
   return label.endsWith('s') ? label : `${label}s`;
@@ -153,8 +157,9 @@ const MODULE_TO_VIEW = {
   reports: 'reports', settings: 'settings'
 };
 
-function applyEnabledModules(enabledModules) {
-  if (!Array.isArray(enabledModules)) return; // no data yet — leave everything visible
+function applyEnabledModules(modules) {
+  if (!Array.isArray(modules)) return; // no data yet — leave everything visible
+  enabledModules = modules;
 
   const enabledViews = new Set(
     Object.entries(MODULE_TO_VIEW)

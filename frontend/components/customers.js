@@ -1,7 +1,7 @@
 /**
  * RepairPro - Customers View
  */
-import { api, formatCurrency, formatDate, toast, openModal, closeModal, pluralTerm, terms } from '../app.js';
+import { api, formatCurrency, formatDate, toast, openModal, closeModal, pluralTerm, terms, enabledModules } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>Loading customers…</p></div>`;
@@ -219,7 +219,8 @@ export async function render(container) {
         <div class="tabs">
           <div class="tab active" data-tab="orders">${pluralTerm('workOrder')} (${history.workOrders.length})</div>
           <div class="tab" data-tab="invoices">${pluralTerm('invoice')} (${history.invoices.length})</div>
-          <div class="tab" data-tab="appliances">${pluralTerm('appliance')} (${history.appliances.length})</div>
+          ${(!enabledModules || enabledModules.includes('appliances')) ? `
+          <div class="tab" data-tab="appliances">${pluralTerm('appliance')} (${history.appliances.length})</div>` : ''}
         </div>
 
         <div id="history-tab-content">

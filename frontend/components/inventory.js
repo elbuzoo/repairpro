@@ -1,7 +1,7 @@
 /**
  * RepairPro - Inventory View
  */
-import { api, formatCurrency, toast, openModal, closeModal } from '../app.js';
+import { api, formatCurrency, toast, openModal, closeModal, terms, pluralTerm } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -18,10 +18,10 @@ export async function render(container) {
     container.innerHTML = `
       <div class="page-header">
         <div>
-          <h2>Inventory</h2>
+          <h2>${pluralTerm('inventoryItem')}</h2>
           <p>${items.length} part${items.length !== 1 ? 's' : ''}${lowCount > 0 ? ` · <span style="color:var(--red-600);font-weight:600;">⚠ ${lowCount} low stock</span>` : ''}</p>
         </div>
-        <button class="btn btn-primary" id="add-part-btn">+ Add Part</button>
+        <button class="btn btn-primary" id="add-part-btn">+ Add ${terms.inventoryItem}</button>
       </div>
 
       <div class="toolbar">
@@ -41,7 +41,7 @@ export async function render(container) {
           <table>
             <thead>
               <tr>
-                <th>SKU</th><th>Part Name</th><th>Category</th><th>Brand</th>
+                <th>SKU</th><th>${terms.inventoryItem} Name</th><th>Category</th><th>Brand</th>
                 <th>Cost</th><th>Sell Price</th><th>In Stock</th><th>Reorder At</th><th>Actions</th>
               </tr>
             </thead>
@@ -95,14 +95,14 @@ export async function render(container) {
 
   function openPartForm(part = null) {
     const isEdit = !!part;
-    const body = openModal(isEdit ? 'Edit Part' : 'Add Part', `
+    const body = openModal(isEdit ? `Edit ${terms.inventoryItem}` : `Add ${terms.inventoryItem}`, `
       <div class="form-grid-2">
         <div class="form-group"><label class="form-label">SKU</label>
           <input class="form-input" id="pf-sku" value="${part?.sku || ''}"></div>
         <div class="form-group"><label class="form-label">Category</label>
           <input class="form-input" id="pf-cat" value="${part?.category || ''}"></div>
       </div>
-      <div class="form-group"><label class="form-label">Part Name *</label>
+      <div class="form-group"><label class="form-label">${terms.inventoryItem} Name *</label>
         <input class="form-input" id="pf-name" value="${part?.name || ''}"></div>
       <div class="form-grid-2">
         <div class="form-group"><label class="form-label">Brand</label>
@@ -122,7 +122,7 @@ export async function render(container) {
         <input class="form-input" id="pf-location" value="${part?.location || ''}"></div>
       <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
         <button class="btn btn-secondary" id="pf-cancel">Cancel</button>
-        <button class="btn btn-primary" id="pf-save">${isEdit ? 'Save' : 'Add Part'}</button>
+        <button class="btn btn-primary" id="pf-save">${isEdit ? 'Save' : `Add ${terms.inventoryItem}`}</button>
       </div>
     `);
 
