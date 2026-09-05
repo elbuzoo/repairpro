@@ -11,7 +11,7 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. This session (started via `REPAIRPRO-CONTINUE`): registered a real
+None. Previous session (`REPAIRPRO-CONTINUE` #1): registered a real
 **Contractor** vertical (`backend/config/verticals/contractor.js`) — the first
 vertical besides `appliance_repair` — and used it to prove the PHASE 4
 mechanism end-to-end: terminology, per-company seeding, and `enabledModules`
@@ -20,7 +20,19 @@ anymore). Also wired the previously-unused `inventoryItem` terminology key
 into `inventory.js`, generalized the customer-history modal's "Appliances" tab
 to respect `enabledModules`, and fixed a real bug that was actively blocking
 hands-on browser testing (the seeded demo login never actually worked — see
-"Completed Work"). See "Next Recommended Action" for what's next.
+"Completed Work").
+
+This session (`REPAIRPRO-CONTINUE` #2): did the **visual browser check** that
+every prior session's "Known Issues" flagged as not-yet-possible
+(Claude-in-Chrome wasn't connected before). It's connected now — see
+"Completed Work" for the full walkthrough. Result: everything wired since
+PHASE 4 renders correctly for both `appliance_repair` (demo admin login) and
+`contractor` (fresh signup) — nav labels, h2 headings, buttons, modal titles,
+form labels, and the `enabledModules`-gated Appliances/Assets tab all confirmed
+visually, not just via API. No new bugs found; the one already-known gap (New
+Work Order/Project modal's non-gated Asset Brand/Model fields) was
+re-confirmed visually, still unfixed, still low-priority. See "Next
+Recommended Action" for what's next.
 
 ## Completed Work
 
@@ -368,6 +380,82 @@ hands-on browser testing (the seeded demo login never actually worked — see
   then start one clean instance and verify via an actual request (not just
   "the log printed the startup banner") before trusting it.
 
+- **Visual browser verification done (`REPAIRPRO-CONTINUE` #2 session,
+  requested this session) — closes the "no live browser check" gap every
+  prior session's "Known Issues" section flagged.** Claude-in-Chrome was not
+  connected at the start of this session (same blocker as before); the user
+  installed/enabled/connected it mid-session and it worked from then on.
+  Walkthrough performed, screenshots inspected at each step:
+  - Demo admin login (`admin@repairpro.com` / `Admin123!`) → dashboard loads
+    cleanly, appliance_repair nav renders correctly (Customers, Work Orders,
+    Technicians, Inventory, Invoices, Payments, Reports, Settings).
+  - Work Orders page: dynamic status dropdown populated from `/work-orders/statuses`
+    (Ready, In Repair, Diagnosed, Waiting Parts — not a hardcoded list).
+    "New Work Order" modal: all labels correct (Customer, Appliance Category,
+    Technician, Priority, Problem Description, Customer Notes).
+  - Inventory page: "Parts" h2, "+ Add Part" button, "PART NAME" column header
+    — appliance_repair's inventoryItem wiring confirmed.
+  - Customers page → clicked "View" on a customer with real history → modal
+    correctly shows "Work Orders (1)", "Invoices (1)", "Appliances (1)" tabs
+    (all present, since appliance_repair enables the appliances module).
+  - Logged out, signed up a **fresh Contractor company** ("BuildRight
+    Contractors", business type = Contractor) through the real signup form
+    (not the API directly this time) — first submit attempt actually
+    succeeded silently (browser tool trackers weren't attached yet to catch
+    it), second submit correctly 409'd as a duplicate email, confirming the
+    first one really did create the account.
+  - Contractor dashboard: nav correctly shows **Clients, Projects,
+    Subcontractors** (not Customers/Work Orders/Technicians), company name
+    "BuildRight Contractors" in the topbar. Dashboard stat-card labels
+    ("Open Work Orders", "Total Customers") remain generic English — confirmed
+    this is the documented scope boundary (dashboard cards were never wired),
+    not a regression.
+  - Projects page: "Projects" h2, "+ New Project" button correct; table column
+    headers (ORDER #, CUSTOMER, APPLIANCE, TECHNICIAN...) and empty-state copy
+    ("No work orders", search placeholder) remain generic English — also the
+    documented scope boundary, not new.
+  - "New Project" modal: Client/Project Category/Subcontractor labels correct;
+    scrolled down and confirmed the known, previously-flagged gap still exists
+    exactly as documented — "Asset Brand"/"Asset Model" fields render
+    (correctly labeled) but are not gated behind `enabledModules`, so a
+    Contractor still sees them even though appliances aren't tracked for that
+    vertical. Not fixed this session (still PHASE 5 territory, still harmless
+    since the fields are optional) — just visually reconfirmed.
+  - Clients page: "Clients" h2, "+ Add Client" button, "New Client" modal title
+    all correct. Created a real client ("Jane Doe") specifically to test the
+    history modal with actual data (it was empty before, so the gated-tab
+    logic couldn't be exercised visually) — **confirmed the "Appliances" tab
+    is genuinely absent** for a Contractor company (modal shows only
+    "Projects (0)" / "Invoices (0)"), not just hidden via CSS. This is the
+    strongest confirmation yet of the `enabledModules`-gated tab logic added
+    last session, since it was only ever logic-simulated or API-checked
+    before.
+  - Inventory page: "Materials" h2, "+ Add Material" button, "MATERIAL NAME"
+    column header — confirms `inventoryItem` → "Material" terminology renders
+    correctly, the first vertical where this differs visibly from
+    appliance_repair's "Part".
+  - Subcontractors page: "Subcontractors" h2, "+ Add Subcontractor" button correct.
+  - **No console errors observed at any point** (checked via
+    `read_console_messages` with a broad pattern after page loads).
+  - Test company cleaned up afterward (see "Database Changes" below) —
+    company id 11, deleted via a one-off Node script using the same explicit
+    dependency-order pattern as prior sessions (FK checks left on throughout,
+    not `FOREIGN_KEY_CHECKS=0`). The script itself had a self-contained bug
+    (destructured `[rows, fields]` incorrectly, so a truthiness check on the
+    post-delete verification query always read as "still exists") — caught by
+    re-querying properly afterward (`rows.length === 0`, and a full
+    `SELECT id, name FROM companies` showing only company 1). The bug was in
+    the disposable verification script, not the app; noting it so a stray
+    "Company still exists? true" console line from this session's raw output
+    isn't mistaken for a real finding.
+  - Also had to work around two environment quirks this session, consistent
+    with prior sessions' notes: (1) the Bash tool's cwd was already
+    `backend/`, so an initial `cd backend &&` failed — not a real error, just
+    a stale assumption from copy-pasting a prior session's command shape; (2)
+    `$TMPDIR` was unset in this shell, causing a log-redirect path to resolve
+    to `/repairpro-dev.log` (permission denied) until corrected to the actual
+    scratchpad path.
+
 ## Tests Run
 
 Live, against the real MySQL database, with the server actually running
@@ -507,17 +595,21 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
   now resolved and DB-verified — a real vertical-config registry exists,
   `businessType` drives both terminology and nav module visibility, and this
   is now proven with a real second vertical (Contractor), not just
-  appliance_repair + logic simulation (see "Completed Work"). Still no live
-  *browser* verification (Claude-in-Chrome not connected in this environment)
-  — API-level proof is solid, visual proof isn't.
-- **New, real gap surfaced by building Contractor:** the New Work
-  Order/Project creation modal (`workorders.js`) has an embedded
-  "create an Appliance" sub-flow (Category/Brand/Model fields) that's
-  structurally appliance-repair-shaped and not vertical-gated — it just shows
-  under whatever `terms.appliance`/`terms.category` resolve to. Harmless
-  (optional fields, contractor can leave them blank) but not properly
-  generalized. This is PHASE 5 territory — see "Completed Work" for the full
-  writeup and "Remaining Work".
+  appliance_repair + logic simulation (see "Completed Work"). **Live browser
+  verification is now done too** (`REPAIRPRO-CONTINUE` #2 session,
+  Claude-in-Chrome connected successfully) — nav/h2/buttons/modals/labels and
+  the `enabledModules`-gated Appliances/Assets tab all visually confirmed for
+  both appliance_repair and a fresh Contractor signup. Both API-level and
+  visual proof are now solid.
+- **Real gap surfaced by building Contractor (still open, visually
+  reconfirmed this session):** the New Work Order/Project creation modal
+  (`workorders.js`) has an embedded "create an Appliance" sub-flow
+  (Category/Brand/Model fields) that's structurally appliance-repair-shaped
+  and not vertical-gated — it just shows under whatever
+  `terms.appliance`/`terms.category` resolve to (renders as "Asset
+  Brand"/"Asset Model" for Contractor). Harmless (optional fields, contractor
+  can leave them blank) but not properly generalized. This is PHASE 5
+  territory — see "Completed Work" for the full writeup and "Remaining Work".
 - `database/schema.sql` (the DDL backup) is now further out of date than before
   this session — it was already missing `companies.business_type`/`language`,
   and now also doesn't reflect the per-company `appliance_categories`/
@@ -613,6 +705,13 @@ database `repairpro`):
   never matched the documented demo password `Admin123!`. Directly `UPDATE`d
   it (not just `seed.js`, which wouldn't re-touch an existing row) — verified
   via a real login returning 200 with a valid token.
+- **`REPAIRPRO-CONTINUE` #2 session:** created company id 11 ("BuildRight
+  Contractors", business_type=contractor) via the real signup form for the
+  visual browser check, plus one client ("Jane Doe") under it to test the
+  history modal. Both deleted afterward via a one-off script (explicit
+  dependency-order deletes, FK checks left on — same pattern as prior
+  sessions). Verified via a direct query that `companies` contains only id 1
+  again after cleanup.
 
 ## Tests Run
 
@@ -643,18 +742,18 @@ the port, not the task status or log banner alone.
 2. Decide whether/when to update `database/schema.sql` to match current reality
    — it's now meaningfully stale (see "Known Issues"). Ask before touching it
    per `CLAUDE.md`.
-3. A visual browser check (nav, h2s, buttons, modals, form labels, module
-   visibility, and now Contractor's Client/Project/Subcontractor vocabulary)
-   still hasn't been possible in this environment — worth doing whenever
-   Claude-in-Chrome is connected, or just log in as the (now-working) demo
-   admin yourself and click through both a demo-company view and a fresh
-   Contractor signup to compare.
+3. ~~A visual browser check...~~ **Done this session** (`REPAIRPRO-CONTINUE`
+   #2) — Claude-in-Chrome connected successfully and a full walkthrough (demo
+   admin + fresh Contractor signup) confirmed everything renders correctly.
+   See "Completed Work" for the detailed list. No further visual check is
+   outstanding unless new terminology-wiring work gets added later.
 4. Remaining hardcoded English with no terminology-concept mapping (generic
    field labels, empty-state/hint copy) is genuinely out of scope for the
    terminology system itself — not something to "finish," just a boundary.
 5. Otherwise, pick up wherever the user directs next — e.g. a third vertical,
    PHASE 6 i18n (which now has two verticals' worth of terminology to build
-   on), or something else entirely.
+   on), fixing the New Work Order/Project modal's non-gated Asset fields
+   (item 1 above), or something else entirely.
 
 ## Resume Keyword
 
@@ -675,10 +774,8 @@ findings" above) were committed as-is, matching `CLAUDE.md`'s "leave them,
 they're dead weight pending cleanup" guidance — not excluded, not cleaned up,
 just present in history now like they were on disk.
 
-Two commits exist as of the end of that session (`111cced`, `0f6d886`). **Not
-yet committed:** everything from the `REPAIRPRO-CONTINUE` session — the
-Contractor vertical, the `inventoryItem`/`enabledModules` frontend work, the
-demo-login password fix, and this file's updates. Ask the user before
-committing (per the standing "only commit when explicitly asked" rule) —
-they've asked for it explicitly each time so far rather than having it happen
-automatically.
+Three commits so far: `111cced` (initial), `0f6d886` (state-file doc), `308be47`
+(the `REPAIRPRO-CONTINUE` session's Contractor vertical + `inventoryItem`/
+`enabledModules` frontend work + demo-login password fix). All committed at the
+user's explicit request each time — keep following that pattern (ask before
+committing) rather than committing automatically.
