@@ -19,7 +19,7 @@ export async function render(container) {
         ${techs.length === 0
           ? `<div class="card card-body"><div class="empty-state"><div class="empty-state-icon">🔧</div><h3>No technicians yet</h3></div></div>`
           : techs.map(t => {
-              const specs = JSON.parse(t.specializations || '[]');
+              const specs = t.specializations || [];
               return `
                 <div class="card">
                   <div class="card-body">
@@ -63,7 +63,7 @@ export async function render(container) {
 
   function openTechForm(tech = null) {
     const isEdit = !!tech;
-    const specs  = isEdit ? JSON.parse(tech.specializations || '[]') : [];
+    const specs  = isEdit ? (tech.specializations || []) : [];
     const allSpecs = ['Refrigerator','Washing Machine','Dryer','Air Conditioner','Microwave','Stove / Range','Television','Dishwasher','Small Appliance'];
 
     const body = openModal(isEdit ? `Edit ${terms.technician}` : `New ${terms.technician}`, `

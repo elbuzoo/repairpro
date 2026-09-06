@@ -29,10 +29,17 @@ every prior session's "Known Issues" flagged as not-yet-possible
 PHASE 4 renders correctly for both `appliance_repair` (demo admin login) and
 `contractor` (fresh signup) — nav labels, h2 headings, buttons, modal titles,
 form labels, and the `enabledModules`-gated Appliances/Assets tab all confirmed
-visually, not just via API. No new bugs found; the one already-known gap (New
-Work Order/Project modal's non-gated Asset Brand/Model fields) was
-re-confirmed visually, still unfixed, still low-priority. See "Next
-Recommended Action" for what's next.
+visually, not just via API.
+
+Same session, continued: also created a GitHub remote (`gh repo create`,
+private repo `elbuzoo/repairpro`) and pushed all commits — repo now has a
+remote for the first time. Then **fixed the one known gap from the visual
+check** — the New Work Order/Project modal's non-gated
+Category/Brand/Model fields — by wrapping them in
+`enabledModules.includes('appliances')` in `workorders.js`. Verified live for
+both verticals (see "Completed Work"). Also found (not yet fixed, pending
+user decision) a real, pre-existing, unrelated bug in
+`frontend/components/technicians.js:22` — see "Known Issues".
 
 ## Completed Work
 
@@ -456,6 +463,62 @@ Recommended Action" for what's next.
     to `/repairpro-dev.log` (permission denied) until corrected to the actual
     scratchpad path.
 
+- **GitHub remote added, same session.** Repo had no remote before (git-only,
+  local). Installed GitHub CLI (`winget install --id GitHub.cli`), user
+  authenticated it (`gh auth login`, account `elbuzoo`), then created a
+  **private** repo (`gh repo create repairpro --private --source=. --remote=origin --push`)
+  — user explicitly chose the name and private visibility when asked. Pushed
+  all commits; `master` now tracks `origin/master` at
+  `https://github.com/elbuzoo/repairpro`. Confirmed working by loading the
+  repo in a logged-in browser session (an earlier attempt while logged out
+  correctly 404'd, since GitHub returns 404 rather than 403 for private repos
+  you can't access — not a bug, just an access-state check worth remembering
+  if this comes up again).
+
+- **Fixed the non-gated appliance sub-flow (the one concrete gap the visual
+  check surfaced), same session, user-approved before starting.** In
+  `frontend/components/workorders.js`'s "New Work Order"/"New Project" modal:
+  - Imported `enabledModules` from `app.js` (same live-binding pattern already
+    used in `customers.js`).
+  - Wrapped the `${terms.category}` dropdown (`#nw-category`) in
+    `(!enabledModules || enabledModules.includes('appliances'))`.
+  - Wrapped the `${terms.appliance} Brand`/`Model` inputs (`#nw-brand`,
+    `#nw-model`) in the same gate.
+  - Guarded the save handler's `body.querySelector('#nw-brand')`/`#nw-category`
+    reads with `?.` so they don't throw when the fields are absent from the DOM
+    (Contractor's case) — `#nw-model` didn't need the same guard since it's
+    only read inside the `if (brand && categoryId)` block, which can only be
+    true if those elements exist.
+  - **Investigated before fixing, not just guessed from the UI labels:**
+    checked `backend/routes/workOrders.js` and confirmed `work_orders` has no
+    own `category_id` column — the "Category"/"Project Category" dropdown only
+    ever mattered as an input to the same `POST /appliances` call the
+    Brand/Model fields feed (`work_orders.appliance_id` → `appliances.category_id`).
+    So gating all three fields together (not just Brand/Model) is correct, not
+    over-broad — the category dropdown has zero effect on its own once
+    disconnected from appliance creation. This resolves the "(a)" option the
+    prior session's "Known Issues" write-up proposed.
+  - Verified live for both verticals: `curl`'d the served `/components/workorders.js`
+    bytes first to confirm the gate logic was actually live (not just on disk),
+    then in-browser — appliance_repair (demo admin) still shows all three
+    fields, no regression. A **fresh** Contractor signup ("Vertical Fix Check",
+    company id 12, created via direct API call since the signup UI form is
+    slower to drive than the API) shows the New Project modal ending cleanly
+    after "Client Notes" with no Category/Brand/Model fields at all. Created a
+    client and a real Project through that gated UI end-to-end (no client-side
+    JS errors from the `?.`-guarded code, `POST /work-orders` succeeded,
+    status resolved to the Contractor's own first status) to prove the guard
+    doesn't just hide the fields but also doesn't break submission. Company 12
+    cleaned up afterward via the same explicit dependency-order script pattern
+    (fixed the `[rows, fields]` destructuring bug from the previous cleanup
+    script this time) — verified `companies` contains only id 1 again.
+
+- **Found, not yet fixed: a real pre-existing bug in `technicians.js`, same
+  session, surfaced incidentally while navigating (not part of the appliance-gating
+  fix).** See "Known Issues" for the full write-up and root cause. Flagged to
+  the user; a decision on whether/when to fix it is pending as of the end of
+  this session.
+
 ## Tests Run
 
 Live, against the real MySQL database, with the server actually running
@@ -601,15 +664,42 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
   the `enabledModules`-gated Appliances/Assets tab all visually confirmed for
   both appliance_repair and a fresh Contractor signup. Both API-level and
   visual proof are now solid.
-- **Real gap surfaced by building Contractor (still open, visually
-  reconfirmed this session):** the New Work Order/Project creation modal
-  (`workorders.js`) has an embedded "create an Appliance" sub-flow
-  (Category/Brand/Model fields) that's structurally appliance-repair-shaped
-  and not vertical-gated — it just shows under whatever
-  `terms.appliance`/`terms.category` resolve to (renders as "Asset
-  Brand"/"Asset Model" for Contractor). Harmless (optional fields, contractor
-  can leave them blank) but not properly generalized. This is PHASE 5
-  territory — see "Completed Work" for the full writeup and "Remaining Work".
+- **RESOLVED, same session:** the New Work Order/Project creation modal's
+  non-gated appliance sub-flow (Category/Brand/Model fields showing for
+  Contractor even though `enabledModules` excludes `appliances`) is now fixed
+  — see "Completed Work" for the full fix and live verification on both
+  verticals. PHASE 5's one concrete item is closed.
+- **RESOLVED, same session, user-approved:** `frontend/components/technicians.js`
+  had **two** occurrences of `JSON.parse(...specializations...)` (line 22, the
+  card render, and line 66, the edit-form pre-fill) — `technicians.specializations`
+  is a MySQL `JSON` column, which `mysql2` already auto-parses into a JS
+  array/object before the app ever sees it. Calling `JSON.parse()` on an
+  already-parsed array coerces it to a string first (e.g.
+  `["Refrigerator","Washer"].toString()` → `"Refrigerator,Washer"`, no
+  brackets/quotes), which then fails to parse — threw a `SyntaxError` that
+  crashed the entire Technicians view (`View load error: Unexpected token
+  'R', "Refrigerat"... is not valid JSON`, first seen via
+  `read_console_messages` while browser-testing the appliance-gating fix
+  above). **Same bug class the 2026-08 tenant-isolation sweep already fixed in
+  `middleware/auth.js` and `routes/auth.js`'s `permissions` handling — just a
+  different column/file, evidently missed by that sweep.** Fixed both call
+  sites (`const specs = t.specializations || [];` and
+  `const specs = isEdit ? (tech.specializations || []) : [];`) — removed the
+  redundant `JSON.parse()`, kept the same fallback-to-empty-array behavior.
+  Checked the write path (`backend/routes/technicians.js` POST/PUT) before
+  touching anything: it does `JSON.stringify(specializations || [])` on a
+  plain array from `req.body`, and the frontend's save handler
+  (`technicians.js:107`) already sends a plain array, not a JSON string — so
+  only the two read paths were broken, the write path was always correct.
+  Grepped the whole frontend for the same `JSON.parse(` pattern afterward —
+  these were the only two occurrences, so this bug class is now fully closed,
+  not just patched in one spot. Verified live: `node --check` passed, the
+  served `/components/technicians.js` bytes were confirmed to contain the fix
+  via `curl`, and a real browser reload of the Technicians page (company 1,
+  which has 3 technicians with real `specializations` data — Carlos
+  Rivera/James Thompson/Maria Santos) now renders all three cards with their
+  specialization badges correctly, with zero console errors (previously this
+  page could not load at all).
 - `database/schema.sql` (the DDL backup) is now further out of date than before
   this session — it was already missing `companies.business_type`/`language`,
   and now also doesn't reflect the per-company `appliance_categories`/
@@ -678,6 +768,15 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
   gated on `enabledModules`)
 - `backend/prisma/seed.js` (fixed the demo admin's bcrypt hash — it never
   actually matched `Admin123!`)
+- `frontend/components/workorders.js` (`REPAIRPRO-CONTINUE` #2, same session
+  as the visual check: imported `enabledModules`; gated the New Work
+  Order/Project modal's Category/Brand/Model fields behind
+  `enabledModules.includes('appliances')`; guarded the save handler's reads of
+  those now-conditional fields with `?.`)
+- `frontend/components/technicians.js` (same session: removed two redundant
+  `JSON.parse()` calls on the already-parsed `specializations` JSON column —
+  lines 22 and 66)
+- GitHub remote setup involved no file edits (repo/GitHub config only).
 
 ## Database Changes
 
@@ -712,6 +811,13 @@ database `repairpro`):
   dependency-order deletes, FK checks left on — same pattern as prior
   sessions). Verified via a direct query that `companies` contains only id 1
   again after cleanup.
+- **Same session, continued (appliance-field-gating fix verification):**
+  created company id 12 ("Vertical Fix Check", business_type=contractor, via
+  direct `POST /api/auth/signup` call rather than the UI form) plus one client
+  ("Sam Builder") and one real Project (`WO-2026-0001`) created through the
+  now-gated New Project modal, to prove the fix doesn't break submission.
+  Both deleted afterward via the same explicit dependency-order pattern.
+  Verified `companies` contains only id 1 again.
 
 ## Tests Run
 
@@ -735,25 +841,27 @@ the port, not the task status or log banner alone.
 
 ## Next Recommended Action
 
-1. Decide what to do about the New Work Order/Project modal's non-vertical-gated
-   appliance-creation sub-flow (see "Known Issues") — the one real architectural
-   loose end Contractor surfaced. Not urgent, but worth a decision before a
-   third vertical makes the pattern harder to untangle.
-2. Decide whether/when to update `database/schema.sql` to match current reality
+1. ~~Decide whether to fix the newly-found `technicians.js:22` JSON.parse
+   bug~~ **Done this session** — both occurrences fixed, verified live
+   (Technicians page renders correctly with real specialization data, zero
+   console errors). See "Completed Work"/"Known Issues".
+2. ~~Decide what to do about the New Work Order/Project modal's
+   non-vertical-gated appliance-creation sub-flow~~ **Done this session** —
+   fixed and verified live for both verticals. See "Completed Work".
+3. Decide whether/when to update `database/schema.sql` to match current reality
    — it's now meaningfully stale (see "Known Issues"). Ask before touching it
    per `CLAUDE.md`.
-3. ~~A visual browser check...~~ **Done this session** (`REPAIRPRO-CONTINUE`
-   #2) — Claude-in-Chrome connected successfully and a full walkthrough (demo
-   admin + fresh Contractor signup) confirmed everything renders correctly.
-   See "Completed Work" for the detailed list. No further visual check is
+4. ~~A visual browser check...~~ **Done** (`REPAIRPRO-CONTINUE` #2) —
+   Claude-in-Chrome connected successfully and a full walkthrough (demo admin
+   + fresh Contractor signup) confirmed everything renders correctly. See
+   "Completed Work" for the detailed list. No further visual check is
    outstanding unless new terminology-wiring work gets added later.
-4. Remaining hardcoded English with no terminology-concept mapping (generic
+5. Remaining hardcoded English with no terminology-concept mapping (generic
    field labels, empty-state/hint copy) is genuinely out of scope for the
    terminology system itself — not something to "finish," just a boundary.
-5. Otherwise, pick up wherever the user directs next — e.g. a third vertical,
+6. Otherwise, pick up wherever the user directs next — e.g. a third vertical,
    PHASE 6 i18n (which now has two verticals' worth of terminology to build
-   on), fixing the New Work Order/Project modal's non-gated Asset fields
-   (item 1 above), or something else entirely.
+   on), or something else entirely.
 
 ## Resume Keyword
 
@@ -774,8 +882,19 @@ findings" above) were committed as-is, matching `CLAUDE.md`'s "leave them,
 they're dead weight pending cleanup" guidance — not excluded, not cleaned up,
 just present in history now like they were on disk.
 
-Three commits so far: `111cced` (initial), `0f6d886` (state-file doc), `308be47`
+Four commits so far: `111cced` (initial), `0f6d886` (state-file doc), `308be47`
 (the `REPAIRPRO-CONTINUE` session's Contractor vertical + `inventoryItem`/
-`enabledModules` frontend work + demo-login password fix). All committed at the
+`enabledModules` frontend work + demo-login password fix), `4091199`
+(documented the visual-browser-verification session). All committed at the
 user's explicit request each time — keep following that pattern (ask before
 committing) rather than committing automatically.
+
+**Remote added this session** (previously local-only). Installed GitHub CLI
+(`winget install --id GitHub.cli`), user ran `gh auth login` themselves
+(interactive, account `elbuzoo`), then created a **private** GitHub repo and
+pushed: `gh repo create repairpro --private --source=. --remote=origin --push`.
+`master` now tracks `origin/master` at `https://github.com/elbuzoo/repairpro`.
+User chose the repo name and private visibility explicitly when asked (both
+were genuine judgment calls, not inferred). The appliance-field-gating fix
+this session (workorders.js) has **not yet been committed or pushed** — ask
+before doing either, per the established pattern.

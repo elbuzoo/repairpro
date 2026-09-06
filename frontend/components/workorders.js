@@ -1,7 +1,7 @@
 /**
  * RepairPro - Work Orders View
  */
-import { api, formatCurrency, formatDate, statusBadge, priorityBadge, toast, openModal, closeModal, pluralTerm, terms } from '../app.js';
+import { api, formatCurrency, formatDate, statusBadge, priorityBadge, toast, openModal, closeModal, pluralTerm, terms, enabledModules } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -143,13 +143,14 @@ export async function render(container) {
               ${customers.map(c => `<option value="${c.id}">${c.first_name} ${c.last_name}</option>`).join('')}
             </select>
           </div>
+          ${(!enabledModules || enabledModules.includes('appliances')) ? `
           <div class="form-group">
             <label class="form-label">${terms.category}</label>
             <select class="form-select" id="nw-category">
               <option value="">Select category…</option>
               ${categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
             </select>
-          </div>
+          </div>` : ''}
           <div class="form-group">
             <label class="form-label">${terms.technician}</label>
             <select class="form-select" id="nw-tech">
@@ -183,6 +184,7 @@ export async function render(container) {
           <label class="form-label">${terms.customer} Notes</label>
           <textarea class="form-textarea" id="nw-customer-notes" rows="2" placeholder="Any notes visible to customer…"></textarea>
         </div>
+        ${(!enabledModules || enabledModules.includes('appliances')) ? `
         <div class="form-grid-2">
           <div class="form-group">
             <label class="form-label">${terms.appliance} Brand</label>
@@ -192,7 +194,7 @@ export async function render(container) {
             <label class="form-label">${terms.appliance} Model</label>
             <input class="form-input" id="nw-model" placeholder="e.g. RF28R7201SR">
           </div>
-        </div>
+        </div>` : ''}
         <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
           <button class="btn btn-secondary" id="nw-cancel">Cancel</button>
           <button class="btn btn-primary" id="nw-save">Create ${terms.workOrder}</button>
@@ -207,10 +209,10 @@ export async function render(container) {
           toast('Customer and problem description are required.', 'error'); return;
         }
 
-        // If brand specified, create appliance first
+        // If brand specified, create appliance first (fields only present when the vertical enables the appliances module)
         let applianceId = null;
-        const brand     = body.querySelector('#nw-brand').value.trim();
-        const categoryId = body.querySelector('#nw-category').value;
+        const brand      = body.querySelector('#nw-brand')?.value.trim();
+        const categoryId = body.querySelector('#nw-category')?.value;
         if (brand && categoryId) {
           try {
             const ap = await api('/appliances', {
