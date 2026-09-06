@@ -27,7 +27,15 @@ This session (`REPAIRPRO-CONTINUE` #3): pushed the previously-uncommitted
 **third vertical, Law Firm** (`backend/config/verticals/lawFirm.js`), the
 first vertical to disable **two** modules at once (`appliances` and
 `inventory`, not just `appliances`) — see "Completed Work" for full detail
-and live verification.
+and live verification. Committed (`5f90dd1`) and pushed at user's request.
+
+Same `REPAIRPRO-CONTINUE` #3 session, continued: registered a **fourth
+vertical, Gym** (`backend/config/verticals/gym.js`) — Member/Session/Trainer
+terminology, `inventory` module back on (retail products) with only
+`appliances` disabled (same shape as Contractor), 10 class-type categories,
+7-status session workflow. Live-verified the same way as Law Firm (signup →
+config/categories/statuses fetch → real member + session creation → cleanup).
+Not yet committed as of the end of this session — see "Version Control".
 
 This session (`REPAIRPRO-CONTINUE` #2): did the **visual browser check** that
 every prior session's "Known Issues" flagged as not-yet-possible
@@ -97,6 +105,33 @@ user decision) a real, pre-existing, unrelated bug in
     proceeding, per the standing "confirm before destructive/hard-to-reverse
     actions" rule — same caution prior sessions' cleanup work already
     followed manually, now enforced by the harness itself too.
+
+- **Fourth vertical registered: Gym (same `REPAIRPRO-CONTINUE` #3 session,
+  user-directed — "add a fourth vertical", Gym chosen from a set of options
+  presented).**
+  - `backend/config/verticals/gym.js` (new) — terminology (customer→Member,
+    workOrder→Session, technician→Trainer, appliance→Equipment Item,
+    category→Class Type, inventoryItem→Product), `defaultSeed` with 10
+    class-type categories (Personal Training, Group Fitness, Yoga, CrossFit,
+    Spin/Cycling, Swimming, Nutrition Coaching, Membership, Equipment Rental,
+    Other) and a 7-status session workflow (Scheduled → Checked In →
+    In Progress → Completed → No Show → Rescheduled → Cancelled).
+  - `enabledModules` disables only `appliances` (same shape as Contractor,
+    unlike Law Firm) — kept `inventory` on since gyms sell retail products
+    (supplements, gear) worth a dedicated stock list, seeded here as
+    `inventoryItem: 'Product'`.
+  - Registered in `backend/config/verticals/index.js`'s `VERTICALS` map
+    (already listed in `TARGET_BUSINESS_TYPES`, no `auth.js` change needed).
+  - **Verified live**: signed up a real company ("Test Gym QA", id 14),
+    confirmed `GET /api/verticals/config` returns the correct
+    terminology/`enabledModules` (no `appliances`, `inventory` present),
+    confirmed `/appliances/categories` and `/work-orders/statuses` return the
+    gym's own 10/7 seeded rows, created a real member + session and confirmed
+    the session's initial `status_id` resolves to "Scheduled" (id 93,
+    sort_order 1). Cleaned up via the same explicit dependency-order script
+    (reused the `inventory_movements` join-through-subquery fix learned from
+    the Law Firm cleanup, no bug this time). Verified `companies` contains
+    only id 1 afterward.
 
 - **PHASE 0 audit performed (read-only)**, findings below.
 - `CLAUDE.md` already exists at repo root and is accurate — verified against actual
@@ -834,6 +869,8 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - GitHub remote setup involved no file edits (repo/GitHub config only).
 - `backend/config/verticals/lawFirm.js` (new — third vertical, `REPAIRPRO-CONTINUE` #3)
 - `backend/config/verticals/index.js` (registered `law_firm` in `VERTICALS`)
+- `backend/config/verticals/gym.js` (new — fourth vertical, `REPAIRPRO-CONTINUE` #3)
+- `backend/config/verticals/index.js` (registered `gym` in `VERTICALS`)
 
 ## Database Changes
 
@@ -882,6 +919,11 @@ database `repairpro`):
   pattern (fixed an `inventory_movements` query bug in the disposable cleanup
   script along the way — see "Completed Work"). Verified `companies` contains
   only id 1 again.
+- **Same `REPAIRPRO-CONTINUE` #3 session, continued:** created company id 14
+  ("Test Gym QA", business_type=gym), plus one member ("Mia Strong") and one
+  real session (`WO-2026-0001`) to verify the Gym vertical end-to-end.
+  Deleted afterward via the explicit dependency-order pattern. Verified
+  `companies` contains only id 1 again.
 
 ## Tests Run
 
@@ -965,7 +1007,9 @@ were genuine judgment calls, not inferred).
 technicians.js fixes noted above were confirmed already committed as
 `2ba6321` (this state file just hadn't been updated to reflect it) and were
 pushed to `origin/master` this session at the user's request — local and
-remote are now in sync. The new Law Firm vertical
-(`backend/config/verticals/lawFirm.js` + the `index.js` registry line) is
-**not yet committed** — ask before committing/pushing, per the established
-pattern.
+remote are now in sync. The Law Firm vertical
+(`backend/config/verticals/lawFirm.js` + `index.js` registry line) was
+committed as `5f90dd1` and pushed at the user's request. The subsequent
+**Gym vertical** (`backend/config/verticals/gym.js` + another `index.js`
+registry line) is **not yet committed** — ask before committing/pushing, per
+the established pattern.
