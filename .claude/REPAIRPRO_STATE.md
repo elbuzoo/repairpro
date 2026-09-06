@@ -35,7 +35,16 @@ terminology, `inventory` module back on (retail products) with only
 `appliances` disabled (same shape as Contractor), 10 class-type categories,
 7-status session workflow. Live-verified the same way as Law Firm (signup →
 config/categories/statuses fetch → real member + session creation → cleanup).
-Not yet committed as of the end of this session — see "Version Control".
+Committed (`c7b27f8`) and pushed at user's request.
+
+Same `REPAIRPRO-CONTINUE` #3 session, continued further: registered a
+**fifth vertical, Restaurant** (`backend/config/verticals/restaurant.js`) —
+Guest/Order/Server terminology, `inventory` on (ingredients) with only
+`appliances` disabled (same shape as Contractor/Gym), 10 menu categories,
+6-status order workflow. Live-verified the same way as the prior verticals
+(signup → config/categories/statuses fetch → real guest + order creation →
+cleanup). Not yet committed as of the end of this session — see
+"Version Control".
 
 This session (`REPAIRPRO-CONTINUE` #2): did the **visual browser check** that
 every prior session's "Known Issues" flagged as not-yet-possible
@@ -132,6 +141,30 @@ user decision) a real, pre-existing, unrelated bug in
     (reused the `inventory_movements` join-through-subquery fix learned from
     the Law Firm cleanup, no bug this time). Verified `companies` contains
     only id 1 afterward.
+
+- **Fifth vertical registered: Restaurant (same `REPAIRPRO-CONTINUE` #3
+  session, user-directed — "add a fifth vertical", Restaurant chosen from a
+  set of options presented).**
+  - `backend/config/verticals/restaurant.js` (new) — terminology
+    (customer→Guest, workOrder→Order, technician→Server, appliance→Menu Item,
+    category→Menu Category, inventoryItem→Ingredient), `defaultSeed` with 10
+    menu categories (Appetizers, Entrees, Sides, Salads, Desserts, Beverages,
+    Specials, Kids Menu, Catering, Other) and a 6-status order workflow
+    (Placed → In Kitchen → Ready to Serve → Served → Paid → Cancelled).
+  - `enabledModules` disables only `appliances` (same shape as
+    Contractor/Gym) — kept `inventory` on for ingredient stock, seeded as
+    `inventoryItem: 'Ingredient'`.
+  - Registered in `backend/config/verticals/index.js`'s `VERTICALS` map
+    (already listed in `TARGET_BUSINESS_TYPES`, no `auth.js` change needed).
+  - **Verified live**: signed up a real company ("Test Restaurant QA", id
+    15), confirmed `GET /api/verticals/config` returns the correct
+    terminology/`enabledModules`, confirmed `/appliances/categories` and
+    `/work-orders/statuses` return the restaurant's own 10/6 seeded rows,
+    created a real guest + order and confirmed the order's initial
+    `status_id` resolves to "Placed" (id 100, sort_order 1). Cleaned up via
+    the same explicit dependency-order script (no bugs this time — the
+    `inventory_movements` fix from Law Firm carried over cleanly). Verified
+    `companies` contains only id 1 afterward.
 
 - **PHASE 0 audit performed (read-only)**, findings below.
 - `CLAUDE.md` already exists at repo root and is accurate — verified against actual
@@ -871,6 +904,8 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `backend/config/verticals/index.js` (registered `law_firm` in `VERTICALS`)
 - `backend/config/verticals/gym.js` (new — fourth vertical, `REPAIRPRO-CONTINUE` #3)
 - `backend/config/verticals/index.js` (registered `gym` in `VERTICALS`)
+- `backend/config/verticals/restaurant.js` (new — fifth vertical, `REPAIRPRO-CONTINUE` #3)
+- `backend/config/verticals/index.js` (registered `restaurant` in `VERTICALS`)
 
 ## Database Changes
 
@@ -924,6 +959,11 @@ database `repairpro`):
   real session (`WO-2026-0001`) to verify the Gym vertical end-to-end.
   Deleted afterward via the explicit dependency-order pattern. Verified
   `companies` contains only id 1 again.
+- **Same `REPAIRPRO-CONTINUE` #3 session, continued further:** created
+  company id 15 ("Test Restaurant QA", business_type=restaurant), plus one
+  guest ("Gordon Diner") and one real order (`WO-2026-0001`) to verify the
+  Restaurant vertical end-to-end. Deleted afterward via the explicit
+  dependency-order pattern. Verified `companies` contains only id 1 again.
 
 ## Tests Run
 
@@ -1009,7 +1049,9 @@ technicians.js fixes noted above were confirmed already committed as
 pushed to `origin/master` this session at the user's request — local and
 remote are now in sync. The Law Firm vertical
 (`backend/config/verticals/lawFirm.js` + `index.js` registry line) was
-committed as `5f90dd1` and pushed at the user's request. The subsequent
-**Gym vertical** (`backend/config/verticals/gym.js` + another `index.js`
+committed as `5f90dd1`, and the **Gym vertical**
+(`backend/config/verticals/gym.js` + another `index.js` registry line) as
+`c7b27f8` — both pushed at the user's request. The subsequent **Restaurant
+vertical** (`backend/config/verticals/restaurant.js` + another `index.js`
 registry line) is **not yet committed** — ask before committing/pushing, per
 the established pattern.
