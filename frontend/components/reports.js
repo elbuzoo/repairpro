@@ -1,10 +1,10 @@
 /**
  * RepairPro - Reports View
  */
-import { api, formatCurrency } from '../app.js';
+import { api, formatCurrency, t } from '../app.js';
 
 export async function render(container) {
-  container.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>Loading reports…</p></div>`;
+  container.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>${t('reports.loadingReports')}</p></div>`;
 
   let [salesData, techData] = [null, null];
   try {
@@ -24,30 +24,30 @@ export async function render(container) {
 
   container.innerHTML = `
     <div class="page-header">
-      <div><h2>Reports & Analytics</h2><p>${new Date().getFullYear()} performance overview</p></div>
+      <div><h2>${t('reports.title')}</h2><p>${t('reports.subtitle', { year: new Date().getFullYear() })}</p></div>
     </div>
 
     <!-- Summary KPIs -->
     <div class="kpi-grid" style="margin-bottom:24px;">
       <div class="kpi-card">
-        <div class="kpi-label">Total Invoiced (YTD)</div>
+        <div class="kpi-label">${t('reports.totalInvoiced')}</div>
         <div class="kpi-value">${formatCurrency(totalInvoiced)}</div>
-        <div class="kpi-footer">Gross billed amount</div>
+        <div class="kpi-footer">${t('reports.grossBilled')}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Revenue Collected (YTD)</div>
+        <div class="kpi-label">${t('reports.revenueCollected')}</div>
         <div class="kpi-value green">${formatCurrency(totalRevenue)}</div>
-        <div class="kpi-footer">Actual payments received</div>
+        <div class="kpi-footer">${t('reports.actualPayments')}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Collection Rate</div>
+        <div class="kpi-label">${t('reports.collectionRate')}</div>
         <div class="kpi-value blue">${totalInvoiced > 0 ? Math.round((totalRevenue / totalInvoiced) * 100) : 0}%</div>
-        <div class="kpi-footer">Invoiced → collected</div>
+        <div class="kpi-footer">${t('reports.invoicedToCollected')}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Outstanding</div>
+        <div class="kpi-label">${t('reports.outstanding')}</div>
         <div class="kpi-value ${(totalInvoiced - totalRevenue) > 0 ? 'red' : ''}">${formatCurrency(totalInvoiced - totalRevenue)}</div>
-        <div class="kpi-footer">Not yet collected</div>
+        <div class="kpi-footer">${t('reports.notYetCollected')}</div>
       </div>
     </div>
 
@@ -55,11 +55,11 @@ export async function render(container) {
       <!-- Monthly Sales Chart -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">Monthly Sales — ${new Date().getFullYear()}</div>
+          <div class="card-title">${t('reports.monthlySales', { year: new Date().getFullYear() })}</div>
         </div>
         <div class="card-body">
           ${sales.length === 0
-            ? `<div class="empty-state"><p>No sales data yet.</p></div>`
+            ? `<div class="empty-state"><p>${t('reports.noSalesData')}</p></div>`
             : `<div class="bar-chart">
                 ${sales.map(m => {
                   const pct = Math.round((Number(m.collected) / maxCollected) * 100);
@@ -72,7 +72,7 @@ export async function render(container) {
               </div>
               <div class="table-wrapper" style="margin-top:16px;">
                 <table>
-                  <thead><tr><th>Month</th><th>Invoices</th><th>Gross</th><th>Collected</th><th>Outstanding</th></tr></thead>
+                  <thead><tr><th>${t('reports.monthHeader')}</th><th>${t('reports.invoicesHeader')}</th><th>${t('reports.grossHeader')}</th><th>${t('reports.collectedHeader')}</th><th>${t('reports.outstandingHeader')}</th></tr></thead>
                   <tbody>
                     ${sales.map(m => `
                       <tr>
@@ -92,26 +92,26 @@ export async function render(container) {
       <!-- Technician Performance -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">Technician Performance</div>
+          <div class="card-title">${t('reports.technicianPerformance')}</div>
         </div>
         <div class="card-body">
           ${techs.length === 0
-            ? `<div class="empty-state"><p>No technician data yet.</p></div>`
-            : techs.map(t => `
+            ? `<div class="empty-state"><p>${t('reports.noTechnicianData')}</p></div>`
+            : techs.map(tc => `
                 <div style="padding:12px 0;border-bottom:1px solid var(--gray-100);">
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                    <div style="font-weight:600;">${t.technician}</div>
-                    <span class="badge badge-green">${t.completed || 0} done</span>
+                    <div style="font-weight:600;">${tc.technician}</div>
+                    <span class="badge badge-green">${t('reports.doneBadge', { count: tc.completed || 0 })}</span>
                   </div>
                   <div style="display:flex;gap:16px;font-size:12px;color:var(--gray-500);">
-                    <span>Total jobs: <strong style="color:var(--gray-800);">${t.total_jobs || 0}</strong></span>
-                    <span>Avg value: <strong style="color:var(--gray-800);">${formatCurrency(t.avg_job_value || 0)}</strong></span>
+                    <span>${t('reports.totalJobs', { count: `<strong style="color:var(--gray-800);">${tc.total_jobs || 0}</strong>` })}</span>
+                    <span>${t('reports.avgValue', { amount: `<strong style="color:var(--gray-800);">${formatCurrency(tc.avg_job_value || 0)}</strong>` })}</span>
                   </div>
                   <div style="margin-top:8px;height:6px;background:var(--gray-100);border-radius:3px;overflow:hidden;">
-                    <div style="height:100%;background:var(--blue-500);border-radius:3px;width:${t.total_jobs > 0 ? Math.round((t.completed/t.total_jobs)*100) : 0}%;transition:width .4s;"></div>
+                    <div style="height:100%;background:var(--blue-500);border-radius:3px;width:${tc.total_jobs > 0 ? Math.round((tc.completed/tc.total_jobs)*100) : 0}%;transition:width .4s;"></div>
                   </div>
                   <div style="font-size:11px;color:var(--gray-400);margin-top:3px;">
-                    ${t.total_jobs > 0 ? Math.round((t.completed/t.total_jobs)*100) : 0}% completion rate
+                    ${t('reports.completionRate', { percent: tc.total_jobs > 0 ? Math.round((tc.completed/tc.total_jobs)*100) : 0 })}
                   </div>
                 </div>`).join('')
           }

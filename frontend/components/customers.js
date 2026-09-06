@@ -1,10 +1,10 @@
 /**
  * RepairPro - Customers View
  */
-import { api, formatCurrency, formatDate, toast, openModal, closeModal, pluralTerm, terms, enabledModules } from '../app.js';
+import { api, formatCurrency, formatDate, toast, openModal, closeModal, pluralTerm, terms, enabledModules, t } from '../app.js';
 
 export async function render(container) {
-  container.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>Loading customers…</p></div>`;
+  container.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>${t('customers.loadingCustomers')}</p></div>`;
 
   let search = '';
 
@@ -23,11 +23,11 @@ export async function render(container) {
       <div class="page-header">
         <div>
           <h2>${pluralTerm('customer')}</h2>
-          <p>${data.total ?? rows.length} registered customers</p>
+          <p>${t('customers.registeredCount', { count: data.total ?? rows.length })}</p>
         </div>
         <button class="btn btn-primary" id="add-customer-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Add ${terms.customer}
+          ${t('common.add')} ${terms.customer}
         </button>
       </div>
 
@@ -35,7 +35,7 @@ export async function render(container) {
         <div class="toolbar-left">
           <div class="search-input-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" class="form-input" id="customer-search" placeholder="Search by name, email, phone…" value="${search}">
+            <input type="text" class="form-input" id="customer-search" placeholder="${t('customers.searchPlaceholder')}" value="${search}">
           </div>
         </div>
       </div>
@@ -45,21 +45,21 @@ export async function render(container) {
           <table>
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Phone</th>
-                <th>Email</th>
-                <th>City</th>
-                <th>Orders</th>
-                <th>Balance Due</th>
-                <th>Actions</th>
+                <th>${t('common.name')}</th>
+                <th>${t('common.phone')}</th>
+                <th>${t('common.email')}</th>
+                <th>${t('common.city')}</th>
+                <th>${t('customers.ordersHeader')}</th>
+                <th>${t('customers.balanceDue')}</th>
+                <th>${t('common.actions')}</th>
               </tr>
             </thead>
             <tbody>
               ${rows.length === 0
                 ? `<tr><td colspan="7"><div class="empty-state">
                     <div class="empty-state-icon">👥</div>
-                    <h3>No customers yet</h3>
-                    <p>Add your first customer to get started.</p>
+                    <h3>${t('customers.emptyTitle')}</h3>
+                    <p>${t('customers.emptyDesc')}</p>
                    </div></td></tr>`
                 : rows.map(c => `
                   <tr>
@@ -73,13 +73,13 @@ export async function render(container) {
                     <td class="td-mono ${c.balance_due > 0 ? 'priority-urgent' : ''}">${formatCurrency(c.balance_due)}</td>
                     <td>
                       <div style="display:flex;gap:6px;">
-                        <button class="btn btn-secondary btn-xs view-customer-btn" data-id="${c.id}">View</button>
+                        <button class="btn btn-secondary btn-xs view-customer-btn" data-id="${c.id}">${t('common.view')}</button>
                         <button class="btn btn-secondary btn-xs edit-customer-btn" data-id="${c.id}"
                           data-first="${c.first_name}" data-last="${c.last_name}"
                           data-email="${c.email || ''}" data-phone="${c.phone || ''}"
                           data-address="${c.address || ''}" data-city="${c.city || ''}"
                           data-state="${c.state || ''}" data-zip="${c.zip || ''}">
-                          Edit
+                          ${t('common.edit')}
                         </button>
                       </div>
                     </td>
@@ -112,50 +112,50 @@ export async function render(container) {
   // ── Add / Edit Customer Modal ──────────────────────────────────────────────
   function openCustomerForm(data = null) {
     const isEdit = !!data?.id;
-    const body = openModal(isEdit ? `Edit ${terms.customer}` : `New ${terms.customer}`, `
+    const body = openModal(isEdit ? `${t('common.edit')} ${terms.customer}` : `${t('common.new')} ${terms.customer}`, `
       <div class="form-grid-2">
         <div class="form-group">
-          <label class="form-label">First Name *</label>
+          <label class="form-label">${t('common.firstNameReq')}</label>
           <input class="form-input" id="cf-first" value="${data?.first || data?.['data-first'] || ''}" required>
         </div>
         <div class="form-group">
-          <label class="form-label">Last Name *</label>
+          <label class="form-label">${t('common.lastNameReq')}</label>
           <input class="form-input" id="cf-last" value="${data?.last || data?.['data-last'] || ''}" required>
         </div>
         <div class="form-group">
-          <label class="form-label">Phone</label>
+          <label class="form-label">${t('common.phone')}</label>
           <input class="form-input" id="cf-phone" value="${data?.phone || data?.['data-phone'] || ''}">
         </div>
         <div class="form-group">
-          <label class="form-label">Email</label>
+          <label class="form-label">${t('common.email')}</label>
           <input class="form-input" type="email" id="cf-email" value="${data?.email || data?.['data-email'] || ''}">
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">Street Address</label>
+        <label class="form-label">${t('common.address')}</label>
         <input class="form-input" id="cf-address" value="${data?.address || data?.['data-address'] || ''}">
       </div>
       <div class="form-grid-3">
         <div class="form-group">
-          <label class="form-label">City</label>
+          <label class="form-label">${t('common.city')}</label>
           <input class="form-input" id="cf-city" value="${data?.city || data?.['data-city'] || ''}">
         </div>
         <div class="form-group">
-          <label class="form-label">State</label>
+          <label class="form-label">${t('common.state')}</label>
           <input class="form-input" id="cf-state" value="${data?.state || data?.['data-state'] || ''}">
         </div>
         <div class="form-group">
-          <label class="form-label">ZIP</label>
+          <label class="form-label">${t('common.zip')}</label>
           <input class="form-input" id="cf-zip" value="${data?.zip || data?.['data-zip'] || ''}">
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">Notes</label>
+        <label class="form-label">${t('common.notes')}</label>
         <textarea class="form-textarea" id="cf-notes"></textarea>
       </div>
       <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
-        <button class="btn btn-secondary" id="cf-cancel">Cancel</button>
-        <button class="btn btn-primary" id="cf-save">${isEdit ? 'Save Changes' : `Create ${terms.customer}`}</button>
+        <button class="btn btn-secondary" id="cf-cancel">${t('common.cancel')}</button>
+        <button class="btn btn-primary" id="cf-save">${isEdit ? t('common.saveChanges') : `${t('common.create')} ${terms.customer}`}</button>
       </div>
     `);
 
@@ -173,15 +173,15 @@ export async function render(container) {
         notes:      body.querySelector('#cf-notes').value.trim(),
       };
       if (!payload.first_name || !payload.last_name) {
-        toast('First and last name are required.', 'error'); return;
+        toast(t('customers.nameRequired'), 'error'); return;
       }
       try {
         if (isEdit) {
           await api(`/customers/${data.id}`, { method: 'PUT', body: JSON.stringify(payload) });
-          toast('Customer updated.');
+          toast(t('customers.updatedToast'));
         } else {
           await api('/customers', { method: 'POST', body: JSON.stringify(payload) });
-          toast('Customer created.');
+          toast(t('customers.createdToast'));
         }
         closeModal();
         loadAndRender();
@@ -191,7 +191,7 @@ export async function render(container) {
 
   // ── Customer History Modal ─────────────────────────────────────────────────
   async function openCustomerHistory(customerId) {
-    openModal(`${terms.customer} Details`, `<div class="loading-state"><div class="spinner"></div></div>`, { size: 'lg' });
+    openModal(t('customers.historyTitle', { term: terms.customer }), `<div class="loading-state"><div class="spinner"></div></div>`, { size: 'lg' });
     try {
       const [cust, history] = await Promise.all([
         api(`/customers/${customerId}`),
@@ -204,12 +204,12 @@ export async function render(container) {
       body.innerHTML = `
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
           <div>
-            <div class="form-label" style="margin-bottom:4px;">Contact</div>
+            <div class="form-label" style="margin-bottom:4px;">${t('customers.contactLabel')}</div>
             <div style="font-size:13.5px;color:var(--gray-700);">${cust.phone || '—'}</div>
             <div style="font-size:13.5px;color:var(--gray-700);">${cust.email || '—'}</div>
           </div>
           <div>
-            <div class="form-label" style="margin-bottom:4px;">Address</div>
+            <div class="form-label" style="margin-bottom:4px;">${t('customers.addressLabel')}</div>
             <div style="font-size:13.5px;color:var(--gray-700);">
               ${[cust.address, cust.city, cust.state, cust.zip].filter(Boolean).join(', ') || '—'}
             </div>
@@ -246,8 +246,8 @@ export async function render(container) {
   }
 
   function renderOrdersTab(orders) {
-    if (!orders.length) return `<div class="empty-state"><p>No work orders yet.</p></div>`;
-    return `<table><thead><tr><th>Order #</th><th>Appliance</th><th>Status</th><th>Date</th><th>Value</th></tr></thead>
+    if (!orders.length) return `<div class="empty-state"><p>${t('customers.noOrdersYet')}</p></div>`;
+    return `<table><thead><tr><th>${t('common.orderNumber')}</th><th>${t('customers.applianceHeader')}</th><th>${t('common.status')}</th><th>${t('common.date')}</th><th>${t('common.value')}</th></tr></thead>
     <tbody>${orders.map(o => `<tr>
       <td class="td-mono td-primary">${o.order_number}</td>
       <td>${o.appliance || '—'}</td>
@@ -258,8 +258,8 @@ export async function render(container) {
   }
 
   function renderInvoicesTab(invoices) {
-    if (!invoices.length) return `<div class="empty-state"><p>No invoices yet.</p></div>`;
-    return `<table><thead><tr><th>Invoice #</th><th>Date</th><th>Total</th><th>Balance</th><th>Status</th></tr></thead>
+    if (!invoices.length) return `<div class="empty-state"><p>${t('customers.noInvoicesYet')}</p></div>`;
+    return `<table><thead><tr><th>${t('customers.invoiceNumberHeader')}</th><th>${t('common.date')}</th><th>${t('common.total')}</th><th>${t('customers.balanceHeader')}</th><th>${t('common.status')}</th></tr></thead>
     <tbody>${invoices.map(i => `<tr>
       <td class="td-mono td-primary">${i.invoice_number}</td>
       <td style="color:var(--gray-500);">${formatDate(i.issue_date)}</td>
@@ -270,8 +270,8 @@ export async function render(container) {
   }
 
   function renderAppliancesTab(appliances) {
-    if (!appliances.length) return `<div class="empty-state"><p>No appliances registered.</p></div>`;
-    return `<table><thead><tr><th>Category</th><th>Brand / Model</th><th>Serial #</th><th>Warranty</th></tr></thead>
+    if (!appliances.length) return `<div class="empty-state"><p>${t('customers.noAppliancesYet')}</p></div>`;
+    return `<table><thead><tr><th>${t('common.category')}</th><th>${t('customers.brandModelHeader')}</th><th>${t('customers.serialHeader')}</th><th>${t('customers.warrantyHeader')}</th></tr></thead>
     <tbody>${appliances.map(a => `<tr>
       <td>${a.category_name}</td>
       <td class="td-primary">${a.brand} ${a.model || ''}</td>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RepairPro — Appliance Repair Management</title>
+  <title data-i18n="app.title">RepairPro — Appliance Repair Management</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -18,26 +18,26 @@
         <div class="login-logo-icon">🔧</div>
         <div>
           <div class="login-logo-name">RepairPro</div>
-          <div class="login-logo-sub">Appliance Repair Management</div>
+          <div class="login-logo-sub" data-i18n="auth.tagline">Appliance Repair Management</div>
         </div>
       </div>
-      <h2 class="login-title">Sign in to your account</h2>
+      <h2 class="login-title" data-i18n="auth.signInTitle">Sign in to your account</h2>
       <form id="login-form">
         <div class="form-group">
-          <label class="form-label" for="login-email">Email address</label>
+          <label class="form-label" for="login-email" data-i18n="auth.emailAddress">Email address</label>
           <input type="email" id="login-email" class="form-input" placeholder="admin@repairpro.com" value="admin@repairpro.com" required>
         </div>
         <div class="form-group">
-          <label class="form-label" for="login-password">Password</label>
+          <label class="form-label" for="login-password" data-i18n="auth.password">Password</label>
           <input type="password" id="login-password" class="form-input" placeholder="••••••••" value="Admin123!" required>
         </div>
         <div id="login-error" class="alert alert-danger" style="display:none;"></div>
-        <button type="submit" class="btn btn-primary btn-full" id="login-btn">
+        <button type="submit" class="btn btn-primary btn-full" id="login-btn" data-i18n="auth.signIn">
           Sign In
         </button>
       </form>
-      <p class="login-demo-note">Demo: admin@repairpro.com / Admin123!</p>
-      <p class="login-demo-note"><a href="#" id="show-signup-link">Create a company account</a></p>
+      <p class="login-demo-note" data-i18n="auth.demoNote">Demo: admin@repairpro.com / Admin123!</p>
+      <p class="login-demo-note"><a href="#" id="show-signup-link" data-i18n="auth.createCompanyLink">Create a company account</a></p>
     </div>
   </div>
 
@@ -48,56 +48,56 @@
         <div class="login-logo-icon">🔧</div>
         <div>
           <div class="login-logo-name">RepairPro</div>
-          <div class="login-logo-sub">Create your company account</div>
+          <div class="login-logo-sub" data-i18n="auth.signupTagline">Create your company account</div>
         </div>
       </div>
-      <h2 class="login-title">Sign up</h2>
+      <h2 class="login-title" data-i18n="auth.signUpTitle">Sign up</h2>
       <form id="signup-form">
         <div class="form-group">
-          <label class="form-label" for="signup-company-name">Company name</label>
+          <label class="form-label" for="signup-company-name" data-i18n="auth.companyName">Company name</label>
           <input type="text" id="signup-company-name" class="form-input" placeholder="Acme Repair Co." required>
         </div>
         <div class="form-group">
-          <label class="form-label" for="signup-first-name">First name</label>
+          <label class="form-label" for="signup-first-name" data-i18n="common.firstName">First name</label>
           <input type="text" id="signup-first-name" class="form-input" required>
         </div>
         <div class="form-group">
-          <label class="form-label" for="signup-last-name">Last name</label>
+          <label class="form-label" for="signup-last-name" data-i18n="common.lastName">Last name</label>
           <input type="text" id="signup-last-name" class="form-input" required>
         </div>
         <div class="form-group">
-          <label class="form-label" for="signup-email">Email address</label>
+          <label class="form-label" for="signup-email" data-i18n="auth.emailAddress">Email address</label>
           <input type="email" id="signup-email" class="form-input" required>
         </div>
         <div class="form-group">
-          <label class="form-label" for="signup-password">Password</label>
-          <input type="password" id="signup-password" class="form-input" placeholder="At least 8 characters" required>
+          <label class="form-label" for="signup-password" data-i18n="auth.password">Password</label>
+          <input type="password" id="signup-password" class="form-input" placeholder="At least 8 characters" data-i18n-placeholder="auth.passwordHint" required>
         </div>
         <div class="form-group">
-          <label class="form-label" for="signup-business-type">Business type</label>
+          <label class="form-label" for="signup-business-type" data-i18n="auth.businessType">Business type</label>
           <select id="signup-business-type" class="form-input">
-            <option value="appliance_repair">Appliance Repair</option>
-            <option value="freelancer">Freelancer</option>
-            <option value="contractor">Contractor</option>
-            <option value="law_firm">Law Firm</option>
-            <option value="gym">Gym / Fitness</option>
-            <option value="restaurant">Restaurant</option>
-            <option value="medical">Medical / Clinic</option>
+            <option value="appliance_repair" data-i18n="auth.businessTypes.applianceRepair">Appliance Repair</option>
+            <option value="freelancer" data-i18n="auth.businessTypes.freelancer">Freelancer</option>
+            <option value="contractor" data-i18n="auth.businessTypes.contractor">Contractor</option>
+            <option value="law_firm" data-i18n="auth.businessTypes.lawFirm">Law Firm</option>
+            <option value="gym" data-i18n="auth.businessTypes.gym">Gym / Fitness</option>
+            <option value="restaurant" data-i18n="auth.businessTypes.restaurant">Restaurant</option>
+            <option value="medical" data-i18n="auth.businessTypes.medical">Medical / Clinic</option>
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label" for="signup-language">Language</label>
+          <label class="form-label" for="signup-language" data-i18n="auth.language">Language</label>
           <select id="signup-language" class="form-input">
-            <option value="en">English</option>
-            <option value="es">Español</option>
+            <option value="en" data-i18n="auth.languages.en">English</option>
+            <option value="es" data-i18n="auth.languages.es">Español</option>
           </select>
         </div>
         <div id="signup-error" class="alert alert-danger" style="display:none;"></div>
-        <button type="submit" class="btn btn-primary btn-full" id="signup-btn">
+        <button type="submit" class="btn btn-primary btn-full" id="signup-btn" data-i18n="auth.createAccount">
           Create Account
         </button>
       </form>
-      <p class="login-demo-note"><a href="#" id="show-login-link">Already have an account? Sign in</a></p>
+      <p class="login-demo-note"><a href="#" id="show-login-link" data-i18n="auth.alreadyHaveAccount">Already have an account? Sign in</a></p>
     </div>
   </div>
 
@@ -116,7 +116,7 @@
       <nav class="sidebar-nav">
         <a class="nav-item active" data-view="dashboard">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
-          <span>Dashboard</span>
+          <span data-i18n="nav.dashboard">Dashboard</span>
         </a>
         <a class="nav-item" data-view="customers">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -133,7 +133,7 @@
         </a>
         <a class="nav-item" data-view="inventory">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-          <span>Inventory</span>
+          <span data-i18n="nav.inventory">Inventory</span>
         </a>
         <a class="nav-item" data-view="invoices">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
@@ -145,11 +145,11 @@
         </a>
         <a class="nav-item" data-view="reports">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          <span>Reports</span>
+          <span data-i18n="nav.reports">Reports</span>
         </a>
         <a class="nav-item" data-view="settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M6.34 17.66l-1.41 1.41"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/></svg>
-          <span>Settings</span>
+          <span data-i18n="nav.settings">Settings</span>
         </a>
       </nav>
 
@@ -161,7 +161,7 @@
             <div class="sidebar-user-role" id="user-role">Administrator</div>
           </div>
         </div>
-        <button class="btn-icon logout-btn" id="logout-btn" title="Logout">
+        <button class="btn-icon logout-btn" id="logout-btn" title="Logout" data-i18n-title="nav.logout">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         </button>
       </div>
@@ -186,7 +186,7 @@
       <main class="content" id="main-content">
         <div class="loading-state">
           <div class="spinner"></div>
-          <p>Loading…</p>
+          <p data-i18n="common.loading">Loading…</p>
         </div>
       </main>
     </div>

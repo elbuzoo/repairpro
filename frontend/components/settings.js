@@ -1,7 +1,7 @@
 /**
  * RepairPro - Settings View
  */
-import { api, toast, terms } from '../app.js';
+import { api, toast, terms, t, locale, loadVerticalConfig, navigateTo } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -17,7 +17,7 @@ export async function render(container) {
 
   container.innerHTML = `
     <div class="page-header">
-      <div><h2>Settings</h2><p>Company profile and system preferences</p></div>
+      <div><h2>${t('settings.title')}</h2><p>${t('settings.subtitle')}</p></div>
     </div>
 
     <!-- Company Info -->
@@ -25,53 +25,60 @@ export async function render(container) {
       <div class="card-header">
         <div class="card-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          Company Information
+          ${t('settings.companyInfo')}
         </div>
       </div>
       <div class="card-body">
         <div class="form-grid-2">
           <div class="form-group">
-            <label class="form-label">Company Name *</label>
+            <label class="form-label">${t('settings.companyNameReq')}</label>
             <input class="form-input" id="co-name" value="${co.name || ''}">
           </div>
           <div class="form-group">
-            <label class="form-label">Phone</label>
+            <label class="form-label">${t('common.phone')}</label>
             <input class="form-input" id="co-phone" value="${co.phone || ''}">
           </div>
           <div class="form-group">
-            <label class="form-label">Email</label>
+            <label class="form-label">${t('common.email')}</label>
             <input class="form-input" type="email" id="co-email" value="${co.email || ''}">
           </div>
           <div class="form-group">
-            <label class="form-label">Website</label>
+            <label class="form-label">${t('settings.website')}</label>
             <input class="form-input" id="co-website" value="${co.website || ''}">
           </div>
         </div>
         <div class="form-group">
-          <label class="form-label">Street Address</label>
+          <label class="form-label">${t('common.address')}</label>
           <input class="form-input" id="co-address" value="${co.address || ''}">
         </div>
         <div class="form-grid-3">
-          <div class="form-group"><label class="form-label">City</label>
+          <div class="form-group"><label class="form-label">${t('common.city')}</label>
             <input class="form-input" id="co-city" value="${co.city || ''}"></div>
-          <div class="form-group"><label class="form-label">State</label>
+          <div class="form-group"><label class="form-label">${t('common.state')}</label>
             <input class="form-input" id="co-state" value="${co.state || ''}"></div>
-          <div class="form-group"><label class="form-label">ZIP</label>
+          <div class="form-group"><label class="form-label">${t('common.zip')}</label>
             <input class="form-input" id="co-zip" value="${co.zip || ''}"></div>
         </div>
         <div class="form-grid-2">
           <div class="form-group">
-            <label class="form-label">Default Tax Rate (%)</label>
+            <label class="form-label">${t('settings.taxRate')}</label>
             <input class="form-input" type="number" id="co-tax" value="${((co.tax_rate || 0.08)*100).toFixed(2)}" step="0.01" min="0" max="100">
-            <div class="form-hint">Applied to new invoices by default</div>
+            <div class="form-hint">${t('settings.taxRateHint')}</div>
           </div>
           <div class="form-group">
-            <label class="form-label">Tax ID / EIN</label>
+            <label class="form-label">${t('settings.taxId')}</label>
             <input class="form-input" id="co-taxid" value="${co.tax_id || ''}">
           </div>
         </div>
+        <div class="form-group">
+          <label class="form-label">${t('settings.displayLanguage')}</label>
+          <select class="form-select" id="co-language">
+            <option value="en" ${(co.language || 'en') === 'en' ? 'selected' : ''}>${t('auth.languages.en')}</option>
+            <option value="es" ${co.language === 'es' ? 'selected' : ''}>${t('auth.languages.es')}</option>
+          </select>
+        </div>
         <div style="display:flex;justify-content:flex-end;">
-          <button class="btn btn-primary" id="save-company-btn">Save Company Settings</button>
+          <button class="btn btn-primary" id="save-company-btn">${t('settings.saveCompanyBtn')}</button>
         </div>
       </div>
     </div>
@@ -81,22 +88,22 @@ export async function render(container) {
       <div class="card-header">
         <div class="card-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-          Invoice Defaults
+          ${t('settings.invoiceDefaults')}
         </div>
       </div>
       <div class="card-body">
         <div class="form-grid-2">
           <div class="form-group">
-            <label class="form-label">Default ${terms.payment} Terms (days)</label>
+            <label class="form-label">${t('settings.defaultPaymentTerms', { term: terms.payment })}</label>
             <input class="form-input" type="number" id="inv-terms" value="${data.settings?.invoice_terms || 14}" min="0">
           </div>
           <div class="form-group">
-            <label class="form-label">Default ${terms.invoice} Notes</label>
-            <textarea class="form-textarea" id="inv-notes" rows="2">${data.settings?.invoice_notes || 'Thank you for your business!'}</textarea>
+            <label class="form-label">${t('settings.defaultInvoiceNotes', { term: terms.invoice })}</label>
+            <textarea class="form-textarea" id="inv-notes" rows="2">${data.settings?.invoice_notes || t('settings.defaultInvoiceNotesValue')}</textarea>
           </div>
         </div>
         <div style="display:flex;justify-content:flex-end;">
-          <button class="btn btn-primary" id="save-invoice-btn">Save Invoice Settings</button>
+          <button class="btn btn-primary" id="save-invoice-btn">${t('settings.saveInvoiceBtn')}</button>
         </div>
       </div>
     </div>
@@ -106,25 +113,25 @@ export async function render(container) {
       <div class="card-header">
         <div class="card-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          System Info
+          ${t('settings.systemInfo')}
         </div>
       </div>
       <div class="card-body">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
           <div>
-            <div class="form-label" style="margin-bottom:3px;">Application</div>
+            <div class="form-label" style="margin-bottom:3px;">${t('settings.application')}</div>
             <div style="font-size:13.5px;color:var(--gray-700);">RepairPro v1.0.0</div>
           </div>
           <div>
-            <div class="form-label" style="margin-bottom:3px;">Database</div>
-            <div style="font-size:13.5px;color:var(--gray-700);">MySQL (connected)</div>
+            <div class="form-label" style="margin-bottom:3px;">${t('settings.database')}</div>
+            <div style="font-size:13.5px;color:var(--gray-700);">${t('settings.databaseValue')}</div>
           </div>
           <div>
-            <div class="form-label" style="margin-bottom:3px;">API</div>
-            <div style="font-size:13.5px;color:var(--gray-700);">Node.js + Express</div>
+            <div class="form-label" style="margin-bottom:3px;">${t('settings.api')}</div>
+            <div style="font-size:13.5px;color:var(--gray-700);">${t('settings.apiValue')}</div>
           </div>
           <div>
-            <div class="form-label" style="margin-bottom:3px;">Default Demo Login</div>
+            <div class="form-label" style="margin-bottom:3px;">${t('settings.defaultDemoLogin')}</div>
             <div style="font-size:13px;font-family:var(--font-mono);color:var(--gray-600);">admin@repairpro.com / Admin123!</div>
           </div>
         </div>
@@ -147,9 +154,15 @@ export async function render(container) {
           zip:      container.querySelector('#co-zip').value.trim(),
           tax_rate: (parseFloat(container.querySelector('#co-tax').value) || 8) / 100,
           tax_id:   container.querySelector('#co-taxid').value.trim(),
+          language: container.querySelector('#co-language').value,
         })
       });
-      toast('Company settings saved.');
+      const languageChanged = container.querySelector('#co-language').value !== locale;
+      toast(t('settings.companySavedToast'));
+      if (languageChanged) {
+        await loadVerticalConfig();
+        navigateTo('settings');
+      }
     } catch (err) { toast(err.message, 'error'); }
   });
 
@@ -159,7 +172,7 @@ export async function render(container) {
         api('/settings/invoice_terms',  { method: 'PUT', body: JSON.stringify({ value: container.querySelector('#inv-terms').value }) }),
         api('/settings/invoice_notes',  { method: 'PUT', body: JSON.stringify({ value: container.querySelector('#inv-notes').value.trim() }) }),
       ]);
-      toast('Invoice settings saved.');
+      toast(t('settings.invoiceSavedToast'));
     } catch (err) { toast(err.message, 'error'); }
   });
 }

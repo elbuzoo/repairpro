@@ -6,6 +6,65 @@
 // ── API Base URL ───────────────────────────────────────────────────────────────
 const API_BASE = 'http://localhost:3001/api';
 
+// ── i18n (language dictionary) ────────────────────────────────────────────────
+// English is loaded synchronously at module init (top-level await) so it's the
+// permanent fallback dictionary and the immediate default for every string —
+// no blank/undefined text is possible even before a locale switch resolves.
+const enDict = await (await fetch('./i18n/en.json')).json();
+let dict = enDict;
+export let locale = 'en';
+
+function resolveKey(source, key) {
+  return key.split('.').reduce((o, k) => (o && o[k] !== undefined) ? o[k] : undefined, source);
+}
+
+export function t(key, vars) {
+  let str = resolveKey(dict, key);
+  if (str === undefined) str = resolveKey(enDict, key);
+  if (str === undefined) return key;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) str = str.replaceAll(`{{${k}}}`, v);
+  }
+  return str;
+}
+
+async function loadLocale(lang) {
+  if (!lang || lang === 'en') {
+    dict = enDict;
+    locale = 'en';
+  } else {
+    try {
+      const res = await fetch(`./i18n/${lang}.json`);
+      if (!res.ok) throw new Error('locale not found');
+      dict = await res.json();
+      locale = lang;
+    } catch {
+      dict = enDict;
+      locale = 'en';
+    }
+  }
+  document.documentElement.setAttribute('lang', locale);
+  localStorage.setItem('rp_lang', locale);
+  applyStaticI18n();
+}
+
+// Applies data-i18n[-placeholder|-title] attributes found in static HTML
+// (login/signup screens, sidebar chrome not driven by vertical terminology).
+// Component views build their own markup fresh on every render and call t()
+// directly inline, so they never need this walk.
+function applyStaticI18n(root = document) {
+  root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+  root.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder'))); });
+  root.querySelectorAll('[data-i18n-title]').forEach(el => { el.setAttribute('title', t(el.getAttribute('data-i18n-title'))); });
+}
+
+function detectPreAuthLocale() {
+  const saved = localStorage.getItem('rp_lang');
+  if (saved) return saved;
+  const nav = (navigator.language || 'en').toLowerCase();
+  return nav.startsWith('es') ? 'es' : 'en';
+}
+
 // ── Auth State ─────────────────────────────────────────────────────────────────
 let currentUser  = null;
 let accessToken  = localStorage.getItem('rp_access_token');
@@ -136,7 +195,7 @@ export function pluralTerm(key) {
   return pluralize(terms[key]);
 }
 
-async function loadVerticalConfig() {
+export async function loadVerticalConfig() {
   let cfg = null;
   try {
     cfg = await api('/verticals/config');
@@ -144,6 +203,7 @@ async function loadVerticalConfig() {
   } catch {
     // Keep defaults — nav already shows correct English labels for appliance_repair.
   }
+  await loadLocale(cfg?.language);
   applyTerminology();
   applyEnabledModules(cfg?.enabledModules);
 }
@@ -197,6 +257,14 @@ function applyTerminology() {
   viewMeta.invoices.title    = labelMap['nav-label-invoices'];
   viewMeta.payments.title    = labelMap['nav-label-payments'];
 
+  // Non-terminology-concept views (dashboard/inventory/reports/settings) are
+  // language-driven, not vertical-driven — refresh their titles from the
+  // dictionary here too, since this runs whenever the locale may have changed.
+  viewMeta.dashboard.title = t('nav.dashboard');
+  viewMeta.inventory.title = t('nav.inventory');
+  viewMeta.reports.title   = t('nav.reports');
+  viewMeta.settings.title  = t('nav.settings');
+
   if (currentView && viewMeta[currentView]) {
     document.getElementById('page-title').textContent = viewMeta[currentView].title;
   }
@@ -204,15 +272,15 @@ function applyTerminology() {
 
 // ── View Registry ──────────────────────────────────────────────────────────────
 const viewMeta = {
-  dashboard:   { title: 'Dashboard',    module: './components/dashboard.js'   },
+  dashboard:   { title: t('nav.dashboard'),    module: './components/dashboard.js'   },
   customers:   { title: 'Customers',    module: './components/customers.js'   },
   workorders:  { title: 'Work Orders',  module: './components/workorders.js'  },
   technicians: { title: 'Technicians',  module: './components/technicians.js' },
-  inventory:   { title: 'Inventory',    module: './components/inventory.js'   },
+  inventory:   { title: t('nav.inventory'),    module: './components/inventory.js'   },
   invoices:    { title: 'Invoices',     module: './components/invoices.js'    },
   payments:    { title: 'Payments',     module: './components/payments.js'    },
-  reports:     { title: 'Reports',      module: './components/reports.js'     },
-  settings:    { title: 'Settings',     module: './components/settings.js'    }
+  reports:     { title: t('nav.reports'),      module: './components/reports.js'     },
+  settings:    { title: t('nav.settings'),    module: './components/settings.js'    }
 };
 
 let currentView = null;
@@ -229,7 +297,7 @@ export async function navigateTo(viewName) {
   document.getElementById('page-title').textContent = viewMeta[viewName].title;
 
   const content = document.getElementById('main-content');
-  content.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>Loading…</p></div>`;
+  content.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>${t('common.loading')}</p></div>`;
 
   try {
     const module = await import(viewMeta[viewName].module);
@@ -241,7 +309,7 @@ export async function navigateTo(viewName) {
     content.innerHTML = `
       <div class="card">
         <div class="card-body">
-          <div class="alert alert-danger">Failed to load view: ${err.message}</div>
+          <div class="alert alert-danger">${t('common.failedToLoadView', { message: err.message })}</div>
         </div>
       </div>`;
   }
@@ -260,28 +328,22 @@ export function formatDate(d) {
 }
 
 export function statusBadge(statusKey) {
-  const map = {
-    received:      ['badge-blue',   'Received'],
-    diagnosed:     ['badge-purple', 'Diagnosed'],
-    waiting_parts: ['badge-yellow', 'Waiting Parts'],
-    in_repair:     ['badge-cyan',   'In Repair'],
-    ready:         ['badge-green',  'Ready'],
-    delivered:     ['badge-gray',   'Delivered'],
-    cancelled:     ['badge-red',    'Cancelled'],
-    draft:         ['badge-gray',   'Draft'],
-    sent:          ['badge-blue',   'Sent'],
-    paid:          ['badge-green',  'Paid'],
-    partial:       ['badge-yellow', 'Partial'],
-    overdue:       ['badge-red',    'Overdue'],
-    void:          ['badge-gray',   'Void'],
+  const classMap = {
+    received: 'badge-blue', diagnosed: 'badge-purple', waiting_parts: 'badge-yellow',
+    in_repair: 'badge-cyan', ready: 'badge-green', delivered: 'badge-gray', cancelled: 'badge-red',
+    draft: 'badge-gray', sent: 'badge-blue', paid: 'badge-green', partial: 'badge-yellow',
+    overdue: 'badge-red', void: 'badge-gray',
   };
-  const [cls, label] = map[statusKey] || ['badge-gray', statusKey];
+  const dictKey = `status.${statusKey}`;
+  const translated = resolveKey(dict, dictKey) !== undefined || resolveKey(enDict, dictKey) !== undefined;
+  const label = translated ? t(dictKey) : statusKey;
+  const cls = classMap[statusKey] || 'badge-gray';
   return `<span class="badge ${cls}">${label}</span>`;
 }
 
 export function priorityBadge(p) {
   const map = { urgent: 'priority-urgent', high: 'priority-high', normal: 'priority-normal', low: 'priority-low' };
-  return `<span class="${map[p] || ''}">${p ? p.charAt(0).toUpperCase() + p.slice(1) : '—'}</span>`;
+  return `<span class="${map[p] || ''}">${p ? t(`common.priority.${p}`) : '—'}</span>`;
 }
 
 // ── Screens ────────────────────────────────────────────────────────────────────
@@ -313,7 +375,27 @@ function showAppShell(user) {
 }
 
 // ── Bootstrap ──────────────────────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', async () => {
+// Registering a plain 'DOMContentLoaded' listener here is unsafe: this module
+// has a top-level `await` (the en.json dictionary fetch above), so by the time
+// execution resumes here, the DOM may already be fully parsed and the event
+// may have already fired — a listener attached after the fact never runs,
+// silently breaking the entire app (login/signup wiring included). Run
+// immediately if the document is already past 'loading', otherwise wait.
+function onDomReady(cb) {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', cb);
+  } else {
+    cb();
+  }
+}
+
+onDomReady(async () => {
+
+  // Pre-auth screens have no company yet, so language comes from a saved
+  // preference (set once a user has logged into a company with a language)
+  // or the browser's own locale — same fail-open-to-English pattern as
+  // everywhere else once a company's real language is known.
+  await loadLocale(detectPreAuthLocale());
 
   // ── Login form ───────────────────────────────────────────────────────────────
   document.getElementById('login-form').addEventListener('submit', async (e) => {
@@ -321,7 +403,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const btn = document.getElementById('login-btn');
     const err = document.getElementById('login-error');
     err.style.display = 'none';
-    btn.textContent = 'Signing in…';
+    btn.textContent = t('auth.signingIn');
     btn.disabled = true;
     try {
       const user = await login(
@@ -330,10 +412,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       );
       showAppShell(user);
     } catch (e) {
-      err.textContent  = e.message || 'Login failed.';
+      err.textContent  = e.message || t('auth.loginFailed');
       err.style.display = 'block';
     } finally {
-      btn.textContent = 'Sign In';
+      btn.textContent = t('auth.signIn');
       btn.disabled    = false;
     }
   });
@@ -344,7 +426,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const btn = document.getElementById('signup-btn');
     const err = document.getElementById('signup-error');
     err.style.display = 'none';
-    btn.textContent = 'Creating account…';
+    btn.textContent = t('auth.creatingAccount');
     btn.disabled = true;
     try {
       const user = await signup({
@@ -358,10 +440,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
       showAppShell(user);
     } catch (e) {
-      err.textContent  = e.message || 'Signup failed.';
+      err.textContent  = e.message || t('auth.signupFailed');
       err.style.display = 'block';
     } finally {
-      btn.textContent = 'Create Account';
+      btn.textContent = t('auth.createAccount');
       btn.disabled    = false;
     }
   });

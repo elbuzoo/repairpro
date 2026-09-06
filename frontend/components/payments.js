@@ -1,7 +1,7 @@
 /**
  * RepairPro - Payments View
  */
-import { api, formatCurrency, formatDate, toast, openModal, closeModal, pluralTerm } from '../app.js';
+import { api, formatCurrency, formatDate, toast, openModal, closeModal, pluralTerm, t } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -13,7 +13,7 @@ export async function render(container) {
     <div class="page-header">
       <div>
         <h2>${pluralTerm('payment')}</h2>
-        <p>${payments.length} payment${payments.length !== 1 ? 's' : ''} · Total: <strong>${formatCurrency(total)}</strong></p>
+        <p>${(payments.length === 1 ? t('payments.countOne', { count: payments.length }) : t('payments.countOther', { count: payments.length }))}${t('payments.totalSuffix', { total: `<strong>${formatCurrency(total)}</strong>` })}</p>
       </div>
     </div>
 
@@ -21,14 +21,14 @@ export async function render(container) {
       <div class="table-wrapper">
         <table>
           <thead>
-            <tr><th>Date</th><th>Invoice #</th><th>Customer</th><th>Method</th><th>Reference</th><th>Amount</th></tr>
+            <tr><th>${t('payments.dateHeader')}</th><th>${t('payments.invoiceHeader')}</th><th>${t('payments.customerHeader')}</th><th>${t('payments.methodHeader')}</th><th>${t('payments.referenceHeader')}</th><th>${t('payments.amountHeader')}</th></tr>
           </thead>
           <tbody>
             ${payments.length === 0
               ? `<tr><td colspan="6"><div class="empty-state">
                   <div class="empty-state-icon">💳</div>
-                  <h3>No payments recorded</h3>
-                  <p>Payments will appear here once invoices are paid.</p>
+                  <h3>${t('payments.emptyTitle')}</h3>
+                  <p>${t('payments.emptyDesc')}</p>
                  </div></td></tr>`
               : payments.map(p => `
                 <tr>

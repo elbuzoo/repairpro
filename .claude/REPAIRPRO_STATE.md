@@ -11,7 +11,19 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Previous session (`REPAIRPRO-CONTINUE` #1): registered a real
+None. This session (`REPAIRPRO-CONTINUE` #3, final leg): implemented **PHASE 6 i18n**
+end to end — a lightweight JSON-dictionary language system (English + Spanish),
+wired into the backend (`Company.language` exposed via `/api/verticals/config`,
+editable via a new Settings "Display Language" dropdown) and swept across
+every frontend file (`index.html` + all 9 `frontend/components/*.js` files +
+`app.js` itself) so no hardcoded UI-chrome string remains. Found and fixed a
+real, serious bug during live verification: the app's bootstrap could
+silently never run in production browsers (see "Completed Work" for the
+full story) — this was caught specifically *because* live Puppeteer testing
+was used instead of just `node --check` + API checks. Not yet committed as
+of the end of this session — see "Version Control".
+
+Previous session (`REPAIRPRO-CONTINUE` #1): registered a real
 **Contractor** vertical (`backend/config/verticals/contractor.js`) — the first
 vertical besides `appliance_repair` — and used it to prove the PHASE 4
 mechanism end-to-end: terminology, per-company seeding, and `enabledModules`
@@ -89,6 +101,111 @@ user decision) a real, pre-existing, unrelated bug in
 `frontend/components/technicians.js:22` — see "Known Issues".
 
 ## Completed Work
+
+- **PHASE 6 i18n implemented (`REPAIRPRO-CONTINUE` #3 session, final leg,
+  user-directed — "start PHASE 6 i18n", scope confirmed as full app
+  conversion rather than a pilot slice when asked).**
+  - `frontend/i18n/en.json` / `frontend/i18n/es.json` (new) — flat dot-path
+    dictionaries (`common.*`, `auth.*`, `nav.*`, `dashboard.*`, `customers.*`,
+    `workOrders.*`, `technicians.*`, `inventory.*`, `invoices.*`,
+    `payments.*`, `reports.*`, `settings.*`, `status.*`), covering every
+    button, label, header, placeholder, empty state, and toast across the
+    app. English values are exact matches of the pre-existing hardcoded
+    strings (a no-op baseline); Spanish values are real translations.
+  - `frontend/app.js` — added the i18n runtime: `t(key, vars)` (dot-path
+    lookup with `{{var}}` interpolation, falls back to the English
+    dictionary then to the raw key if a key is missing anywhere),
+    `loadLocale(lang)` (fetches `./i18n/${lang}.json`, fails open to English
+    on any error — same pattern as the vertical-terminology fetch),
+    `applyStaticI18n()` (walks `data-i18n`/`data-i18n-placeholder`/
+    `data-i18n-title` attributes for the static HTML that components don't
+    rebuild), and `detectPreAuthLocale()` (pre-login: saved
+    `localStorage['rp_lang']` → `navigator.language` → English). Exported
+    `t`, `locale`, and `loadVerticalConfig` (previously private) for
+    component use. `loadVerticalConfig()` now calls
+    `loadLocale(cfg.language)` right after resolving vertical terminology.
+  - `frontend/index.html` — `data-i18n` attributes on every static string in
+    the login/signup screens and the sidebar's non-terminology nav items
+    (Dashboard/Inventory/Reports/Settings, logout button title, `<title>`
+    tag). Left the 5 terminology-driven nav spans
+    (Customers/WorkOrders/Technicians/Invoices/Payments) untouched — those
+    are vertical-driven, not language-driven, and already handled by
+    `applyTerminology()`.
+  - All 9 `frontend/components/*.js` files — every literal English UI string
+    routed through `t('key')`, `t('key', {vars})`, or (for terminology
+    concepts) the existing `terms.*`/`pluralTerm()` mechanism, composed
+    together where both apply (e.g. `${t('common.add')} ${terms.customer}`
+    → "Agregar Client" for a Spanish company on the Contractor vertical —
+    confirmed this composition works live, not just in theory). Renamed a
+    few `map(t => ...)` callback parameters that shadowed the imported `t()`
+    translation function (`technicians.js`, `workorders.js`, `invoices.js`)
+    to avoid a real, easy-to-introduce bug class this refactor could have
+    silently caused elsewhere.
+  - **Deliberate scope boundary (not a gap):** seeded business *data*
+    (vertical `defaultSeed` category/status names, the technician
+    specialization checkbox list) stays in English regardless of
+    `Company.language` — same category as customer names or product names
+    (user/seed content), not UI chrome. Only application UI text
+    (buttons/labels/headers/toasts/empty-states) is dictionary-driven.
+    Documented explicitly in `CLAUDE.md`'s localization section so this
+    isn't mistaken for unfinished work later.
+  - **Backend wiring:** `backend/routes/verticals.js`'s
+    `GET /api/verticals/config` now also returns `language` (reusing the
+    existing per-company query, one added column). `backend/routes/settings.js`'s
+    `PUT /settings/company` now optionally accepts and persists `language`
+    (validated against `['en','es']`), closing the pre-existing gap where
+    `Company.language` was set at signup but never editable afterward —
+    necessary to make the feature actually usable/testable for existing
+    companies, not scope creep (the column and signup-time value already
+    existed from the PHASE 4 work).
+  - **Frontend UI addition:** Settings page gained a "Display Language"
+    dropdown (`frontend/components/settings.js`) wired to the above; saving
+    a language change calls the now-exported `loadVerticalConfig()` and
+    `navigateTo('settings')` to re-render immediately in the new language
+    rather than requiring a manual page reload.
+  - **A real, serious bug found and fixed during live verification (not a
+    cosmetic i18n issue — this affects every user, every vertical, every
+    language):** the app's bootstrap was wired as
+    `document.addEventListener('DOMContentLoaded', async () => {...})`.
+    Adding the i18n system introduced a top-level `await` in `app.js` (the
+    English dictionary fetch, needed synchronously as the permanent
+    fallback). Because module scripts with a top-level `await` can finish
+    evaluating *after* `DOMContentLoaded` has already fired, the listener
+    sometimes registers too late and — per the DOM spec — never fires for
+    an event that already happened. The practical effect: the entire
+    bootstrap (login form wiring, signup form wiring, logout, sidebar nav
+    clicks, session-restore) would silently never run, breaking the app
+    completely with zero console errors. Confirmed this actually happens
+    (not theoretical) via a real headless-Chrome/Puppeteer session — login
+    submission produced no network request at all. Fixed with an
+    `onDomReady(cb)` helper: runs `cb` immediately if
+    `document.readyState !== 'loading'`, otherwise still waits for the
+    event. Re-verified after the fix: full login → dashboard → nav → modal
+    flow works correctly in both languages with zero console errors.
+    Documented in `CLAUDE.md` as a gotcha for future top-level-await usage
+    in this file.
+  - **Verified live** (Puppeteer + the system's installed Chrome, since no
+    interactive Claude-in-Chrome connection was available this session —
+    see "Known Issues" for how this was set up): a temporary Spanish test
+    company (id 18, "Test i18n QA", `appliance_repair` + `language: es`)
+    confirmed — pre-auth login screen renders in Spanish when
+    `navigator.language` is Spanish (`htmlLang="es"`,
+    "Inicia sesión en tu cuenta"); post-login dashboard KPI labels,
+    sidebar Dashboard/Inventory/Reports/Settings, page titles, and Settings
+    page (including the new language dropdown showing "Español" selected)
+    all render in Spanish; Customers/WorkOrders/etc. correctly **stayed**
+    in English (terminology, not language, for this appliance_repair
+    company) proving the two axes don't cross-contaminate; the mixed
+    `"Agregar Customer"` button text confirmed language+terminology compose
+    correctly. Also verified the Settings language-switch-and-save round
+    trip live (es→en→es), each time re-rendering correctly with zero
+    console errors. Also re-verified the **English demo company** (admin
+    login) end-to-end afterward to confirm zero regression — dashboard,
+    work orders list, and the New Work Order modal (including the
+    appliance-gated Category/Brand/Model fields) all render identically to
+    before this session. Test company 18 cleaned up afterward via the same
+    explicit dependency-order script pattern as every prior test company
+    this project.
 
 - **Third vertical registered: Law Firm (`REPAIRPRO-CONTINUE` #3 session,
   user-directed — "add a third vertical", Law Firm chosen from a set of
@@ -927,6 +1044,20 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
   well-precedented change if a future vertical needs a genuinely solo/no-staff
   mode. Not fixed this session — flagged rather than silently left, per the
   same discipline used for the original appliance gap.
+- **Tooling note for future sessions:** Claude-in-Chrome wasn't connected
+  this session (it was in an earlier one, per that session's notes, but
+  connection state doesn't persist across sessions). Since PHASE 6 i18n
+  needed real browser JS execution to verify (not just API/`node --check`),
+  used `puppeteer-core` (installed via `npm install --no-save` into a
+  scratch temp directory, never touching this project's `package.json`)
+  pointed at the machine's already-installed Chrome
+  (`C:\Program Files\Google\Chrome\Application\chrome.exe`) via
+  `executablePath`. This is what actually caught the `DOMContentLoaded`
+  bug above — a plain `node --check` or API-level test would have missed
+  it entirely, since the bug is purely about browser event-timing
+  semantics. Worth reaching for this same approach again for any future
+  frontend change with actual runtime-behavior risk (not just template
+  syntax) when Claude-in-Chrome isn't connected.
 - `database/schema.sql` (the DDL backup) is now further out of date than before
   this session — it was already missing `companies.business_type`/`language`,
   and now also doesn't reflect the per-company `appliance_categories`/
@@ -1014,6 +1145,22 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `backend/config/verticals/index.js` (registered `medical` in `VERTICALS`)
 - `backend/config/verticals/freelancer.js` (new — seventh/last vertical, `REPAIRPRO-CONTINUE` #3)
 - `backend/config/verticals/index.js` (registered `freelancer` in `VERTICALS`; updated the fallback comment now that all 7 are real)
+- `frontend/i18n/en.json`, `frontend/i18n/es.json` (new — PHASE 6 i18n dictionaries)
+- `frontend/app.js` (i18n runtime: `t()`, `loadLocale()`, `applyStaticI18n()`,
+  `detectPreAuthLocale()`, `onDomReady()`; exported `t`/`locale`/
+  `loadVerticalConfig`; fixed the `DOMContentLoaded`-timing bug)
+- `frontend/index.html` (`data-i18n` attributes on all static pre-auth and
+  non-terminology sidebar strings)
+- `frontend/components/dashboard.js`, `customers.js`, `workorders.js`,
+  `technicians.js`, `inventory.js`, `invoices.js`, `payments.js`,
+  `reports.js`, `settings.js` (every literal UI string routed through
+  `t()`; `settings.js` also gained the Display Language dropdown)
+- `backend/routes/verticals.js` (`GET /api/verticals/config` now also
+  returns `language`)
+- `backend/routes/settings.js` (`PUT /settings/company` now optionally
+  accepts and persists `language`)
+- `CLAUDE.md` (rewrote the "Localization rules" section to reflect the now-
+  implemented i18n system, including the `DOMContentLoaded` gotcha)
 
 ## Database Changes
 
@@ -1067,6 +1214,15 @@ database `repairpro`):
   real session (`WO-2026-0001`) to verify the Gym vertical end-to-end.
   Deleted afterward via the explicit dependency-order pattern. Verified
   `companies` contains only id 1 again.
+- **`REPAIRPRO-CONTINUE` #3 session, final leg (PHASE 6 i18n):** created
+  company id 18 ("Test i18n QA", business_type=appliance_repair,
+  language=es) to verify the language system end-to-end via Puppeteer
+  (dashboard/settings/nav rendering in Spanish, terminology staying
+  English, the Settings language-switch round trip). No customers/work
+  orders/etc. were created under it (verification was UI-rendering-focused,
+  not data-flow-focused, since that was already proven for every vertical
+  in earlier sessions). Deleted afterward via the same explicit
+  dependency-order pattern. Verified `companies` contains only id 1 again.
 - **Same `REPAIRPRO-CONTINUE` #3 session, continued further:** created
   company id 15 ("Test Restaurant QA", business_type=restaurant), plus one
   guest ("Gordon Diner") and one real order (`WO-2026-0001`) to verify the
@@ -1131,10 +1287,18 @@ the port, not the task status or log banner alone.
 7. Newly surfaced this session, not yet fixed: `workorders.js`'s Technician
    field/column isn't `enabledModules`-gated (see "Known Issues") — only
    matters if a future vertical wants a genuinely solo/no-staff mode.
-8. With all 7 verticals real, natural next directions: PHASE 6 i18n (now has
-   seven verticals' worth of terminology to build on), the `database/schema.sql`
-   staleness decision (item 3 above), or generalizing the technician-field
-   gate (item 7). Otherwise, pick up wherever the user directs next.
+8. ~~With all 7 verticals real, natural next directions: PHASE 6 i18n...~~
+   **Done this session** — full English + Spanish i18n system built and
+   live-verified across every frontend file; also found and fixed a real
+   `DOMContentLoaded`-timing bug along the way (see "Completed Work"). Not
+   yet committed — ask before committing/pushing.
+9. Remaining directions: the `database/schema.sql` staleness decision (item
+   3 above), generalizing the technician-field gate (item 7), adding more
+   languages beyond en/es (the dictionary structure supports it — one new
+   JSON file + a `businessTypes`/`languages` option in `index.html`'s
+   signup form + `ALLOWED_LANGUAGES` in `backend/routes/auth.js`/`settings.js`),
+   or PHASE 8/9 security hardening + tests. Otherwise, pick up wherever the
+   user directs next.
 
 ## Resume Keyword
 
@@ -1180,10 +1344,13 @@ committed as `5f90dd1`, the **Gym vertical**
 (`backend/config/verticals/gym.js` + another `index.js` registry line) as
 `c7b27f8`, the **Restaurant vertical**
 (`backend/config/verticals/restaurant.js` + another `index.js` registry
-line) as `a2417b1`, and the **Medical vertical**
+line) as `a2417b1`, the **Medical vertical**
 (`backend/config/verticals/medical.js` + another `index.js` registry line)
-as `f15525c` — all pushed at the user's request. The subsequent
-**Freelancer vertical** (`backend/config/verticals/freelancer.js` + the
-final `index.js` registry line/comment update, completing all 7 roadmap
-verticals) is **not yet committed** — ask before committing/pushing, per the
-established pattern.
+as `f15525c`, and the **Freelancer vertical**
+(`backend/config/verticals/freelancer.js` + the final `index.js` registry
+line/comment update, completing all 7 roadmap verticals) as `82bdedd` — all
+pushed at the user's request. The subsequent **PHASE 6 i18n work** (i18n
+dictionaries, `app.js` runtime + `DOMContentLoaded` bug fix, `index.html` +
+all 9 component files, backend `language` wiring, `CLAUDE.md` update) is
+**not yet committed** — ask before committing/pushing, per the established
+pattern.

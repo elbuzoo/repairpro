@@ -1,7 +1,7 @@
 /**
  * RepairPro - Inventory View
  */
-import { api, formatCurrency, toast, openModal, closeModal, terms, pluralTerm } from '../app.js';
+import { api, formatCurrency, toast, openModal, closeModal, terms, pluralTerm, t } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -19,19 +19,19 @@ export async function render(container) {
       <div class="page-header">
         <div>
           <h2>${pluralTerm('inventoryItem')}</h2>
-          <p>${items.length} part${items.length !== 1 ? 's' : ''}${lowCount > 0 ? ` · <span style="color:var(--red-600);font-weight:600;">⚠ ${lowCount} low stock</span>` : ''}</p>
+          <p>${(items.length === 1 ? t('inventory.countOne', { count: items.length }) : t('inventory.countOther', { count: items.length }))}${lowCount > 0 ? `<span style="color:var(--red-600);font-weight:600;">${t('inventory.lowStockSuffix', { count: lowCount })}</span>` : ''}</p>
         </div>
-        <button class="btn btn-primary" id="add-part-btn">+ Add ${terms.inventoryItem}</button>
+        <button class="btn btn-primary" id="add-part-btn">+ ${t('common.add')} ${terms.inventoryItem}</button>
       </div>
 
       <div class="toolbar">
         <div class="toolbar-left">
           <div class="search-input-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" class="form-input" id="inv-search" placeholder="Search parts, SKU, brand…" value="${search}">
+            <input type="text" class="form-input" id="inv-search" placeholder="${t('inventory.searchPlaceholder')}" value="${search}">
           </div>
           <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;white-space:nowrap;">
-            <input type="checkbox" id="low-stock-filter" ${lowStock ? 'checked' : ''}> Low stock only
+            <input type="checkbox" id="low-stock-filter" ${lowStock ? 'checked' : ''}> ${t('inventory.lowStockOnly')}
           </label>
         </div>
       </div>
@@ -41,13 +41,13 @@ export async function render(container) {
           <table>
             <thead>
               <tr>
-                <th>SKU</th><th>${terms.inventoryItem} Name</th><th>Category</th><th>Brand</th>
-                <th>Cost</th><th>Sell Price</th><th>In Stock</th><th>Reorder At</th><th>Actions</th>
+                <th>${t('inventory.skuHeader')}</th><th>${t('inventory.nameHeader', { term: terms.inventoryItem })}</th><th>${t('inventory.categoryHeader')}</th><th>${t('inventory.brandHeader')}</th>
+                <th>${t('inventory.costHeader')}</th><th>${t('inventory.sellPriceHeader')}</th><th>${t('inventory.inStockHeader')}</th><th>${t('inventory.reorderAtHeader')}</th><th>${t('common.actions')}</th>
               </tr>
             </thead>
             <tbody>
               ${items.length === 0
-                ? `<tr><td colspan="9"><div class="empty-state"><div class="empty-state-icon">📦</div><h3>No parts found</h3><p>Add parts to start tracking inventory.</p></div></td></tr>`
+                ? `<tr><td colspan="9"><div class="empty-state"><div class="empty-state-icon">📦</div><h3>${t('inventory.emptyTitle')}</h3><p>${t('inventory.emptyDesc')}</p></div></td></tr>`
                 : items.map(item => {
                     const isLow = item.quantity_on_hand <= item.reorder_level;
                     return `
@@ -66,8 +66,8 @@ export async function render(container) {
                         <td class="td-mono" style="color:var(--gray-400);">${item.reorder_level}</td>
                         <td>
                           <div style="display:flex;gap:6px;">
-                            <button class="btn btn-secondary btn-xs edit-part-btn" data-id="${item.id}">Edit</button>
-                            <button class="btn btn-secondary btn-xs adjust-btn" data-id="${item.id}" data-name="${item.name}">Adjust</button>
+                            <button class="btn btn-secondary btn-xs edit-part-btn" data-id="${item.id}">${t('common.edit')}</button>
+                            <button class="btn btn-secondary btn-xs adjust-btn" data-id="${item.id}" data-name="${item.name}">${t('inventory.adjustBtn')}</button>
                           </div>
                         </td>
                       </tr>`;
@@ -95,34 +95,34 @@ export async function render(container) {
 
   function openPartForm(part = null) {
     const isEdit = !!part;
-    const body = openModal(isEdit ? `Edit ${terms.inventoryItem}` : `Add ${terms.inventoryItem}`, `
+    const body = openModal(isEdit ? `${t('common.edit')} ${terms.inventoryItem}` : `${t('common.add')} ${terms.inventoryItem}`, `
       <div class="form-grid-2">
-        <div class="form-group"><label class="form-label">SKU</label>
+        <div class="form-group"><label class="form-label">${t('inventory.skuHeader')}</label>
           <input class="form-input" id="pf-sku" value="${part?.sku || ''}"></div>
-        <div class="form-group"><label class="form-label">Category</label>
+        <div class="form-group"><label class="form-label">${t('common.category')}</label>
           <input class="form-input" id="pf-cat" value="${part?.category || ''}"></div>
       </div>
-      <div class="form-group"><label class="form-label">${terms.inventoryItem} Name *</label>
+      <div class="form-group"><label class="form-label">${t('inventory.nameHeader', { term: terms.inventoryItem })} *</label>
         <input class="form-input" id="pf-name" value="${part?.name || ''}"></div>
       <div class="form-grid-2">
-        <div class="form-group"><label class="form-label">Brand</label>
+        <div class="form-group"><label class="form-label">${t('inventory.brandHeader')}</label>
           <input class="form-input" id="pf-brand" value="${part?.brand || ''}"></div>
-        <div class="form-group"><label class="form-label">Supplier</label>
+        <div class="form-group"><label class="form-label">${t('inventory.supplierLabel')}</label>
           <input class="form-input" id="pf-supplier" value="${part?.supplier || ''}"></div>
-        <div class="form-group"><label class="form-label">Unit Cost ($)</label>
+        <div class="form-group"><label class="form-label">${t('inventory.unitCostLabel')}</label>
           <input class="form-input" type="number" id="pf-cost" value="${part?.unit_cost || 0}" step="0.01" min="0"></div>
-        <div class="form-group"><label class="form-label">Sell Price ($)</label>
+        <div class="form-group"><label class="form-label">${t('inventory.sellPriceLabel')}</label>
           <input class="form-input" type="number" id="pf-price" value="${part?.sell_price || 0}" step="0.01" min="0"></div>
-        <div class="form-group"><label class="form-label">Qty on Hand</label>
+        <div class="form-group"><label class="form-label">${t('inventory.qtyOnHandLabel')}</label>
           <input class="form-input" type="number" id="pf-qty" value="${part?.quantity_on_hand || 0}" min="0"></div>
-        <div class="form-group"><label class="form-label">Reorder Level</label>
+        <div class="form-group"><label class="form-label">${t('inventory.reorderLevelLabel')}</label>
           <input class="form-input" type="number" id="pf-reorder" value="${part?.reorder_level || 5}" min="0"></div>
       </div>
-      <div class="form-group"><label class="form-label">Storage Location</label>
+      <div class="form-group"><label class="form-label">${t('inventory.storageLocation')}</label>
         <input class="form-input" id="pf-location" value="${part?.location || ''}"></div>
       <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
-        <button class="btn btn-secondary" id="pf-cancel">Cancel</button>
-        <button class="btn btn-primary" id="pf-save">${isEdit ? 'Save' : `Add ${terms.inventoryItem}`}</button>
+        <button class="btn btn-secondary" id="pf-cancel">${t('common.cancel')}</button>
+        <button class="btn btn-primary" id="pf-save">${isEdit ? t('common.save') : `${t('common.add')} ${terms.inventoryItem}`}</button>
       </div>
     `);
 
@@ -140,37 +140,37 @@ export async function render(container) {
         reorder_level:    parseInt(body.querySelector('#pf-reorder').value) || 5,
         location:         body.querySelector('#pf-location').value.trim() || null,
       };
-      if (!payload.name) { toast('Part name is required.', 'error'); return; }
+      if (!payload.name) { toast(t('inventory.nameRequired'), 'error'); return; }
       try {
         if (isEdit) await api(`/inventory/${part.id}`, { method: 'PUT', body: JSON.stringify(payload) });
         else        await api('/inventory', { method: 'POST', body: JSON.stringify(payload) });
-        toast(isEdit ? 'Part updated.' : 'Part added.');
+        toast(isEdit ? t('inventory.updatedToast') : t('inventory.addedToast'));
         closeModal(); loadAndRender();
       } catch (err) { toast(err.message, 'error'); }
     });
   }
 
   function openAdjustModal(partId, partName) {
-    const body = openModal(`Adjust Stock — ${partName}`, `
+    const body = openModal(t('inventory.adjustTitle', { name: partName }), `
       <div class="form-group">
-        <label class="form-label">Adjustment Type</label>
+        <label class="form-label">${t('inventory.adjustmentType')}</label>
         <select class="form-select" id="adj-type">
-          <option value="in">Stock In (received parts)</option>
-          <option value="out">Stock Out (used in repair)</option>
-          <option value="adjustment">Set Exact Quantity</option>
+          <option value="in">${t('inventory.stockIn')}</option>
+          <option value="out">${t('inventory.stockOut')}</option>
+          <option value="adjustment">${t('inventory.setExactQty')}</option>
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label">Quantity</label>
+        <label class="form-label">${t('inventory.quantity')}</label>
         <input class="form-input" type="number" id="adj-qty" min="1" value="1">
       </div>
       <div class="form-group">
-        <label class="form-label">Notes</label>
-        <input class="form-input" id="adj-notes" placeholder="Reason for adjustment…">
+        <label class="form-label">${t('common.notes')}</label>
+        <input class="form-input" id="adj-notes" placeholder="${t('inventory.adjustNotesPlaceholder')}">
       </div>
       <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
-        <button class="btn btn-secondary" id="adj-cancel">Cancel</button>
-        <button class="btn btn-primary" id="adj-save">Apply</button>
+        <button class="btn btn-secondary" id="adj-cancel">${t('common.cancel')}</button>
+        <button class="btn btn-primary" id="adj-save">${t('common.apply')}</button>
       </div>
     `, { size: 'sm' });
 
@@ -178,13 +178,13 @@ export async function render(container) {
     body.querySelector('#adj-save').addEventListener('click', async () => {
       const qty  = parseInt(body.querySelector('#adj-qty').value);
       const type = body.querySelector('#adj-type').value;
-      if (!qty || qty <= 0) { toast('Enter a valid quantity.', 'error'); return; }
+      if (!qty || qty <= 0) { toast(t('inventory.invalidQtyToast'), 'error'); return; }
       try {
         await api(`/inventory/${partId}/adjust`, {
           method: 'POST',
           body: JSON.stringify({ movement_type: type, quantity: qty, notes: body.querySelector('#adj-notes').value.trim() })
         });
-        toast('Stock adjusted.');
+        toast(t('inventory.adjustedToast'));
         closeModal(); loadAndRender();
       } catch (err) { toast(err.message, 'error'); }
     });

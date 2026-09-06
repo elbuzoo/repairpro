@@ -1,7 +1,7 @@
 /**
  * RepairPro - Invoices View
  */
-import { api, formatCurrency, formatDate, statusBadge, toast, openModal, closeModal, pluralTerm, terms } from '../app.js';
+import { api, formatCurrency, formatDate, statusBadge, toast, openModal, closeModal, pluralTerm, terms, t } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -28,11 +28,11 @@ export async function render(container) {
       <div class="page-header">
         <div>
           <h2>${pluralTerm('invoice')}</h2>
-          <p>${invoices.length} invoice${invoices.length !== 1 ? 's' : ''} · AR: <strong>${formatCurrency(totalAR)}</strong></p>
+          <p>${(invoices.length === 1 ? t('invoices.countOne', { count: invoices.length }) : t('invoices.countOther', { count: invoices.length }))}${t('invoices.arSuffix', { total: `<strong>${formatCurrency(totalAR)}</strong>` })}</p>
         </div>
         <button class="btn btn-primary" id="new-inv-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          New ${terms.invoice}
+          ${t('common.new')} ${terms.invoice}
         </button>
       </div>
 
@@ -40,12 +40,12 @@ export async function render(container) {
         <div class="toolbar-left">
           <div class="search-input-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" class="form-input" id="inv-search" placeholder="Search by invoice # or customer…" value="${search}">
+            <input type="text" class="form-input" id="inv-search" placeholder="${t('invoices.searchPlaceholder')}" value="${search}">
           </div>
           <select class="form-select" id="inv-status-filter" style="width:auto;">
-            <option value="">All Statuses</option>
+            <option value="">${t('invoices.allStatuses')}</option>
             ${['draft','sent','paid','partial','overdue','void'].map(s =>
-              `<option value="${s}" ${filterStatus===s?'selected':''}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`
+              `<option value="${s}" ${filterStatus===s?'selected':''}>${t(`status.${s}`)}</option>`
             ).join('')}
           </select>
         </div>
@@ -56,23 +56,23 @@ export async function render(container) {
           <table>
             <thead>
               <tr>
-                <th>Invoice #</th>
-                <th>Customer</th>
-                <th>Work Order</th>
-                <th>Issue Date</th>
-                <th>Due Date</th>
-                <th>Total</th>
-                <th>Balance</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th>${t('customers.invoiceNumberHeader')}</th>
+                <th>${t('invoices.customerHeader')}</th>
+                <th>${t('invoices.workOrderHeader')}</th>
+                <th>${t('invoices.issueDateHeader')}</th>
+                <th>${t('invoices.dueDateHeader')}</th>
+                <th>${t('invoices.totalHeader')}</th>
+                <th>${t('invoices.balanceHeader')}</th>
+                <th>${t('common.status')}</th>
+                <th>${t('common.actions')}</th>
               </tr>
             </thead>
             <tbody>
               ${invoices.length === 0
                 ? `<tr><td colspan="9"><div class="empty-state">
                     <div class="empty-state-icon">📄</div>
-                    <h3>No invoices yet</h3>
-                    <p>Create your first invoice to start billing.</p>
+                    <h3>${t('invoices.emptyTitle')}</h3>
+                    <p>${t('invoices.emptyDesc')}</p>
                    </div></td></tr>`
                 : invoices.map(inv => `
                     <tr>
@@ -86,9 +86,9 @@ export async function render(container) {
                       <td>${statusBadge(inv.status)}</td>
                       <td>
                         <div style="display:flex;gap:6px;">
-                          <button class="btn btn-secondary btn-xs view-inv-btn" data-id="${inv.id}">View</button>
-                          ${inv.status !== 'paid' && inv.status !== 'void' ? `<button class="btn btn-success btn-xs pay-inv-btn" data-id="${inv.id}">Pay</button>` : ''}
-                          <a href="http://localhost:3001/api/invoices/${inv.id}/pdf" target="_blank" class="btn btn-secondary btn-xs">PDF</a>
+                          <button class="btn btn-secondary btn-xs view-inv-btn" data-id="${inv.id}">${t('common.view')}</button>
+                          ${inv.status !== 'paid' && inv.status !== 'void' ? `<button class="btn btn-success btn-xs pay-inv-btn" data-id="${inv.id}">${t('invoices.payBtn')}</button>` : ''}
+                          <a href="http://localhost:3001/api/invoices/${inv.id}/pdf" target="_blank" class="btn btn-secondary btn-xs">${t('invoices.pdfLink')}</a>
                         </div>
                       </td>
                     </tr>`).join('')
@@ -114,7 +114,7 @@ export async function render(container) {
 
   // ── New Invoice Modal ────────────────────────────────────────────────────────
   async function openNewInvoiceModal() {
-    openModal(`New ${terms.invoice}`, `<div class="loading-state"><div class="spinner"></div></div>`, { size: 'lg' });
+    openModal(`${t('common.new')} ${terms.invoice}`, `<div class="loading-state"><div class="spinner"></div></div>`, { size: 'lg' });
     try {
       const [{ data: customers }, { data: workOrders }, { data: inventory }] = await Promise.all([
         api('/customers?limit=200'),
@@ -125,7 +125,7 @@ export async function render(container) {
       const today = new Date().toISOString().split('T')[0];
       const due14 = new Date(Date.now() + 14*86400000).toISOString().split('T')[0];
 
-      let lineItems = [{ description: 'Labor', item_type: 'labor', quantity: 1, unit_price: 85.00 }];
+      let lineItems = [{ description: t('invoices.defaultLaborDescription'), item_type: 'labor', quantity: 1, unit_price: 85.00 }];
 
       const body = document.getElementById('modal-body');
 
@@ -134,23 +134,23 @@ export async function render(container) {
         const tax = sub * 0.08;
         body.querySelector('#inv-items-body').innerHTML = lineItems.map((item, idx) => `
           <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px;">
-            <input class="form-input" style="margin:0;" placeholder="Description" value="${item.description}"
+            <input class="form-input" style="margin:0;" placeholder="${t('invoices.descriptionHeader')}" value="${item.description}"
               data-idx="${idx}" data-field="description">
             <select class="form-select" style="margin:0;" data-idx="${idx}" data-field="item_type">
-              ${['part','labor','service','other'].map(t => `<option value="${t}" ${item.item_type===t?'selected':''}>${t}</option>`).join('')}
+              ${['part','labor','service','other'].map(it => `<option value="${it}" ${item.item_type===it?'selected':''}>${t(`invoices.itemTypes.${it}`)}</option>`).join('')}
             </select>
-            <input class="form-input" style="margin:0;" type="number" min="0.01" step="0.01" placeholder="Qty" value="${item.quantity}"
+            <input class="form-input" style="margin:0;" type="number" min="0.01" step="0.01" placeholder="${t('invoices.qtyHeader')}" value="${item.quantity}"
               data-idx="${idx}" data-field="quantity">
-            <input class="form-input" style="margin:0;" type="number" min="0" step="0.01" placeholder="Unit Price" value="${item.unit_price}"
+            <input class="form-input" style="margin:0;" type="number" min="0" step="0.01" placeholder="${t('invoices.unitPricePlaceholder')}" value="${item.unit_price}"
               data-idx="${idx}" data-field="unit_price">
             <button class="btn btn-danger btn-xs rm-item" data-idx="${idx}">&times;</button>
           </div>
         `).join('') + `
           <hr class="divider" style="margin:12px 0;">
           <div style="display:flex;justify-content:flex-end;flex-direction:column;align-items:flex-end;gap:4px;">
-            <div class="inv-total-row" style="width:240px;"><span>Subtotal</span><span class="td-mono">${formatCurrency(sub)}</span></div>
-            <div class="inv-total-row" style="width:240px;"><span>Tax (8%)</span><span class="td-mono">${formatCurrency(tax)}</span></div>
-            <div class="inv-total-row grand" style="width:240px;"><span>Total</span><span class="td-mono">${formatCurrency(sub + tax)}</span></div>
+            <div class="inv-total-row" style="width:240px;"><span>${t('common.subtotal')}</span><span class="td-mono">${formatCurrency(sub)}</span></div>
+            <div class="inv-total-row" style="width:240px;"><span>${t('common.tax')} (8%)</span><span class="td-mono">${formatCurrency(tax)}</span></div>
+            <div class="inv-total-row grand" style="width:240px;"><span>${t('common.total')}</span><span class="td-mono">${formatCurrency(sub + tax)}</span></div>
           </div>`;
 
         body.querySelectorAll('[data-field]').forEach(el => {
@@ -173,43 +173,43 @@ export async function render(container) {
       body.innerHTML = `
         <div class="form-grid-2">
           <div class="form-group">
-            <label class="form-label">${terms.customer} *</label>
+            <label class="form-label">${t('invoices.customerLabel', { term: terms.customer })}</label>
             <select class="form-select" id="inv-customer" required>
-              <option value="">Select customer…</option>
+              <option value="">${t('invoices.selectCustomer')}</option>
               ${customers.map(c => `<option value="${c.id}">${c.first_name} ${c.last_name}</option>`).join('')}
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label">${terms.workOrder} (optional)</label>
+            <label class="form-label">${t('invoices.workOrderOptional', { term: terms.workOrder })}</label>
             <select class="form-select" id="inv-wo">
-              <option value="">None</option>
+              <option value="">${t('invoices.none')}</option>
               ${workOrders.map(w => `<option value="${w.id}">${w.order_number} — ${w.customer_name}</option>`).join('')}
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label">Issue Date</label>
+            <label class="form-label">${t('invoices.issueDate')}</label>
             <input type="date" class="form-input" id="inv-issue" value="${today}">
           </div>
           <div class="form-group">
-            <label class="form-label">Due Date</label>
+            <label class="form-label">${t('invoices.dueDate')}</label>
             <input type="date" class="form-input" id="inv-due" value="${due14}">
           </div>
         </div>
 
         <div style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
-          <div style="font-weight:600;font-size:14px;">Line Items</div>
-          <button class="btn btn-secondary btn-sm" id="add-line-btn">+ Add Line</button>
+          <div style="font-weight:600;font-size:14px;">${t('invoices.lineItems')}</div>
+          <button class="btn btn-secondary btn-sm" id="add-line-btn">${t('invoices.addLine')}</button>
         </div>
         <div id="inv-items-body"></div>
 
         <div class="form-group" style="margin-top:16px;">
-          <label class="form-label">Notes (visible on invoice)</label>
+          <label class="form-label">${t('invoices.notesLabel')}</label>
           <textarea class="form-textarea" id="inv-notes" rows="2"></textarea>
         </div>
 
         <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
-          <button class="btn btn-secondary" id="inv-cancel">Cancel</button>
-          <button class="btn btn-primary" id="inv-create">Create ${terms.invoice}</button>
+          <button class="btn btn-secondary" id="inv-cancel">${t('common.cancel')}</button>
+          <button class="btn btn-primary" id="inv-create">${t('common.create')} ${terms.invoice}</button>
         </div>
       `;
 
@@ -223,8 +223,8 @@ export async function render(container) {
       body.querySelector('#inv-cancel').addEventListener('click', closeModal);
       body.querySelector('#inv-create').addEventListener('click', async () => {
         const customerId = body.querySelector('#inv-customer').value;
-        if (!customerId) { toast('Please select a customer.', 'error'); return; }
-        if (lineItems.length === 0) { toast('Add at least one line item.', 'error'); return; }
+        if (!customerId) { toast(t('invoices.selectCustomerToast'), 'error'); return; }
+        if (lineItems.length === 0) { toast(t('invoices.addLineItemToast'), 'error'); return; }
 
         try {
           await api('/invoices', {
@@ -238,7 +238,7 @@ export async function render(container) {
               notes:         body.querySelector('#inv-notes').value.trim()
             })
           });
-          toast('Invoice created.');
+          toast(t('invoices.createdToast'));
           closeModal();
           loadAndRender();
         } catch (err) { toast(err.message, 'error'); }
@@ -260,27 +260,27 @@ export async function render(container) {
       body.innerHTML = `
         <div class="invoice-header">
           <div>
-            <div style="font-size:13px;color:var(--gray-500);">Bill To</div>
+            <div style="font-size:13px;color:var(--gray-500);">${t('invoices.billTo')}</div>
             <div style="font-weight:700;font-size:16px;">${inv.customer_name}</div>
             <div style="font-size:13px;color:var(--gray-600);">${inv.customer_phone || ''}</div>
             <div style="font-size:13px;color:var(--gray-600);">${inv.customer_email || ''}</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:13px;color:var(--gray-500);">Invoice #</div>
+            <div style="font-size:13px;color:var(--gray-500);">${t('invoices.invoiceNumberLabel')}</div>
             <div style="font-family:var(--font-mono);font-weight:700;">${inv.invoice_number}</div>
-            <div style="font-size:13px;color:var(--gray-500);margin-top:4px;">Issue: ${formatDate(inv.issue_date)}</div>
-            <div style="font-size:13px;color:var(--gray-500);">Due: ${formatDate(inv.due_date)}</div>
+            <div style="font-size:13px;color:var(--gray-500);margin-top:4px;">${t('invoices.issueLabel', { date: formatDate(inv.issue_date) })}</div>
+            <div style="font-size:13px;color:var(--gray-500);">${t('invoices.dueLabel', { date: formatDate(inv.due_date) })}</div>
             <div style="margin-top:6px;">${statusBadge(inv.status)}</div>
           </div>
         </div>
 
         <table style="margin-bottom:20px;">
-          <thead><tr><th>Description</th><th>Type</th><th>Qty</th><th style="text-align:right;">Unit</th><th style="text-align:right;">Total</th></tr></thead>
+          <thead><tr><th>${t('invoices.descriptionHeader')}</th><th>${t('invoices.typeHeader')}</th><th>${t('invoices.qtyHeader')}</th><th style="text-align:right;">${t('invoices.unitHeader')}</th><th style="text-align:right;">${t('common.total')}</th></tr></thead>
           <tbody>
             ${inv.items.map(item => `
               <tr>
                 <td>${item.description}</td>
-                <td><span class="badge badge-gray">${item.item_type}</span></td>
+                <td><span class="badge badge-gray">${t(`invoices.itemTypes.${item.item_type}`)}</span></td>
                 <td>${item.quantity}</td>
                 <td class="td-mono" style="text-align:right;">${formatCurrency(item.unit_price)}</td>
                 <td class="td-mono" style="text-align:right;">${formatCurrency(item.total)}</td>
@@ -290,13 +290,13 @@ export async function render(container) {
 
         <div style="display:flex;justify-content:flex-end;margin-bottom:20px;">
           <div style="min-width:260px;">
-            <div class="inv-total-row"><span>Subtotal</span><span class="td-mono">${formatCurrency(inv.subtotal)}</span></div>
-            ${inv.discount_amount > 0 ? `<div class="inv-total-row"><span>Discount</span><span class="td-mono">-${formatCurrency(inv.discount_amount)}</span></div>` : ''}
-            <div class="inv-total-row"><span>Tax (${(inv.tax_rate*100).toFixed(0)}%)</span><span class="td-mono">${formatCurrency(inv.tax_amount)}</span></div>
-            <div class="inv-total-row grand"><span>Total</span><span class="td-mono">${formatCurrency(inv.total)}</span></div>
-            <div class="inv-total-row"><span style="color:var(--gray-500);">Paid</span><span class="td-mono" style="color:var(--green-600);">-${formatCurrency(inv.amount_paid)}</span></div>
+            <div class="inv-total-row"><span>${t('common.subtotal')}</span><span class="td-mono">${formatCurrency(inv.subtotal)}</span></div>
+            ${inv.discount_amount > 0 ? `<div class="inv-total-row"><span>${t('invoices.discount')}</span><span class="td-mono">-${formatCurrency(inv.discount_amount)}</span></div>` : ''}
+            <div class="inv-total-row"><span>${t('common.tax')} (${(inv.tax_rate*100).toFixed(0)}%)</span><span class="td-mono">${formatCurrency(inv.tax_amount)}</span></div>
+            <div class="inv-total-row grand"><span>${t('common.total')}</span><span class="td-mono">${formatCurrency(inv.total)}</span></div>
+            <div class="inv-total-row"><span style="color:var(--gray-500);">${t('invoices.paid')}</span><span class="td-mono" style="color:var(--green-600);">-${formatCurrency(inv.amount_paid)}</span></div>
             <div class="inv-total-row ${inv.amount_due > 0 ? 'balance-due' : ''}">
-              <span>${inv.amount_due > 0 ? 'Balance Due' : 'Paid in Full'}</span>
+              <span>${inv.amount_due > 0 ? t('invoices.balanceDue') : t('invoices.paidInFull')}</span>
               <span class="td-mono">${inv.amount_due > 0 ? formatCurrency(inv.amount_due) : '✓'}</span>
             </div>
           </div>
@@ -304,7 +304,7 @@ export async function render(container) {
 
         ${inv.payments.length ? `
           <div style="margin-bottom:20px;">
-            <div style="font-weight:600;font-size:14px;margin-bottom:8px;">Payment History</div>
+            <div style="font-weight:600;font-size:14px;margin-bottom:8px;">${t('invoices.paymentHistory')}</div>
             ${inv.payments.map(p => `
               <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gray-100);font-size:13.5px;">
                 <span style="color:var(--gray-600);">${formatDate(p.payment_date)} · ${p.payment_method.replace('_',' ')}</span>
@@ -314,11 +314,11 @@ export async function render(container) {
 
         <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
           <a href="http://localhost:3001/api/invoices/${invId}/pdf" target="_blank" class="btn btn-secondary">
-            📄 Download PDF
+            ${t('invoices.downloadPdf')}
           </a>
           ${inv.status !== 'paid' && inv.status !== 'void' ? `
-            <button class="btn btn-primary" id="inv-pay-btn">Record Payment</button>` : ''}
-          <button class="btn btn-secondary" onclick="document.getElementById('modal-overlay').style.display='none'">Close</button>
+            <button class="btn btn-primary" id="inv-pay-btn">${t('invoices.recordPaymentBtn')}</button>` : ''}
+          <button class="btn btn-secondary" onclick="document.getElementById('modal-overlay').style.display='none'">${t('common.close')}</button>
         </div>
       `;
 
@@ -331,46 +331,46 @@ export async function render(container) {
   // ── Record Payment Modal ─────────────────────────────────────────────────────
   async function openPaymentModal(invId) {
     const inv = await api(`/invoices/${invId}`);
-    const body = openModal(`Record ${terms.payment}`, `
+    const body = openModal(t('invoices.recordPaymentTitle', { term: terms.payment }), `
       <div class="form-group">
         <label class="form-label">${terms.invoice}</label>
-        <div style="font-family:var(--font-mono);font-weight:700;">${inv.invoice_number} — Balance Due: ${formatCurrency(inv.amount_due)}</div>
+        <div style="font-family:var(--font-mono);font-weight:700;">${t('invoices.balanceDueLine', { number: inv.invoice_number, amount: formatCurrency(inv.amount_due) })}</div>
       </div>
       <div class="form-grid-2">
         <div class="form-group">
-          <label class="form-label">${terms.payment} Method *</label>
+          <label class="form-label">${t('invoices.methodLabel', { term: terms.payment })}</label>
           <select class="form-select" id="pm-method">
-            <option value="cash">Cash</option>
-            <option value="credit_card">Credit Card</option>
-            <option value="debit_card">Debit Card</option>
-            <option value="bank_transfer">Bank Transfer</option>
-            <option value="check">Check</option>
-            <option value="mobile">Mobile Payment</option>
+            <option value="cash">${t('invoices.methods.cash')}</option>
+            <option value="credit_card">${t('invoices.methods.creditCard')}</option>
+            <option value="debit_card">${t('invoices.methods.debitCard')}</option>
+            <option value="bank_transfer">${t('invoices.methods.bankTransfer')}</option>
+            <option value="check">${t('invoices.methods.check')}</option>
+            <option value="mobile">${t('invoices.methods.mobile')}</option>
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label">Amount *</label>
+          <label class="form-label">${t('invoices.amountLabel')}</label>
           <input type="number" class="form-input" id="pm-amount" value="${Number(inv.amount_due).toFixed(2)}" step="0.01" min="0.01">
         </div>
         <div class="form-group">
-          <label class="form-label">${terms.payment} Date</label>
+          <label class="form-label">${t('invoices.dateLabel', { term: terms.payment })}</label>
           <input type="date" class="form-input" id="pm-date" value="${new Date().toISOString().split('T')[0]}">
         </div>
         <div class="form-group">
-          <label class="form-label">Reference # (optional)</label>
-          <input class="form-input" id="pm-ref" placeholder="Check #, transaction ID…">
+          <label class="form-label">${t('invoices.referenceLabel')}</label>
+          <input class="form-input" id="pm-ref" placeholder="${t('invoices.referencePlaceholder')}">
         </div>
       </div>
       <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
-        <button class="btn btn-secondary" id="pm-cancel">Cancel</button>
-        <button class="btn btn-success" id="pm-save">Record Payment</button>
+        <button class="btn btn-secondary" id="pm-cancel">${t('common.cancel')}</button>
+        <button class="btn btn-success" id="pm-save">${t('invoices.recordPaymentBtn')}</button>
       </div>
     `, { size: 'sm' });
 
     body.querySelector('#pm-cancel').addEventListener('click', closeModal);
     body.querySelector('#pm-save').addEventListener('click', async () => {
       const amount = parseFloat(body.querySelector('#pm-amount').value);
-      if (!amount || amount <= 0) { toast('Enter a valid amount.', 'error'); return; }
+      if (!amount || amount <= 0) { toast(t('invoices.invalidAmountToast'), 'error'); return; }
       try {
         await api('/payments', {
           method: 'POST',
@@ -382,7 +382,7 @@ export async function render(container) {
             reference_number: body.querySelector('#pm-ref').value.trim() || null
           })
         });
-        toast('Payment recorded.');
+        toast(t('invoices.recordedToast'));
         closeModal();
         loadAndRender();
       } catch (err) { toast(err.message, 'error'); }

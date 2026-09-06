@@ -1,7 +1,7 @@
 /**
  * RepairPro - Work Orders View
  */
-import { api, formatCurrency, formatDate, statusBadge, priorityBadge, toast, openModal, closeModal, pluralTerm, terms, enabledModules } from '../app.js';
+import { api, formatCurrency, formatDate, statusBadge, priorityBadge, toast, openModal, closeModal, pluralTerm, terms, enabledModules, t } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -34,11 +34,11 @@ export async function render(container) {
       <div class="page-header">
         <div>
           <h2>${pluralTerm('workOrder')}</h2>
-          <p>${orders.length} order${orders.length !== 1 ? 's' : ''} found</p>
+          <p>${orders.length === 1 ? t('workOrders.foundOne', { count: orders.length }) : t('workOrders.foundOther', { count: orders.length })}</p>
         </div>
         <button class="btn btn-primary" id="new-wo-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          New ${terms.workOrder}
+          ${t('common.new')} ${terms.workOrder}
         </button>
       </div>
 
@@ -46,10 +46,10 @@ export async function render(container) {
         <div class="toolbar-left">
           <div class="search-input-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" class="form-input" id="wo-search" placeholder="Search order #, customer…" value="${search}">
+            <input type="text" class="form-input" id="wo-search" placeholder="${t('workOrders.searchPlaceholder')}" value="${search}">
           </div>
           <select class="form-select" id="wo-status-filter" style="width:auto;">
-            <option value="">All Statuses</option>
+            <option value="">${t('workOrders.allStatuses')}</option>
             ${STATUSES.map(s => `<option value="${s.key}" ${filterStatus===s.key?'selected':''}>${s.label}</option>`).join('')}
           </select>
         </div>
@@ -60,23 +60,23 @@ export async function render(container) {
           <table>
             <thead>
               <tr>
-                <th>Order #</th>
-                <th>Customer</th>
-                <th>Appliance</th>
-                <th>Technician</th>
-                <th>Priority</th>
-                <th>Status</th>
-                <th>Date</th>
-                <th>Total</th>
-                <th>Actions</th>
+                <th>${t('common.orderNumber')}</th>
+                <th>${t('workOrders.customerHeader')}</th>
+                <th>${t('workOrders.applianceHeader')}</th>
+                <th>${t('workOrders.technicianHeader')}</th>
+                <th>${t('workOrders.priorityHeader')}</th>
+                <th>${t('common.status')}</th>
+                <th>${t('workOrders.dateHeader')}</th>
+                <th>${t('workOrders.totalHeader')}</th>
+                <th>${t('common.actions')}</th>
               </tr>
             </thead>
             <tbody>
               ${orders.length === 0
                 ? `<tr><td colspan="9"><div class="empty-state">
                     <div class="empty-state-icon">🔧</div>
-                    <h3>No work orders</h3>
-                    <p>Create your first work order to get started.</p>
+                    <h3>${t('workOrders.emptyTitle')}</h3>
+                    <p>${t('workOrders.emptyDesc')}</p>
                    </div></td></tr>`
                 : orders.map(wo => `
                   <tr data-id="${wo.id}">
@@ -95,7 +95,7 @@ export async function render(container) {
                     <td style="color:var(--gray-500);">${formatDate(wo.intake_date)}</td>
                     <td class="td-mono">${formatCurrency(wo.total_cost)}</td>
                     <td>
-                      <button class="btn btn-secondary btn-xs open-wo-btn" data-id="${wo.id}">Open</button>
+                      <button class="btn btn-secondary btn-xs open-wo-btn" data-id="${wo.id}">${t('workOrders.open')}</button>
                     </td>
                   </tr>`).join('')
               }
@@ -125,7 +125,7 @@ export async function render(container) {
 
   // ── New Work Order ───────────────────────────────────────────────────────────
   async function openNewWOModal() {
-    openModal(`New ${terms.workOrder}`, `<div class="loading-state"><div class="spinner"></div></div>`, { size: 'lg' });
+    openModal(`${t('common.new')} ${terms.workOrder}`, `<div class="loading-state"><div class="spinner"></div></div>`, { size: 'lg' });
     try {
       const [{ data: customers }, { data: technicians }, { data: categories }] = await Promise.all([
         api('/customers?limit=200'),
@@ -139,7 +139,7 @@ export async function render(container) {
           <div class="form-group">
             <label class="form-label">${terms.customer} *</label>
             <select class="form-select" id="nw-customer" required>
-              <option value="">Select customer…</option>
+              <option value="">${t('workOrders.selectCustomer')}</option>
               ${customers.map(c => `<option value="${c.id}">${c.first_name} ${c.last_name}</option>`).join('')}
             </select>
           </div>
@@ -147,57 +147,57 @@ export async function render(container) {
           <div class="form-group">
             <label class="form-label">${terms.category}</label>
             <select class="form-select" id="nw-category">
-              <option value="">Select category…</option>
+              <option value="">${t('workOrders.selectCategory')}</option>
               ${categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
             </select>
           </div>` : ''}
           <div class="form-group">
             <label class="form-label">${terms.technician}</label>
             <select class="form-select" id="nw-tech">
-              <option value="">Unassigned</option>
-              ${technicians.map(t => `<option value="${t.id}">${t.first_name} ${t.last_name}</option>`).join('')}
+              <option value="">${t('common.unassigned')}</option>
+              ${technicians.map(tc => `<option value="${tc.id}">${tc.first_name} ${tc.last_name}</option>`).join('')}
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label">Priority</label>
+            <label class="form-label">${t('workOrders.priorityHeader')}</label>
             <select class="form-select" id="nw-priority">
-              <option value="low">Low</option>
-              <option value="normal" selected>Normal</option>
-              <option value="high">High</option>
-              <option value="urgent">Urgent</option>
+              <option value="low">${t('common.priority.low')}</option>
+              <option value="normal" selected>${t('common.priority.normal')}</option>
+              <option value="high">${t('common.priority.high')}</option>
+              <option value="urgent">${t('common.priority.urgent')}</option>
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label">Intake Date</label>
+            <label class="form-label">${t('workOrders.intakeDate')}</label>
             <input type="date" class="form-input" id="nw-intake" value="${new Date().toISOString().split('T')[0]}">
           </div>
           <div class="form-group">
-            <label class="form-label">Est. Completion</label>
+            <label class="form-label">${t('workOrders.estCompletion')}</label>
             <input type="date" class="form-input" id="nw-est-complete">
           </div>
         </div>
         <div class="form-group">
-          <label class="form-label">Problem Description *</label>
-          <textarea class="form-textarea" id="nw-problem" rows="3" placeholder="Describe the issue the customer reported…"></textarea>
+          <label class="form-label">${t('workOrders.problemDescriptionLabel')}</label>
+          <textarea class="form-textarea" id="nw-problem" rows="3" placeholder="${t('workOrders.problemPlaceholder')}"></textarea>
         </div>
         <div class="form-group">
-          <label class="form-label">${terms.customer} Notes</label>
-          <textarea class="form-textarea" id="nw-customer-notes" rows="2" placeholder="Any notes visible to customer…"></textarea>
+          <label class="form-label">${t('workOrders.customerNotesLabel', { term: terms.customer })}</label>
+          <textarea class="form-textarea" id="nw-customer-notes" rows="2" placeholder="${t('workOrders.customerNotesPlaceholder')}"></textarea>
         </div>
         ${(!enabledModules || enabledModules.includes('appliances')) ? `
         <div class="form-grid-2">
           <div class="form-group">
-            <label class="form-label">${terms.appliance} Brand</label>
-            <input class="form-input" id="nw-brand" placeholder="e.g. Samsung">
+            <label class="form-label">${t('workOrders.brandLabel', { term: terms.appliance })}</label>
+            <input class="form-input" id="nw-brand" placeholder="${t('workOrders.brandPlaceholder')}">
           </div>
           <div class="form-group">
-            <label class="form-label">${terms.appliance} Model</label>
-            <input class="form-input" id="nw-model" placeholder="e.g. RF28R7201SR">
+            <label class="form-label">${t('workOrders.modelLabel', { term: terms.appliance })}</label>
+            <input class="form-input" id="nw-model" placeholder="${t('workOrders.modelPlaceholder')}">
           </div>
         </div>` : ''}
         <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
-          <button class="btn btn-secondary" id="nw-cancel">Cancel</button>
-          <button class="btn btn-primary" id="nw-save">Create ${terms.workOrder}</button>
+          <button class="btn btn-secondary" id="nw-cancel">${t('common.cancel')}</button>
+          <button class="btn btn-primary" id="nw-save">${t('common.create')} ${terms.workOrder}</button>
         </div>
       `;
 
@@ -206,7 +206,7 @@ export async function render(container) {
         const customerId = body.querySelector('#nw-customer').value;
         const problem    = body.querySelector('#nw-problem').value.trim();
         if (!customerId || !problem) {
-          toast('Customer and problem description are required.', 'error'); return;
+          toast(t('workOrders.requiredToast'), 'error'); return;
         }
 
         // If brand specified, create appliance first (fields only present when the vertical enables the appliances module)
@@ -238,7 +238,7 @@ export async function render(container) {
               customer_notes:       body.querySelector('#nw-customer-notes').value.trim() || null
             })
           });
-          toast('Work order created.');
+          toast(t('workOrders.createdToast'));
           closeModal();
           loadAndRender();
         } catch (err) { toast(err.message, 'error'); }
@@ -264,25 +264,25 @@ export async function render(container) {
         <!-- Header info -->
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--gray-200);">
           <div>
-            <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">Customer</div>
+            <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">${terms.customer}</div>
             <div style="font-weight:600;font-size:15px;">${wo.customer_name}</div>
             <div style="font-size:13px;color:var(--gray-500);">${wo.customer_phone || ''} ${wo.customer_email ? '· '+wo.customer_email : ''}</div>
           </div>
           <div>
-            <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">Appliance</div>
+            <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">${terms.appliance}</div>
             <div style="font-weight:600;">${wo.brand ? `${wo.brand} ${wo.model || ''}` : '—'}</div>
             <div style="font-size:13px;color:var(--gray-500);">${wo.appliance_category || ''}</div>
           </div>
           <div>
-            <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">Status</div>
+            <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">${t('common.status')}</div>
             ${statusBadge(wo.status_key)}
           </div>
           <div>
-            <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">Priority</div>
+            <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">${t('workOrders.priorityHeader')}</div>
             ${priorityBadge(wo.priority)}
           </div>
           <div>
-            <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">Intake Date</div>
+            <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">${t('workOrders.intakeDate')}</div>
             <div style="font-weight:500;">${formatDate(wo.intake_date)}</div>
           </div>
         </div>
@@ -290,11 +290,11 @@ export async function render(container) {
         <!-- Problem & Diagnosis -->
         <div class="form-grid-2" style="margin-bottom:16px;">
           <div>
-            <div class="form-label" style="margin-bottom:4px;">Problem Reported</div>
+            <div class="form-label" style="margin-bottom:4px;">${t('workOrders.problemReported')}</div>
             <div style="font-size:13.5px;color:var(--gray-700);line-height:1.5;">${wo.problem_description}</div>
           </div>
           <div class="form-group">
-            <label class="form-label">Diagnosis / Notes</label>
+            <label class="form-label">${t('workOrders.diagnosisLabel')}</label>
             <textarea class="form-textarea" id="wo-diagnosis" rows="3">${wo.diagnosis || ''}</textarea>
           </div>
         </div>
@@ -304,16 +304,16 @@ export async function render(container) {
           <div class="form-group">
             <label class="form-label">${terms.technician}</label>
             <select class="form-select" id="wo-tech">
-              <option value="">Unassigned</option>
-              ${technicians.map(t => `<option value="${t.id}" ${wo.technician_id==t.id?'selected':''}>${t.first_name} ${t.last_name}</option>`).join('')}
+              <option value="">${t('common.unassigned')}</option>
+              ${technicians.map(tc => `<option value="${tc.id}" ${wo.technician_id==tc.id?'selected':''}>${tc.first_name} ${tc.last_name}</option>`).join('')}
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label">Labor Cost ($)</label>
+            <label class="form-label">${t('workOrders.laborCost')}</label>
             <input class="form-input" type="number" id="wo-labor" value="${wo.labor_cost}" step="0.01" min="0">
           </div>
           <div class="form-group">
-            <label class="form-label">Parts Cost ($)</label>
+            <label class="form-label">${t('workOrders.partsCost')}</label>
             <input class="form-input" type="number" id="wo-parts" value="${wo.parts_cost}" step="0.01" min="0">
           </div>
         </div>
@@ -321,15 +321,15 @@ export async function render(container) {
         <!-- Status update -->
         <div class="form-grid-2" style="margin-bottom:20px;">
           <div class="form-group">
-            <label class="form-label">Update Status</label>
+            <label class="form-label">${t('workOrders.updateStatus')}</label>
             <select class="form-select" id="wo-status">
               ${STATUSES.map(s => `<option value="${s.id}" ${wo.status_id==s.id?'selected':''}>${s.label}</option>`).join('')}
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label">Priority</label>
+            <label class="form-label">${t('workOrders.priorityHeader')}</label>
             <select class="form-select" id="wo-priority">
-              ${['low','normal','high','urgent'].map(p => `<option value="${p}" ${wo.priority===p?'selected':''}>${p.charAt(0).toUpperCase()+p.slice(1)}</option>`).join('')}
+              ${['low','normal','high','urgent'].map(p => `<option value="${p}" ${wo.priority===p?'selected':''}>${t(`common.priority.${p}`)}</option>`).join('')}
             </select>
           </div>
         </div>
@@ -337,41 +337,41 @@ export async function render(container) {
         <!-- Total preview -->
         <div style="background:var(--blue-50);border:1px solid var(--blue-100);border-radius:8px;padding:12px 16px;display:flex;gap:24px;margin-bottom:20px;flex-wrap:wrap;">
           <div>
-            <div style="font-size:11px;color:var(--blue-600);font-weight:500;text-transform:uppercase;letter-spacing:.5px;">Labor</div>
+            <div style="font-size:11px;color:var(--blue-600);font-weight:500;text-transform:uppercase;letter-spacing:.5px;">${t('workOrders.laborTotal')}</div>
             <div class="td-mono" id="tot-labor" style="font-size:16px;font-weight:700;color:var(--gray-900);">${formatCurrency(wo.labor_cost)}</div>
           </div>
           <div>
-            <div style="font-size:11px;color:var(--blue-600);font-weight:500;text-transform:uppercase;letter-spacing:.5px;">Parts</div>
+            <div style="font-size:11px;color:var(--blue-600);font-weight:500;text-transform:uppercase;letter-spacing:.5px;">${t('workOrders.partsTotal')}</div>
             <div class="td-mono" id="tot-parts" style="font-size:16px;font-weight:700;color:var(--gray-900);">${formatCurrency(wo.parts_cost)}</div>
           </div>
           <div>
-            <div style="font-size:11px;color:var(--blue-600);font-weight:500;text-transform:uppercase;letter-spacing:.5px;">Total</div>
+            <div style="font-size:11px;color:var(--blue-600);font-weight:500;text-transform:uppercase;letter-spacing:.5px;">${t('common.total')}</div>
             <div class="td-mono" id="tot-total" style="font-size:16px;font-weight:700;color:var(--blue-700);">${formatCurrency(wo.total_cost)}</div>
           </div>
         </div>
 
         <!-- Activity Notes -->
         <div style="margin-bottom:16px;">
-          <div style="font-weight:600;font-size:14px;margin-bottom:10px;">Activity Log</div>
+          <div style="font-weight:600;font-size:14px;margin-bottom:10px;">${t('workOrders.activityLog')}</div>
           <div id="notes-list">
             ${(wo.notes || []).map(n => `
               <div class="note-item">
                 <div class="note-avatar">${(n.author || 'S').charAt(0)}</div>
                 <div class="note-content">
-                  <div class="note-meta">${n.author || 'System'} · ${formatDate(n.created_at)}</div>
+                  <div class="note-meta">${n.author || t('workOrders.systemAuthor')} · ${formatDate(n.created_at)}</div>
                   <div class="note-text">${n.note}</div>
                 </div>
               </div>`).join('')}
           </div>
           <div style="display:flex;gap:8px;margin-top:12px;">
-            <input class="form-input" id="new-note" placeholder="Add a note…" style="flex:1;">
-            <button class="btn btn-secondary" id="add-note-btn">Add</button>
+            <input class="form-input" id="new-note" placeholder="${t('workOrders.addNotePlaceholder')}" style="flex:1;">
+            <button class="btn btn-secondary" id="add-note-btn">${t('workOrders.addNoteBtn')}</button>
           </div>
         </div>
 
         <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
-          <button class="btn btn-secondary" id="wo-cancel">Close</button>
-          <button class="btn btn-primary" id="wo-save">Save Changes</button>
+          <button class="btn btn-secondary" id="wo-cancel">${t('common.close')}</button>
+          <button class="btn btn-primary" id="wo-save">${t('common.saveChanges')}</button>
         </div>
       `;
 
@@ -403,7 +403,7 @@ export async function render(container) {
               priority:       body.querySelector('#wo-priority').value,
             })
           });
-          toast('Work order updated.');
+          toast(t('workOrders.updatedToast'));
           closeModal();
           loadAndRender();
         } catch (err) { toast(err.message, 'error'); }
@@ -425,7 +425,7 @@ export async function render(container) {
             <div class="note-item">
               <div class="note-avatar">${(n.author || 'S').charAt(0)}</div>
               <div class="note-content">
-                <div class="note-meta">${n.author || 'System'} · ${formatDate(n.created_at)}</div>
+                <div class="note-meta">${n.author || t('workOrders.systemAuthor')} · ${formatDate(n.created_at)}</div>
                 <div class="note-text">${n.note}</div>
               </div>
             </div>`).join('');

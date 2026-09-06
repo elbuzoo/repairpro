@@ -16,12 +16,20 @@ router.get('/', requirePermission('settings', 'r'), async (req, res, next) => {
 
 router.put('/company', requirePermission('settings', 'r'), async (req, res, next) => {
   try {
-    const { name, address, city, state, zip, phone, email, website, tax_rate } = req.body;
-    await query(
-      `UPDATE companies SET name=?, address=?, city=?, state=?, zip=?, phone=?, email=?, website=?, tax_rate=?
-       WHERE id=?`,
-      [name, address, city, state, zip, phone, email, website, tax_rate, req.user.company_id]
-    );
+    const { name, address, city, state, zip, phone, email, website, tax_rate, language } = req.body;
+    const ALLOWED_LANGUAGES = ['en', 'es'];
+    const params = [name, address, city, state, zip, phone, email, website, tax_rate];
+    let sql = `UPDATE companies SET name=?, address=?, city=?, state=?, zip=?, phone=?, email=?, website=?, tax_rate=?`;
+    if (language !== undefined) {
+      if (!ALLOWED_LANGUAGES.includes(language)) {
+        return res.status(400).json({ error: 'Invalid language.' });
+      }
+      sql += `, language=?`;
+      params.push(language);
+    }
+    sql += ` WHERE id=?`;
+    params.push(req.user.company_id);
+    await query(sql, params);
     res.json({ message: 'Company settings updated.' });
   } catch (err) { next(err); }
 });
