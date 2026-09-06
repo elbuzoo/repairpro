@@ -43,8 +43,20 @@ Guest/Order/Server terminology, `inventory` on (ingredients) with only
 `appliances` disabled (same shape as Contractor/Gym), 10 menu categories,
 6-status order workflow. Live-verified the same way as the prior verticals
 (signup → config/categories/statuses fetch → real guest + order creation →
-cleanup). Not yet committed as of the end of this session — see
-"Version Control".
+cleanup). Committed (`a2417b1`) and pushed.
+
+Same `REPAIRPRO-CONTINUE` #3 session, continued yet again (spanning a
+mid-session interrupt where the user rejected the "which vertical?"
+AskUserQuestion and resent the `REPAIRPRO-CONTINUE` keyword — read as "stop
+asking per-vertical, just proceed" for the remaining two, not as a correction
+to any completed work): registered a **sixth vertical, Medical**
+(`backend/config/verticals/medical.js`) — Patient/Visit/Provider terminology,
+`inventory` on (medical supplies) with only `appliances` disabled (same
+shape as Contractor/Gym/Restaurant), 10 visit-type categories, 6-status
+visit workflow. Live-verified the same way as the prior verticals. Not yet
+committed as of the end of this session — see "Version Control". Only
+**Freelancer** remains as fallback-only; will be added without a
+vertical-choice prompt next time per the above.
 
 This session (`REPAIRPRO-CONTINUE` #2): did the **visual browser check** that
 every prior session's "Known Issues" flagged as not-yet-possible
@@ -164,6 +176,32 @@ user decision) a real, pre-existing, unrelated bug in
     `status_id` resolves to "Placed" (id 100, sort_order 1). Cleaned up via
     the same explicit dependency-order script (no bugs this time — the
     `inventory_movements` fix from Law Firm carried over cleanly). Verified
+    `companies` contains only id 1 afterward.
+
+- **Sixth vertical registered: Medical (same `REPAIRPRO-CONTINUE` #3 session,
+  user-directed — "add a sixth vertical"; picked directly without a
+  vertical-choice prompt this time, since the user's interrupt + re-sent
+  `REPAIRPRO-CONTINUE` keyword on the prior "which vertical?" question read as
+  a preference to stop asking for the two remaining, obvious choices).**
+  - `backend/config/verticals/medical.js` (new) — terminology
+    (customer→Patient, workOrder→Visit, technician→Provider,
+    appliance→Chart Item, category→Visit Type, inventoryItem→Medical Supply),
+    `defaultSeed` with 10 visit-type categories (Annual Checkup, Follow-up,
+    Urgent Care, Vaccination, Lab Work, Physical Therapy, Consultation,
+    Telehealth, Procedure, Other) and a 6-status visit workflow (Scheduled →
+    Checked In → With Provider → Completed → No Show → Cancelled).
+  - `enabledModules` disables only `appliances` (same shape as
+    Contractor/Gym/Restaurant) — kept `inventory` on for medical-supply
+    stock, seeded as `inventoryItem: 'Medical Supply'`.
+  - Registered in `backend/config/verticals/index.js`'s `VERTICALS` map
+    (already listed in `TARGET_BUSINESS_TYPES`, no `auth.js` change needed).
+  - **Verified live**: signed up a real company ("Test Medical QA", id 16),
+    confirmed `GET /api/verticals/config` returns the correct
+    terminology/`enabledModules`, confirmed `/appliances/categories` and
+    `/work-orders/statuses` return the practice's own 10/6 seeded rows,
+    created a real patient + visit and confirmed the visit's initial
+    `status_id` resolves to "Scheduled" (id 106, sort_order 1). Cleaned up
+    via the same explicit dependency-order script, no bugs. Verified
     `companies` contains only id 1 afterward.
 
 - **PHASE 0 audit performed (read-only)**, findings below.
@@ -906,6 +944,8 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `backend/config/verticals/index.js` (registered `gym` in `VERTICALS`)
 - `backend/config/verticals/restaurant.js` (new — fifth vertical, `REPAIRPRO-CONTINUE` #3)
 - `backend/config/verticals/index.js` (registered `restaurant` in `VERTICALS`)
+- `backend/config/verticals/medical.js` (new — sixth vertical, `REPAIRPRO-CONTINUE` #3)
+- `backend/config/verticals/index.js` (registered `medical` in `VERTICALS`)
 
 ## Database Changes
 
@@ -964,6 +1004,11 @@ database `repairpro`):
   guest ("Gordon Diner") and one real order (`WO-2026-0001`) to verify the
   Restaurant vertical end-to-end. Deleted afterward via the explicit
   dependency-order pattern. Verified `companies` contains only id 1 again.
+- **Same `REPAIRPRO-CONTINUE` #3 session, continued yet again:** created
+  company id 16 ("Test Medical QA", business_type=medical), plus one patient
+  ("Izzie Stevens") and one real visit (`WO-2026-0001`) to verify the Medical
+  vertical end-to-end. Deleted afterward via the explicit dependency-order
+  pattern. Verified `companies` contains only id 1 again.
 
 ## Tests Run
 
@@ -1049,9 +1094,11 @@ technicians.js fixes noted above were confirmed already committed as
 pushed to `origin/master` this session at the user's request — local and
 remote are now in sync. The Law Firm vertical
 (`backend/config/verticals/lawFirm.js` + `index.js` registry line) was
-committed as `5f90dd1`, and the **Gym vertical**
+committed as `5f90dd1`, the **Gym vertical**
 (`backend/config/verticals/gym.js` + another `index.js` registry line) as
-`c7b27f8` — both pushed at the user's request. The subsequent **Restaurant
-vertical** (`backend/config/verticals/restaurant.js` + another `index.js`
-registry line) is **not yet committed** — ask before committing/pushing, per
-the established pattern.
+`c7b27f8`, and the **Restaurant vertical**
+(`backend/config/verticals/restaurant.js` + another `index.js` registry
+line) as `a2417b1` — all pushed at the user's request. The subsequent
+**Medical vertical** (`backend/config/verticals/medical.js` + another
+`index.js` registry line) is **not yet committed** — ask before
+committing/pushing, per the established pattern.
