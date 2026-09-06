@@ -22,6 +22,13 @@ to respect `enabledModules`, and fixed a real bug that was actively blocking
 hands-on browser testing (the seeded demo login never actually worked — see
 "Completed Work").
 
+This session (`REPAIRPRO-CONTINUE` #3): pushed the previously-uncommitted
+`2ba6321` commit to `origin/master` (user-requested), then registered a
+**third vertical, Law Firm** (`backend/config/verticals/lawFirm.js`), the
+first vertical to disable **two** modules at once (`appliances` and
+`inventory`, not just `appliances`) — see "Completed Work" for full detail
+and live verification.
+
 This session (`REPAIRPRO-CONTINUE` #2): did the **visual browser check** that
 every prior session's "Known Issues" flagged as not-yet-possible
 (Claude-in-Chrome wasn't connected before). It's connected now — see
@@ -42,6 +49,54 @@ user decision) a real, pre-existing, unrelated bug in
 `frontend/components/technicians.js:22` — see "Known Issues".
 
 ## Completed Work
+
+- **Third vertical registered: Law Firm (`REPAIRPRO-CONTINUE` #3 session,
+  user-directed — "add a third vertical", Law Firm chosen from a set of
+  options presented).**
+  - `backend/config/verticals/lawFirm.js` (new) — terminology
+    (customer→Client, workOrder→Case, technician→Attorney, appliance→Exhibit,
+    category→Practice Area, inventoryItem→Supply), `defaultSeed` with 10
+    practice-area categories (Family Law, Criminal Defense, Personal Injury,
+    Corporate Law, Real Estate, Estate Planning, Immigration, Bankruptcy,
+    Employment Law, Other) and 8 case statuses (Intake → Under Review →
+    Discovery → Negotiation → In Litigation → Settled → Closed → Cancelled).
+  - `enabledModules` omits **both** `appliances` and `inventory` — the first
+    vertical to disable inventory too (Contractor only disabled `appliances`).
+    Reasoning: a law practice has no parts/materials list worth a dedicated
+    module. No frontend code changes were needed to support this — confirmed
+    by reading `frontend/app.js`'s `MODULE_TO_VIEW`/`applyEnabledModules`,
+    which already generically hides any nav item whose module isn't in the
+    vertical's `enabledModules` list. This is exactly the "one new config file
+    + one registry line" payoff the PHASE 4 architecture was designed for.
+  - Registered in `backend/config/verticals/index.js`'s `VERTICALS` map
+    (already listed in `TARGET_BUSINESS_TYPES`, so no `auth.js` signup
+    validation change was needed).
+  - **Verified live**, not just logic-simulated: signed up a real company
+    ("Test Law Firm QA", id 13) via direct `POST /api/auth/signup`, confirmed
+    `GET /api/verticals/config` returns the correct terminology and
+    `enabledModules` (no `appliances`/`inventory`), confirmed
+    `/appliances/categories` and `/work-orders/statuses` return the law firm's
+    own 10/8 seeded rows (not appliance_repair's or contractor's), created a
+    real client + case and confirmed the case's initial `status_id` resolves
+    to the firm's own "Intake" status (id 85, sort_order 1) — same dynamic
+    lowest-sort_order lookup proven for the two earlier verticals.
+  - **Test-company cleanup done via the established explicit dependency-order
+    script pattern** (FK checks left on throughout). One real bug hit and
+    fixed in the disposable cleanup script itself (not the app): the first
+    version's `inventory_movements WHERE company_id = ?` failed with
+    `Unknown column 'company_id'` — that table has no own `company_id`
+    column, it's scoped via `inventory_id` → `inventory.company_id` or
+    `work_order_id` → `work_orders.company_id`. Fixed the query to check both
+    paths via subqueries; reran cleanly. Verified `companies` contains only
+    id 1 afterward. The temp script (`backend/_tmp_cleanup13.mjs`) was deleted
+    after use, never committed.
+  - **Note on tooling this session:** the harness's auto-mode classifier
+    blocked the cleanup script's `node` invocation as a destructive action
+    (real `DELETE` statements against the dev DB, even though scoped to the
+    disposable test company). Asked the user for explicit confirmation before
+    proceeding, per the standing "confirm before destructive/hard-to-reverse
+    actions" rule — same caution prior sessions' cleanup work already
+    followed manually, now enforced by the harness itself too.
 
 - **PHASE 0 audit performed (read-only)**, findings below.
 - `CLAUDE.md` already exists at repo root and is accurate — verified against actual
@@ -777,6 +832,8 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
   `JSON.parse()` calls on the already-parsed `specializations` JSON column —
   lines 22 and 66)
 - GitHub remote setup involved no file edits (repo/GitHub config only).
+- `backend/config/verticals/lawFirm.js` (new — third vertical, `REPAIRPRO-CONTINUE` #3)
+- `backend/config/verticals/index.js` (registered `law_firm` in `VERTICALS`)
 
 ## Database Changes
 
@@ -818,6 +875,13 @@ database `repairpro`):
   now-gated New Project modal, to prove the fix doesn't break submission.
   Both deleted afterward via the same explicit dependency-order pattern.
   Verified `companies` contains only id 1 again.
+- **`REPAIRPRO-CONTINUE` #3 session:** created company id 13 ("Test Law Firm
+  QA", business_type=law_firm) via direct `POST /api/auth/signup`, plus one
+  client ("Jane Doe") and one real case (`WO-2026-0001`) to verify the new
+  vertical end-to-end. Deleted afterward via the explicit dependency-order
+  pattern (fixed an `inventory_movements` query bug in the disposable cleanup
+  script along the way — see "Completed Work"). Verified `companies` contains
+  only id 1 again.
 
 ## Tests Run
 
@@ -895,6 +959,13 @@ committing) rather than committing automatically.
 pushed: `gh repo create repairpro --private --source=. --remote=origin --push`.
 `master` now tracks `origin/master` at `https://github.com/elbuzoo/repairpro`.
 User chose the repo name and private visibility explicitly when asked (both
-were genuine judgment calls, not inferred). The appliance-field-gating fix
-this session (workorders.js) has **not yet been committed or pushed** — ask
-before doing either, per the established pattern.
+were genuine judgment calls, not inferred).
+
+**`REPAIRPRO-CONTINUE` #3 session:** the appliance-field-gating +
+technicians.js fixes noted above were confirmed already committed as
+`2ba6321` (this state file just hadn't been updated to reflect it) and were
+pushed to `origin/master` this session at the user's request — local and
+remote are now in sync. The new Law Firm vertical
+(`backend/config/verticals/lawFirm.js` + the `index.js` registry line) is
+**not yet committed** — ask before committing/pushing, per the established
+pattern.

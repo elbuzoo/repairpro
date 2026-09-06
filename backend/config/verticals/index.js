@@ -1,12 +1,14 @@
 import applianceRepair from './applianceRepair.js';
 import contractor from './contractor.js';
+import lawFirm from './lawFirm.js';
 
 // Verticals with a real, working configuration. Add one entry here (and a
 // sibling config file) to bring a new vertical online — nothing else in the
 // platform should need to change.
 const VERTICALS = {
   appliance_repair: applianceRepair,
-  contractor: contractor
+  contractor: contractor,
+  law_firm: lawFirm
 };
 
 // Full roadmap of business types signup is allowed to select, per the product
