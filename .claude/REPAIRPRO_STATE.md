@@ -53,10 +53,21 @@ to any completed work): registered a **sixth vertical, Medical**
 (`backend/config/verticals/medical.js`) — Patient/Visit/Provider terminology,
 `inventory` on (medical supplies) with only `appliances` disabled (same
 shape as Contractor/Gym/Restaurant), 10 visit-type categories, 6-status
-visit workflow. Live-verified the same way as the prior verticals. Not yet
-committed as of the end of this session — see "Version Control". Only
-**Freelancer** remains as fallback-only; will be added without a
-vertical-choice prompt next time per the above.
+visit workflow. Live-verified the same way as the prior verticals. Committed
+(`f15525c`) and pushed at user's request.
+
+Same `REPAIRPRO-CONTINUE` #3 session, final leg: user directly named the
+vertical this time ("add the seventh vertical, Freelancer") — registered
+**Freelancer**, the **seventh and last roadmap vertical**
+(`backend/config/verticals/freelancer.js`). All 7 entries in
+`TARGET_BUSINESS_TYPES` now have a real config; `getVerticalConfig`'s
+appliance_repair fallback is now purely defensive. Deliberately kept
+`technicians` **enabled** despite freelancing usually being solo work — see
+"Completed Work" for why (the workorders.js Technician field isn't
+module-gated at all, so disabling it would create a new, worse gap rather
+than simplify anything; flagged, not silently worked around). Live-verified
+the same way as every prior vertical. Not yet committed as of the end of
+this session — see "Version Control".
 
 This session (`REPAIRPRO-CONTINUE` #2): did the **visual browser check** that
 every prior session's "Known Issues" flagged as not-yet-possible
@@ -202,6 +213,42 @@ user decision) a real, pre-existing, unrelated bug in
     created a real patient + visit and confirmed the visit's initial
     `status_id` resolves to "Scheduled" (id 106, sort_order 1). Cleaned up
     via the same explicit dependency-order script, no bugs. Verified
+    `companies` contains only id 1 afterward.
+
+- **Seventh (and last roadmap) vertical registered: Freelancer (same
+  `REPAIRPRO-CONTINUE` #3 session, user-directed — named directly this time:
+  "add the seventh vertical, Freelancer").**
+  - `backend/config/verticals/freelancer.js` (new) — terminology
+    (customer→Client, workOrder→Project, technician→Collaborator,
+    appliance→Deliverable, category→Project Category, inventoryItem→Supply),
+    `defaultSeed` with 10 project categories (Web Design, Graphic Design,
+    Copywriting, Web Development, Consulting, Photography, Video Editing,
+    Social Media Management, Translation, Other) and a 7-status project
+    workflow (Proposal Sent → Accepted → In Progress → In Review → Delivered
+    → Paid → Cancelled).
+  - `enabledModules` disables only `appliances`. **Deliberately kept
+    `technicians` enabled**, even though freelancing is typically solo work —
+    investigated first, not just guessed: `frontend/components/workorders.js`'s
+    Technician dropdown (New Project modal) and table column are not gated
+    behind `enabledModules` at all (unlike the appliance sub-flow, which was
+    fixed earlier this multi-session arc). Disabling the `technicians` module
+    for this vertical would leave that field permanently visible and always
+    empty with no nav item to populate it from — a new, worse gap, not a
+    simplification. A real "solo mode" would mean generalizing that gate the
+    same way the appliance one already was — a separate, larger change than
+    registering this vertical, so it's flagged here rather than silently
+    worked around or silently left for someone to rediscover.
+  - Registered in `backend/config/verticals/index.js`'s `VERTICALS` map. With
+    all 7 `TARGET_BUSINESS_TYPES` entries now real, updated the file's own
+    comment to note `getVerticalConfig`'s `appliance_repair` fallback is now
+    purely defensive (should never be hit by a valid signup in practice).
+  - **Verified live**: signed up a real company ("Test Freelancer QA", id
+    17), confirmed `GET /api/verticals/config` returns the correct
+    terminology/`enabledModules`, confirmed `/appliances/categories` and
+    `/work-orders/statuses` return the company's own 10/7 seeded rows,
+    created a real client + project and confirmed the project's initial
+    `status_id` resolves to "Proposal Sent" (id 112, sort_order 1). Cleaned
+    up via the same explicit dependency-order script, no bugs. Verified
     `companies` contains only id 1 afterward.
 
 - **PHASE 0 audit performed (read-only)**, findings below.
@@ -789,12 +836,16 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
   `enabledModules.includes('appliances')`, hiding them entirely for verticals
   like Contractor, or (b) generalize the concept further. Not urgent —
   currently harmless, just imperfect.
-- PHASE 16 (additional verticals): Contractor is registered but its
-  `defaultSeed` data hasn't been used by a real contracting business — worth
-  sanity-checking the category/status choices if this goes further than a
-  proof of concept. Freelancer/Law Firm/Gym/Restaurant/Medical are still
-  just fallback-to-appliance_repair, per the master prompt's "don't build all
-  seven immediately."
+- **PHASE 16 (additional verticals): DONE.** All 7 roadmap business types
+  (appliance_repair, contractor, law_firm, gym, restaurant, medical,
+  freelancer) now have a real, live-verified config — see "Completed Work"
+  for each. None of `defaultSeed`'s category/status choices have been used by
+  a real business in any of the 6 newer verticals — worth sanity-checking
+  against real usage if any of them gets real customers, but that's product
+  validation, not a code gap. The Freelancer vertical has one deliberately
+  unresolved rough edge (kept `technicians` enabled despite being solo-work
+  by nature) — see its "Completed Work" entry and "Known Issues" for why and
+  what a real fix would involve.
 - PHASE 4 tail: what remains hardcoded (generic field labels with no
   terminology-concept mapping, empty-state/hint copy) is out of scope for the
   terminology system itself, not deferred work within it — see "Next
@@ -861,6 +912,21 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
   Rivera/James Thompson/Maria Santos) now renders all three cards with their
   specialization badges correctly, with zero console errors (previously this
   page could not load at all).
+- **New, not-yet-fixed gap surfaced while building the Freelancer vertical
+  (`REPAIRPRO-CONTINUE` #3 session):** `frontend/components/workorders.js`'s
+  Technician dropdown (New Work Order/Project modal) and table column are
+  not gated behind `enabledModules.includes('technicians')` — every vertical
+  sees them regardless, sourced from an unconditional `api('/technicians')`
+  call. Harmless today because every registered vertical (including
+  Freelancer, which left `technicians` enabled specifically to avoid this)
+  keeps that module on, so it's never been exercised with the module off.
+  Same bug shape as the appliance sub-flow gap that PHASE 5 already fixed
+  (`enabledModules.includes('appliances')` gating on Category/Brand/Model) —
+  fixing this the same way (gating the Technician field/column, guarding the
+  save-handler's `#nw-tech`/`#wo-tech` reads with `?.`) would be a small,
+  well-precedented change if a future vertical needs a genuinely solo/no-staff
+  mode. Not fixed this session — flagged rather than silently left, per the
+  same discipline used for the original appliance gap.
 - `database/schema.sql` (the DDL backup) is now further out of date than before
   this session — it was already missing `companies.business_type`/`language`,
   and now also doesn't reflect the per-company `appliance_categories`/
@@ -946,6 +1012,8 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `backend/config/verticals/index.js` (registered `restaurant` in `VERTICALS`)
 - `backend/config/verticals/medical.js` (new — sixth vertical, `REPAIRPRO-CONTINUE` #3)
 - `backend/config/verticals/index.js` (registered `medical` in `VERTICALS`)
+- `backend/config/verticals/freelancer.js` (new — seventh/last vertical, `REPAIRPRO-CONTINUE` #3)
+- `backend/config/verticals/index.js` (registered `freelancer` in `VERTICALS`; updated the fallback comment now that all 7 are real)
 
 ## Database Changes
 
@@ -1009,6 +1077,11 @@ database `repairpro`):
   ("Izzie Stevens") and one real visit (`WO-2026-0001`) to verify the Medical
   vertical end-to-end. Deleted afterward via the explicit dependency-order
   pattern. Verified `companies` contains only id 1 again.
+- **Same `REPAIRPRO-CONTINUE` #3 session, final leg:** created company id 17
+  ("Test Freelancer QA", business_type=freelancer), plus one client ("Priya
+  Client") and one real project (`WO-2026-0001`) to verify the Freelancer
+  vertical end-to-end. Deleted afterward via the explicit dependency-order
+  pattern. Verified `companies` contains only id 1 again.
 
 ## Tests Run
 
@@ -1050,9 +1123,18 @@ the port, not the task status or log banner alone.
 5. Remaining hardcoded English with no terminology-concept mapping (generic
    field labels, empty-state/hint copy) is genuinely out of scope for the
    terminology system itself — not something to "finish," just a boundary.
-6. Otherwise, pick up wherever the user directs next — e.g. a third vertical,
-   PHASE 6 i18n (which now has two verticals' worth of terminology to build
-   on), or something else entirely.
+6. ~~Otherwise, pick up wherever the user directs next — e.g. a third
+   vertical...~~ **Done, and then some** (`REPAIRPRO-CONTINUE` #3): all 7
+   roadmap verticals (contractor, law_firm, gym, restaurant, medical,
+   freelancer, plus the original appliance_repair) are now real and
+   live-verified — PHASE 16 is complete. See "Completed Work" for each.
+7. Newly surfaced this session, not yet fixed: `workorders.js`'s Technician
+   field/column isn't `enabledModules`-gated (see "Known Issues") — only
+   matters if a future vertical wants a genuinely solo/no-staff mode.
+8. With all 7 verticals real, natural next directions: PHASE 6 i18n (now has
+   seven verticals' worth of terminology to build on), the `database/schema.sql`
+   staleness decision (item 3 above), or generalizing the technician-field
+   gate (item 7). Otherwise, pick up wherever the user directs next.
 
 ## Resume Keyword
 
@@ -1096,9 +1178,12 @@ remote are now in sync. The Law Firm vertical
 (`backend/config/verticals/lawFirm.js` + `index.js` registry line) was
 committed as `5f90dd1`, the **Gym vertical**
 (`backend/config/verticals/gym.js` + another `index.js` registry line) as
-`c7b27f8`, and the **Restaurant vertical**
+`c7b27f8`, the **Restaurant vertical**
 (`backend/config/verticals/restaurant.js` + another `index.js` registry
-line) as `a2417b1` — all pushed at the user's request. The subsequent
-**Medical vertical** (`backend/config/verticals/medical.js` + another
-`index.js` registry line) is **not yet committed** — ask before
-committing/pushing, per the established pattern.
+line) as `a2417b1`, and the **Medical vertical**
+(`backend/config/verticals/medical.js` + another `index.js` registry line)
+as `f15525c` — all pushed at the user's request. The subsequent
+**Freelancer vertical** (`backend/config/verticals/freelancer.js` + the
+final `index.js` registry line/comment update, completing all 7 roadmap
+verticals) is **not yet committed** — ask before committing/pushing, per the
+established pattern.
