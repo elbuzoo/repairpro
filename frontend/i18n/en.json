@@ -69,7 +69,7 @@
       "restaurant": "Restaurant",
       "medical": "Medical / Clinic"
     },
-    "languages": { "en": "English", "es": "Español", "pt": "Português" }
+    "languages": { "en": "English", "es": "Español", "pt": "Português", "fr": "Français" }
   },
   "nav": {
     "dashboard": "Dashboard",

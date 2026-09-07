@@ -11,8 +11,16 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. This session (`REPAIRPRO-CONTINUE` #3, continued after PHASE 6 landed):
-added an **eighth language, Portuguese** (`frontend/i18n/pt.json`), user's
+None. This session (`REPAIRPRO-CONTINUE` #3, continued after Portuguese):
+added a **ninth language, French** (`frontend/i18n/fr.json`), user's choice
+from a short list of options presented (French/German/Chinese/Italian).
+Same wiring pattern as Portuguese: `SUPPORTED_LOCALES`, signup dropdown,
+Settings dropdown, both backends' `ALLOWED_LANGUAGES`, and `"fr":
+"Français"` added to `auth.languages` in all three other dictionaries.
+Live-verified with a temporary French test company via Puppeteer. Not yet
+committed — see "Version Control".
+
+Before that: added an **eighth language, Portuguese** (`frontend/i18n/pt.json`), user's
 choice from a short list of options presented (Portuguese/French/German/
 Chinese). Registered in the `SUPPORTED_LOCALES` array (`app.js`'s
 `detectPreAuthLocale`), the signup form's language dropdown, Settings'
@@ -251,6 +259,33 @@ user decision) a real, pre-existing, unrelated bug in
     English, since those are vertical-terminology, not language). Zero
     console errors. Test company cleaned up afterward via the same
     explicit dependency-order script pattern.
+
+- **Ninth language added: French (`REPAIRPRO-CONTINUE` #3 session, continued
+  after Portuguese, user-directed — "add a ninth language", French chosen
+  from a short list of options presented).**
+  - `frontend/i18n/fr.json` (new) — full translation mirroring `en.json`'s
+    exact key structure.
+  - Added `"fr": "Français"` to the `auth.languages` sub-object in `en.json`,
+    `es.json`, and `pt.json` (now all four dictionaries agree on the same
+    4-entry language picker).
+  - `frontend/app.js` — `SUPPORTED_LOCALES` extended to
+    `['en', 'es', 'pt', 'fr']` (the array-based design from the Portuguese
+    addition meant this was a one-line change, no new branching logic).
+  - `frontend/index.html` / `frontend/components/settings.js` — added the
+    French `<option>` to the signup form's language dropdown and Settings'
+    Display Language dropdown.
+  - `backend/routes/auth.js` / `backend/routes/settings.js` — added `'fr'`
+    to both `ALLOWED_LANGUAGES` arrays.
+  - **Verified live**: signed up a real company ("Test FR QA", id 20,
+    `language: fr`), confirmed `/verticals/config` returns `language: "fr"`,
+    then via Puppeteer (fr-FR browser locale) confirmed the pre-auth login
+    screen renders in French ("Connectez-vous à votre compte"), the signup
+    dropdown lists all 4 languages, and post-login the dashboard/nav/KPI
+    labels/Settings page (language dropdown correctly showing "Français"
+    selected) all render in French — including correct plural handling
+    ("0 commandes trouvées"). Terminology/language separation held (Customers/
+    WorkOrders stayed English). Zero console errors. Test company cleaned
+    up afterward via the same explicit dependency-order script pattern.
 
 - **Third vertical registered: Law Firm (`REPAIRPRO-CONTINUE` #3 session,
   user-directed — "add a third vertical", Law Firm chosen from a set of
@@ -1211,6 +1246,11 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `frontend/app.js` (`detectPreAuthLocale` generalized to a `SUPPORTED_LOCALES` array)
 - `frontend/index.html`, `frontend/components/settings.js` (added Portuguese `<option>`)
 - `backend/routes/auth.js`, `backend/routes/settings.js` (added `'pt'` to `ALLOWED_LANGUAGES`)
+- `frontend/i18n/fr.json` (new — ninth language, `REPAIRPRO-CONTINUE` #3)
+- `frontend/i18n/en.json`, `es.json`, `pt.json` (added `fr` to `auth.languages`)
+- `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'fr'`)
+- `frontend/index.html`, `frontend/components/settings.js` (added French `<option>`)
+- `backend/routes/auth.js`, `backend/routes/settings.js` (added `'fr'` to `ALLOWED_LANGUAGES`)
 
 ## Database Changes
 
@@ -1278,6 +1318,12 @@ database `repairpro`):
   business_type=appliance_repair, language=pt) via direct API signup to
   verify Portuguese end-to-end via Puppeteer (same UI-rendering-focused
   scope as the Spanish check above). Deleted afterward via the same
+  explicit dependency-order pattern. Verified `companies` contains only
+  id 1 again.
+- **`REPAIRPRO-CONTINUE` #3 session, continued after Portuguese (ninth
+  language, French):** created company id 20 ("Test FR QA",
+  business_type=appliance_repair, language=fr) via direct API signup to
+  verify French end-to-end via Puppeteer. Deleted afterward via the same
   explicit dependency-order pattern. Verified `companies` contains only
   id 1 again.
 - **Same `REPAIRPRO-CONTINUE` #3 session, continued further:** created
@@ -1408,8 +1454,10 @@ as `f15525c`, and the **Freelancer vertical**
 line/comment update, completing all 7 roadmap verticals) as `82bdedd`, and
 the **PHASE 6 i18n work** (i18n dictionaries, `app.js` runtime +
 `DOMContentLoaded` bug fix, `index.html` + all 9 component files, backend
-`language` wiring, `CLAUDE.md` update) as `c7d82ba` — all pushed at the
-user's request. The subsequent **eighth-language (Portuguese) addition**
+`language` wiring, `CLAUDE.md` update) as `c7d82ba`, and the **eighth-language (Portuguese) addition**
 (`frontend/i18n/pt.json` + the `SUPPORTED_LOCALES` generalization +
-dropdown/`ALLOWED_LANGUAGES` updates) is **not yet committed** — ask before
+dropdown/`ALLOWED_LANGUAGES` updates) as `29283ea` — all pushed at the
+user's request. The subsequent **ninth-language (French) addition**
+(`frontend/i18n/fr.json` + the same dropdown/`ALLOWED_LANGUAGES`/
+`SUPPORTED_LOCALES` pattern) is **not yet committed** — ask before
 committing/pushing, per the established pattern.
