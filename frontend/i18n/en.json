@@ -1,5 +1,7 @@
 {
-  "app": { "title": "RepairPro — Appliance Repair Management" },
+  "app": {
+    "title": "RepairPro — Appliance Repair Management"
+  },
   "common": {
     "loading": "Loading…",
     "save": "Save",
@@ -38,7 +40,12 @@
     "customer": "Customer",
     "value": "Value",
     "failedToLoadView": "Failed to load view: {{message}}",
-    "priority": { "low": "Low", "normal": "Normal", "high": "High", "urgent": "Urgent" }
+    "priority": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    }
   },
   "auth": {
     "tagline": "Appliance Repair Management",
@@ -69,7 +76,14 @@
       "restaurant": "Restaurant",
       "medical": "Medical / Clinic"
     },
-    "languages": { "en": "English", "es": "Español", "pt": "Português", "fr": "Français", "zh": "中文" }
+    "languages": {
+      "en": "English",
+      "es": "Español",
+      "pt": "Português",
+      "fr": "Français",
+      "zh": "中文",
+      "de": "Deutsch"
+    }
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -271,7 +285,12 @@
       "check": "Check",
       "mobile": "Mobile Payment"
     },
-    "itemTypes": { "part": "part", "labor": "labor", "service": "service", "other": "other" },
+    "itemTypes": {
+      "part": "part",
+      "labor": "labor",
+      "service": "service",
+      "other": "other"
+    },
     "defaultLaborDescription": "Labor"
   },
   "payments": {

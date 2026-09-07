@@ -1,5 +1,7 @@
 {
-  "app": { "title": "RepairPro — Gestão de Reparo de Eletrodomésticos" },
+  "app": {
+    "title": "RepairPro — Gestão de Reparo de Eletrodomésticos"
+  },
   "common": {
     "loading": "Carregando…",
     "save": "Salvar",
@@ -38,7 +40,12 @@
     "customer": "Cliente",
     "value": "Valor",
     "failedToLoadView": "Falha ao carregar a página: {{message}}",
-    "priority": { "low": "Baixa", "normal": "Normal", "high": "Alta", "urgent": "Urgente" }
+    "priority": {
+      "low": "Baixa",
+      "normal": "Normal",
+      "high": "Alta",
+      "urgent": "Urgente"
+    }
   },
   "auth": {
     "tagline": "Gestão de Reparo de Eletrodomésticos",
@@ -69,7 +76,14 @@
       "restaurant": "Restaurante",
       "medical": "Médico / Clínica"
     },
-    "languages": { "en": "English", "es": "Español", "pt": "Português", "fr": "Français", "zh": "中文" }
+    "languages": {
+      "en": "English",
+      "es": "Español",
+      "pt": "Português",
+      "fr": "Français",
+      "zh": "中文",
+      "de": "Deutsch"
+    }
   },
   "nav": {
     "dashboard": "Painel",
@@ -271,7 +285,12 @@
       "check": "Cheque",
       "mobile": "Pagamento Móvel"
     },
-    "itemTypes": { "part": "peça", "labor": "mão de obra", "service": "serviço", "other": "outro" },
+    "itemTypes": {
+      "part": "peça",
+      "labor": "mão de obra",
+      "service": "serviço",
+      "other": "outro"
+    },
     "defaultLaborDescription": "Mão de Obra"
   },
   "payments": {

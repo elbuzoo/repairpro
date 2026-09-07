@@ -1,5 +1,7 @@
 {
-  "app": { "title": "RepairPro — Gestion de Réparation d'Électroménager" },
+  "app": {
+    "title": "RepairPro — Gestion de Réparation d'Électroménager"
+  },
   "common": {
     "loading": "Chargement…",
     "save": "Enregistrer",
@@ -38,7 +40,12 @@
     "customer": "Client",
     "value": "Valeur",
     "failedToLoadView": "Échec du chargement de la page : {{message}}",
-    "priority": { "low": "Basse", "normal": "Normale", "high": "Haute", "urgent": "Urgente" }
+    "priority": {
+      "low": "Basse",
+      "normal": "Normale",
+      "high": "Haute",
+      "urgent": "Urgente"
+    }
   },
   "auth": {
     "tagline": "Gestion de Réparation d'Électroménager",
@@ -69,7 +76,14 @@
       "restaurant": "Restaurant",
       "medical": "Médical / Clinique"
     },
-    "languages": { "en": "English", "es": "Español", "pt": "Português", "fr": "Français", "zh": "中文" }
+    "languages": {
+      "en": "English",
+      "es": "Español",
+      "pt": "Português",
+      "fr": "Français",
+      "zh": "中文",
+      "de": "Deutsch"
+    }
   },
   "nav": {
     "dashboard": "Tableau de Bord",
@@ -271,7 +285,12 @@
       "check": "Chèque",
       "mobile": "Paiement Mobile"
     },
-    "itemTypes": { "part": "pièce", "labor": "main-d'œuvre", "service": "service", "other": "autre" },
+    "itemTypes": {
+      "part": "pièce",
+      "labor": "main-d'œuvre",
+      "service": "service",
+      "other": "autre"
+    },
     "defaultLaborDescription": "Main-d'œuvre"
   },
   "payments": {

@@ -11,8 +11,16 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. This session (`REPAIRPRO-CONTINUE` #3, continued after French): added
-a **tenth language, Chinese (Simplified)** (`frontend/i18n/zh.json`,
+None. This session (`REPAIRPRO-CONTINUE` #3, continued after Chinese):
+added an **eleventh language, German** (`frontend/i18n/de.json`), user's
+choice from a short list of options presented (German/Italian/Japanese/
+Arabic — Arabic was flagged as a materially bigger task since it's RTL and
+would need real layout/CSS direction-flipping, not just translation; user
+picked German instead). Same wiring pattern as the last three languages.
+Live-verified with a temporary German test company via Puppeteer. Not yet
+committed — see "Version Control".
+
+Before that: added a **tenth language, Chinese (Simplified)** (`frontend/i18n/zh.json`,
 locale code `zh`), user's choice from a short list of options presented
 (German/Chinese/Italian/Japanese). Same wiring pattern as Portuguese/French.
 Live-verified with a temporary Chinese test company via Puppeteer,
@@ -326,6 +334,32 @@ user decision) a real, pre-existing, unrelated bug in
     with CJK text — Inventory's "+ 添加 Part" button (Chinese "add" +
     English vertical term "Part") renders correctly with no spacing/
     encoding issues. Zero console errors. Test company cleaned up
+    afterward via the same explicit dependency-order script pattern.
+
+- **Eleventh language added: German (`REPAIRPRO-CONTINUE` #3 session,
+  continued after Chinese, user-directed — "add an eleventh language",
+  German chosen after Arabic was flagged as a bigger, RTL-layout task
+  rather than a same-shape translation addition).**
+  - `frontend/i18n/de.json` (new) — full translation mirroring `en.json`'s
+    exact key structure.
+  - Added `"de": "Deutsch"` to the `auth.languages` sub-object in all five
+    other dictionaries (via a small one-off Node script reading/patching/
+    rewriting each JSON file, rather than five manual edits — the files are
+    now canonically pretty-printed by `JSON.stringify(j, null, 2)`, a
+    harmless formatting normalization, not a content change).
+  - `frontend/app.js` — `SUPPORTED_LOCALES` extended to
+    `['en', 'es', 'pt', 'fr', 'zh', 'de']`.
+  - `frontend/index.html` / `frontend/components/settings.js` — added the
+    German `<option>` to both language dropdowns.
+  - `backend/routes/auth.js` / `backend/routes/settings.js` — added `'de'`
+    to both `ALLOWED_LANGUAGES` arrays.
+  - **Verified live**: signed up a real company ("Test DE QA", id 22,
+    `language: de`), confirmed `/verticals/config` returns `language: "de"`,
+    then via Puppeteer (de-DE browser locale) confirmed the pre-auth login
+    screen renders in German ("Bei Ihrem Konto anmelden"), the signup
+    dropdown lists all 6 languages, and post-login the dashboard/nav/KPI
+    labels/Settings page (dropdown correctly showing "Deutsch" selected)
+    all render in German. Zero console errors. Test company cleaned up
     afterward via the same explicit dependency-order script pattern.
 
 - **Third vertical registered: Law Firm (`REPAIRPRO-CONTINUE` #3 session,
@@ -1297,6 +1331,11 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'zh'`)
 - `frontend/index.html`, `frontend/components/settings.js` (added Chinese `<option>`)
 - `backend/routes/auth.js`, `backend/routes/settings.js` (added `'zh'` to `ALLOWED_LANGUAGES`)
+- `frontend/i18n/de.json` (new — eleventh language, `REPAIRPRO-CONTINUE` #3)
+- `frontend/i18n/en.json`, `es.json`, `pt.json`, `fr.json`, `zh.json` (added `de` to `auth.languages`)
+- `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'de'`)
+- `frontend/index.html`, `frontend/components/settings.js` (added German `<option>`)
+- `backend/routes/auth.js`, `backend/routes/settings.js` (added `'de'` to `ALLOWED_LANGUAGES`)
 
 ## Database Changes
 
@@ -1376,6 +1415,12 @@ database `repairpro`):
   language, Chinese):** created company id 21 ("Test ZH QA",
   business_type=appliance_repair, language=zh) via direct API signup to
   verify Chinese end-to-end via Puppeteer. Deleted afterward via the same
+  explicit dependency-order pattern. Verified `companies` contains only
+  id 1 again.
+- **`REPAIRPRO-CONTINUE` #3 session, continued after Chinese (eleventh
+  language, German):** created company id 22 ("Test DE QA",
+  business_type=appliance_repair, language=de) via direct API signup to
+  verify German end-to-end via Puppeteer. Deleted afterward via the same
   explicit dependency-order pattern. Verified `companies` contains only
   id 1 again.
 - **Same `REPAIRPRO-CONTINUE` #3 session, continued further:** created
@@ -1510,7 +1555,8 @@ the **PHASE 6 i18n work** (i18n dictionaries, `app.js` runtime +
 (`frontend/i18n/pt.json` + the `SUPPORTED_LOCALES` generalization +
 dropdown/`ALLOWED_LANGUAGES` updates) as `29283ea`, and the **ninth-language (French) addition**
 (`frontend/i18n/fr.json` + the same dropdown/`ALLOWED_LANGUAGES`/
-`SUPPORTED_LOCALES` pattern) as `f442ae7` — all pushed at the user's
-request. The subsequent **tenth-language (Chinese) addition**
-(`frontend/i18n/zh.json` + the same pattern) is **not yet committed** —
+`SUPPORTED_LOCALES` pattern) as `f442ae7`, and the **tenth-language (Chinese) addition**
+(`frontend/i18n/zh.json` + the same pattern) as `ebedeee` — all pushed at
+the user's request. The subsequent **eleventh-language (German) addition**
+(`frontend/i18n/de.json` + the same pattern) is **not yet committed** —
 ask before committing/pushing, per the established pattern.

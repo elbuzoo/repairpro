@@ -1,5 +1,7 @@
 {
-  "app": { "title": "RepairPro — Gestión de Reparación de Electrodomésticos" },
+  "app": {
+    "title": "RepairPro — Gestión de Reparación de Electrodomésticos"
+  },
   "common": {
     "loading": "Cargando…",
     "save": "Guardar",
@@ -38,7 +40,12 @@
     "customer": "Cliente",
     "value": "Valor",
     "failedToLoadView": "Error al cargar la vista: {{message}}",
-    "priority": { "low": "Baja", "normal": "Normal", "high": "Alta", "urgent": "Urgente" }
+    "priority": {
+      "low": "Baja",
+      "normal": "Normal",
+      "high": "Alta",
+      "urgent": "Urgente"
+    }
   },
   "auth": {
     "tagline": "Gestión de Reparación de Electrodomésticos",
@@ -69,7 +76,14 @@
       "restaurant": "Restaurante",
       "medical": "Médico / Clínica"
     },
-    "languages": { "en": "English", "es": "Español", "pt": "Português", "fr": "Français", "zh": "中文" }
+    "languages": {
+      "en": "English",
+      "es": "Español",
+      "pt": "Português",
+      "fr": "Français",
+      "zh": "中文",
+      "de": "Deutsch"
+    }
   },
   "nav": {
     "dashboard": "Panel",
@@ -271,7 +285,12 @@
       "check": "Cheque",
       "mobile": "Pago Móvil"
     },
-    "itemTypes": { "part": "pieza", "labor": "mano de obra", "service": "servicio", "other": "otro" },
+    "itemTypes": {
+      "part": "pieza",
+      "labor": "mano de obra",
+      "service": "servicio",
+      "other": "otro"
+    },
     "defaultLaborDescription": "Mano de Obra"
   },
   "payments": {

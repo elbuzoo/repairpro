@@ -1,5 +1,7 @@
 {
-  "app": { "title": "RepairPro — 家电维修管理" },
+  "app": {
+    "title": "RepairPro — 家电维修管理"
+  },
   "common": {
     "loading": "加载中…",
     "save": "保存",
@@ -38,7 +40,12 @@
     "customer": "客户",
     "value": "金额",
     "failedToLoadView": "页面加载失败：{{message}}",
-    "priority": { "low": "低", "normal": "普通", "high": "高", "urgent": "紧急" }
+    "priority": {
+      "low": "低",
+      "normal": "普通",
+      "high": "高",
+      "urgent": "紧急"
+    }
   },
   "auth": {
     "tagline": "家电维修管理",
@@ -69,7 +76,14 @@
       "restaurant": "餐厅",
       "medical": "医疗诊所"
     },
-    "languages": { "en": "English", "es": "Español", "pt": "Português", "fr": "Français", "zh": "中文" }
+    "languages": {
+      "en": "English",
+      "es": "Español",
+      "pt": "Português",
+      "fr": "Français",
+      "zh": "中文",
+      "de": "Deutsch"
+    }
   },
   "nav": {
     "dashboard": "仪表盘",
@@ -271,7 +285,12 @@
       "check": "支票",
       "mobile": "移动支付"
     },
-    "itemTypes": { "part": "配件", "labor": "人工", "service": "服务", "other": "其他" },
+    "itemTypes": {
+      "part": "配件",
+      "labor": "人工",
+      "service": "服务",
+      "other": "其他"
+    },
     "defaultLaborDescription": "人工费"
   },
   "payments": {
