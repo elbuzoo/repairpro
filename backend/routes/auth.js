@@ -16,7 +16,7 @@ import { TARGET_BUSINESS_TYPES, getVerticalConfig } from '../config/verticals/in
 const router = Router();
 
 const ALLOWED_BUSINESS_TYPES = TARGET_BUSINESS_TYPES;
-const ALLOWED_LANGUAGES = ['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja'];
+const ALLOWED_LANGUAGES = ['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko'];
 
 // ── Signup ─────────────────────────────────────────────────────────────────────
 router.post('/signup', async (req, res, next) => {

@@ -11,8 +11,14 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. This session (`REPAIRPRO-CONTINUE` #3, continued after Italian):
-added a **thirteenth language, Japanese** (`frontend/i18n/ja.json`),
+None. This session (`REPAIRPRO-CONTINUE` #3, continued after Japanese):
+added a **fourteenth language, Korean** (`frontend/i18n/ko.json`), user's
+choice from a short list of options presented (Korean/Russian/Dutch/
+Polish). Same wiring pattern as the last six languages. Live-verified with
+a temporary Korean test company via Puppeteer. Not yet committed — see
+"Version Control".
+
+Before that: added a **thirteenth language, Japanese** (`frontend/i18n/ja.json`),
 user's choice from a short list of options presented (Japanese/Korean/
 Russian/Dutch). Same wiring pattern as the last five languages.
 Live-verified with a temporary Japanese test company via Puppeteer. Not
@@ -420,6 +426,31 @@ user decision) a real, pre-existing, unrelated bug in
     dropdown lists all 8 languages, and post-login the dashboard/nav/KPI
     labels/Settings page (dropdown correctly showing "日本語" selected) all
     render in Japanese. Zero console errors. Test company cleaned up
+    afterward via the same explicit dependency-order script pattern.
+
+- **Fourteenth language added: Korean (`REPAIRPRO-CONTINUE` #3 session,
+  continued after Japanese, user-directed — "add a fourteenth language",
+  Korean chosen from a short list of options presented).**
+  - `frontend/i18n/ko.json` (new) — full translation mirroring `en.json`'s
+    exact key structure. Like Chinese/Japanese, no plural distinction
+    needed (Korean doesn't inflect for number) — `foundOne`/`foundOther`
+    use the same correct string.
+  - Added `"ko": "한국어"` to the `auth.languages` sub-object in all eight
+    other dictionaries (same one-off Node-script patch-and-rewrite
+    approach used for the last few languages).
+  - `frontend/app.js` — `SUPPORTED_LOCALES` extended to
+    `['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko']`.
+  - `frontend/index.html` / `frontend/components/settings.js` — added the
+    Korean `<option>` to both language dropdowns.
+  - `backend/routes/auth.js` / `backend/routes/settings.js` — added `'ko'`
+    to both `ALLOWED_LANGUAGES` arrays.
+  - **Verified live**: signed up a real company ("Test KO QA", id 25,
+    `language: ko`), confirmed `/verticals/config` returns `language: "ko"`,
+    then via Puppeteer (ko-KR browser locale) confirmed the pre-auth login
+    screen renders in Korean ("계정에 로그인하세요"), the signup dropdown
+    lists all 9 languages, and post-login the dashboard/nav/KPI labels/
+    Settings page (dropdown correctly showing "한국어" selected) all
+    render in Korean. Zero console errors. Test company cleaned up
     afterward via the same explicit dependency-order script pattern.
 
 - **Third vertical registered: Law Firm (`REPAIRPRO-CONTINUE` #3 session,
@@ -1406,6 +1437,11 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'ja'`)
 - `frontend/index.html`, `frontend/components/settings.js` (added Japanese `<option>`)
 - `backend/routes/auth.js`, `backend/routes/settings.js` (added `'ja'` to `ALLOWED_LANGUAGES`)
+- `frontend/i18n/ko.json` (new — fourteenth language, `REPAIRPRO-CONTINUE` #3)
+- `frontend/i18n/en.json`, `es.json`, `pt.json`, `fr.json`, `zh.json`, `de.json`, `it.json`, `ja.json` (added `ko` to `auth.languages`)
+- `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'ko'`)
+- `frontend/index.html`, `frontend/components/settings.js` (added Korean `<option>`)
+- `backend/routes/auth.js`, `backend/routes/settings.js` (added `'ko'` to `ALLOWED_LANGUAGES`)
 
 ## Database Changes
 
@@ -1503,6 +1539,12 @@ database `repairpro`):
   language, Japanese):** created company id 24 ("Test JA QA",
   business_type=appliance_repair, language=ja) via direct API signup to
   verify Japanese end-to-end via Puppeteer. Deleted afterward via the same
+  explicit dependency-order pattern. Verified `companies` contains only
+  id 1 again.
+- **`REPAIRPRO-CONTINUE` #3 session, continued after Japanese (fourteenth
+  language, Korean):** created company id 25 ("Test KO QA",
+  business_type=appliance_repair, language=ko) via direct API signup to
+  verify Korean end-to-end via Puppeteer. Deleted afterward via the same
   explicit dependency-order pattern. Verified `companies` contains only
   id 1 again.
 - **Same `REPAIRPRO-CONTINUE` #3 session, continued further:** created
@@ -1640,7 +1682,8 @@ dropdown/`ALLOWED_LANGUAGES` updates) as `29283ea`, and the **ninth-language (Fr
 `SUPPORTED_LOCALES` pattern) as `f442ae7`, and the **tenth-language (Chinese) addition**
 (`frontend/i18n/zh.json` + the same pattern) as `ebedeee`, and the **eleventh-language (German) addition**
 (`frontend/i18n/de.json` + the same pattern) as `69ad482`, and the **twelfth-language (Italian) addition**
-(`frontend/i18n/it.json` + the same pattern) as `45eb712` — all pushed at
-the user's request. The subsequent **thirteenth-language (Japanese)
-addition** (`frontend/i18n/ja.json` + the same pattern) is **not yet
+(`frontend/i18n/it.json` + the same pattern) as `45eb712`, and the **thirteenth-language (Japanese) addition**
+(`frontend/i18n/ja.json` + the same pattern) as `88fdf52` — all pushed at
+the user's request. The subsequent **fourteenth-language (Korean)
+addition** (`frontend/i18n/ko.json` + the same pattern) is **not yet
 committed** — ask before committing/pushing, per the established pattern.
