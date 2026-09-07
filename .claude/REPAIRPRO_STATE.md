@@ -11,8 +11,14 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. This session (`REPAIRPRO-CONTINUE` #3, continued after Chinese):
-added an **eleventh language, German** (`frontend/i18n/de.json`), user's
+None. This session (`REPAIRPRO-CONTINUE` #3, continued after German): added
+a **twelfth language, Italian** (`frontend/i18n/it.json`), user's choice
+from a short list of options presented (Italian/Japanese/Korean/Russian).
+Same wiring pattern as the last four languages. Live-verified with a
+temporary Italian test company via Puppeteer. Not yet committed — see
+"Version Control".
+
+Before that: added an **eleventh language, German** (`frontend/i18n/de.json`), user's
 choice from a short list of options presented (German/Italian/Japanese/
 Arabic — Arabic was flagged as a materially bigger task since it's RTL and
 would need real layout/CSS direction-flipping, not just translation; user
@@ -360,6 +366,29 @@ user decision) a real, pre-existing, unrelated bug in
     dropdown lists all 6 languages, and post-login the dashboard/nav/KPI
     labels/Settings page (dropdown correctly showing "Deutsch" selected)
     all render in German. Zero console errors. Test company cleaned up
+    afterward via the same explicit dependency-order script pattern.
+
+- **Twelfth language added: Italian (`REPAIRPRO-CONTINUE` #3 session,
+  continued after German, user-directed — "add a twelfth language",
+  Italian chosen from a short list of options presented).**
+  - `frontend/i18n/it.json` (new) — full translation mirroring `en.json`'s
+    exact key structure.
+  - Added `"it": "Italiano"` to the `auth.languages` sub-object in all six
+    other dictionaries (same one-off Node-script patch-and-rewrite
+    approach used for the German addition).
+  - `frontend/app.js` — `SUPPORTED_LOCALES` extended to
+    `['en', 'es', 'pt', 'fr', 'zh', 'de', 'it']`.
+  - `frontend/index.html` / `frontend/components/settings.js` — added the
+    Italian `<option>` to both language dropdowns.
+  - `backend/routes/auth.js` / `backend/routes/settings.js` — added `'it'`
+    to both `ALLOWED_LANGUAGES` arrays.
+  - **Verified live**: signed up a real company ("Test IT QA", id 23,
+    `language: it`), confirmed `/verticals/config` returns `language: "it"`,
+    then via Puppeteer (it-IT browser locale) confirmed the pre-auth login
+    screen renders in Italian ("Accedi al tuo account"), the signup
+    dropdown lists all 7 languages, and post-login the dashboard/nav/KPI
+    labels/Settings page (dropdown correctly showing "Italiano" selected)
+    all render in Italian. Zero console errors. Test company cleaned up
     afterward via the same explicit dependency-order script pattern.
 
 - **Third vertical registered: Law Firm (`REPAIRPRO-CONTINUE` #3 session,
@@ -1336,6 +1365,11 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'de'`)
 - `frontend/index.html`, `frontend/components/settings.js` (added German `<option>`)
 - `backend/routes/auth.js`, `backend/routes/settings.js` (added `'de'` to `ALLOWED_LANGUAGES`)
+- `frontend/i18n/it.json` (new — twelfth language, `REPAIRPRO-CONTINUE` #3)
+- `frontend/i18n/en.json`, `es.json`, `pt.json`, `fr.json`, `zh.json`, `de.json` (added `it` to `auth.languages`)
+- `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'it'`)
+- `frontend/index.html`, `frontend/components/settings.js` (added Italian `<option>`)
+- `backend/routes/auth.js`, `backend/routes/settings.js` (added `'it'` to `ALLOWED_LANGUAGES`)
 
 ## Database Changes
 
@@ -1421,6 +1455,12 @@ database `repairpro`):
   language, German):** created company id 22 ("Test DE QA",
   business_type=appliance_repair, language=de) via direct API signup to
   verify German end-to-end via Puppeteer. Deleted afterward via the same
+  explicit dependency-order pattern. Verified `companies` contains only
+  id 1 again.
+- **`REPAIRPRO-CONTINUE` #3 session, continued after German (twelfth
+  language, Italian):** created company id 23 ("Test IT QA",
+  business_type=appliance_repair, language=it) via direct API signup to
+  verify Italian end-to-end via Puppeteer. Deleted afterward via the same
   explicit dependency-order pattern. Verified `companies` contains only
   id 1 again.
 - **Same `REPAIRPRO-CONTINUE` #3 session, continued further:** created
@@ -1556,7 +1596,8 @@ the **PHASE 6 i18n work** (i18n dictionaries, `app.js` runtime +
 dropdown/`ALLOWED_LANGUAGES` updates) as `29283ea`, and the **ninth-language (French) addition**
 (`frontend/i18n/fr.json` + the same dropdown/`ALLOWED_LANGUAGES`/
 `SUPPORTED_LOCALES` pattern) as `f442ae7`, and the **tenth-language (Chinese) addition**
-(`frontend/i18n/zh.json` + the same pattern) as `ebedeee` — all pushed at
-the user's request. The subsequent **eleventh-language (German) addition**
-(`frontend/i18n/de.json` + the same pattern) is **not yet committed** —
+(`frontend/i18n/zh.json` + the same pattern) as `ebedeee`, and the **eleventh-language (German) addition**
+(`frontend/i18n/de.json` + the same pattern) as `69ad482` — all pushed at
+the user's request. The subsequent **twelfth-language (Italian) addition**
+(`frontend/i18n/it.json` + the same pattern) is **not yet committed** —
 ask before committing/pushing, per the established pattern.

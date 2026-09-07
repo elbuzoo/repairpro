@@ -1,5 +1,7 @@
 {
-  "app": { "title": "RepairPro — Verwaltung für Haushaltsgeräte-Reparaturen" },
+  "app": {
+    "title": "RepairPro — Verwaltung für Haushaltsgeräte-Reparaturen"
+  },
   "common": {
     "loading": "Wird geladen…",
     "save": "Speichern",
@@ -38,7 +40,12 @@
     "customer": "Kunde",
     "value": "Wert",
     "failedToLoadView": "Seite konnte nicht geladen werden: {{message}}",
-    "priority": { "low": "Niedrig", "normal": "Normal", "high": "Hoch", "urgent": "Dringend" }
+    "priority": {
+      "low": "Niedrig",
+      "normal": "Normal",
+      "high": "Hoch",
+      "urgent": "Dringend"
+    }
   },
   "auth": {
     "tagline": "Verwaltung für Haushaltsgeräte-Reparaturen",
@@ -69,7 +76,15 @@
       "restaurant": "Restaurant",
       "medical": "Arztpraxis / Klinik"
     },
-    "languages": { "en": "English", "es": "Español", "pt": "Português", "fr": "Français", "zh": "中文", "de": "Deutsch" }
+    "languages": {
+      "en": "English",
+      "es": "Español",
+      "pt": "Português",
+      "fr": "Français",
+      "zh": "中文",
+      "de": "Deutsch",
+      "it": "Italiano"
+    }
   },
   "nav": {
     "dashboard": "Übersicht",
@@ -271,7 +286,12 @@
       "check": "Scheck",
       "mobile": "Mobile Zahlung"
     },
-    "itemTypes": { "part": "Teil", "labor": "Arbeitsleistung", "service": "Dienstleistung", "other": "Sonstiges" },
+    "itemTypes": {
+      "part": "Teil",
+      "labor": "Arbeitsleistung",
+      "service": "Dienstleistung",
+      "other": "Sonstiges"
+    },
     "defaultLaborDescription": "Arbeitsleistung"
   },
   "payments": {
