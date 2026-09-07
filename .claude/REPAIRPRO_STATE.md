@@ -11,8 +11,16 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. This session (`REPAIRPRO-CONTINUE` #3, continued after Portuguese):
-added a **ninth language, French** (`frontend/i18n/fr.json`), user's choice
+None. This session (`REPAIRPRO-CONTINUE` #3, continued after French): added
+a **tenth language, Chinese (Simplified)** (`frontend/i18n/zh.json`,
+locale code `zh`), user's choice from a short list of options presented
+(German/Chinese/Italian/Japanese). Same wiring pattern as Portuguese/French.
+Live-verified with a temporary Chinese test company via Puppeteer,
+including confirming the language+terminology composition still reads
+correctly with CJK text ("+ 添加 Part"). Not yet committed — see
+"Version Control".
+
+Before that: added a **ninth language, French** (`frontend/i18n/fr.json`), user's choice
 from a short list of options presented (French/German/Chinese/Italian).
 Same wiring pattern as Portuguese: `SUPPORTED_LOCALES`, signup dropdown,
 Settings dropdown, both backends' `ALLOWED_LANGUAGES`, and `"fr":
@@ -286,6 +294,39 @@ user decision) a real, pre-existing, unrelated bug in
     ("0 commandes trouvées"). Terminology/language separation held (Customers/
     WorkOrders stayed English). Zero console errors. Test company cleaned
     up afterward via the same explicit dependency-order script pattern.
+
+- **Tenth language added: Chinese (Simplified) (`REPAIRPRO-CONTINUE` #3
+  session, continued after French, user-directed — "add a tenth language",
+  Chinese chosen from a short list of options presented).**
+  - `frontend/i18n/zh.json` (new, locale code `zh`) — full translation
+    mirroring `en.json`'s exact key structure. No plural distinction needed
+    (Chinese doesn't inflect for number) — `foundOne`/`foundOther` etc. use
+    the same string, which is correct Chinese, not a shortcut.
+  - Added `"zh": "中文"` to the `auth.languages` sub-object in all four
+    other dictionaries.
+  - `frontend/app.js` — `SUPPORTED_LOCALES` extended to
+    `['en', 'es', 'pt', 'fr', 'zh']`. `nav.startsWith('zh')` in
+    `detectPreAuthLocale()` correctly matches every real-world
+    `navigator.language` variant (`zh-CN`, `zh-TW`, `zh-HK`, `zh-Hans`, …)
+    without special-casing — all map to this one Simplified translation,
+    a deliberate scope choice (Traditional Chinese would be a separate
+    future dictionary, not attempted here).
+  - `frontend/index.html` / `frontend/components/settings.js` — added the
+    `中文` `<option>` to both language dropdowns.
+  - `backend/routes/auth.js` / `backend/routes/settings.js` — added `'zh'`
+    to both `ALLOWED_LANGUAGES` arrays. `Company.language` is `CHAR(2)`,
+    unaffected.
+  - **Verified live**: signed up a real company ("Test ZH QA", id 21,
+    `language: zh`), confirmed `/verticals/config` returns `language: "zh"`,
+    then via Puppeteer (zh-CN browser locale) confirmed the pre-auth login
+    screen renders in Chinese ("登录您的账户"), the signup dropdown lists
+    all 5 languages, and post-login the dashboard/nav/KPI labels/Settings
+    page (dropdown correctly showing "中文" selected) render in Chinese.
+    Also specifically checked the language+terminology composition case
+    with CJK text — Inventory's "+ 添加 Part" button (Chinese "add" +
+    English vertical term "Part") renders correctly with no spacing/
+    encoding issues. Zero console errors. Test company cleaned up
+    afterward via the same explicit dependency-order script pattern.
 
 - **Third vertical registered: Law Firm (`REPAIRPRO-CONTINUE` #3 session,
   user-directed — "add a third vertical", Law Firm chosen from a set of
@@ -1251,6 +1292,11 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'fr'`)
 - `frontend/index.html`, `frontend/components/settings.js` (added French `<option>`)
 - `backend/routes/auth.js`, `backend/routes/settings.js` (added `'fr'` to `ALLOWED_LANGUAGES`)
+- `frontend/i18n/zh.json` (new — tenth language, `REPAIRPRO-CONTINUE` #3)
+- `frontend/i18n/en.json`, `es.json`, `pt.json`, `fr.json` (added `zh` to `auth.languages`)
+- `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'zh'`)
+- `frontend/index.html`, `frontend/components/settings.js` (added Chinese `<option>`)
+- `backend/routes/auth.js`, `backend/routes/settings.js` (added `'zh'` to `ALLOWED_LANGUAGES`)
 
 ## Database Changes
 
@@ -1324,6 +1370,12 @@ database `repairpro`):
   language, French):** created company id 20 ("Test FR QA",
   business_type=appliance_repair, language=fr) via direct API signup to
   verify French end-to-end via Puppeteer. Deleted afterward via the same
+  explicit dependency-order pattern. Verified `companies` contains only
+  id 1 again.
+- **`REPAIRPRO-CONTINUE` #3 session, continued after French (tenth
+  language, Chinese):** created company id 21 ("Test ZH QA",
+  business_type=appliance_repair, language=zh) via direct API signup to
+  verify Chinese end-to-end via Puppeteer. Deleted afterward via the same
   explicit dependency-order pattern. Verified `companies` contains only
   id 1 again.
 - **Same `REPAIRPRO-CONTINUE` #3 session, continued further:** created
@@ -1456,8 +1508,9 @@ the **PHASE 6 i18n work** (i18n dictionaries, `app.js` runtime +
 `DOMContentLoaded` bug fix, `index.html` + all 9 component files, backend
 `language` wiring, `CLAUDE.md` update) as `c7d82ba`, and the **eighth-language (Portuguese) addition**
 (`frontend/i18n/pt.json` + the `SUPPORTED_LOCALES` generalization +
-dropdown/`ALLOWED_LANGUAGES` updates) as `29283ea` — all pushed at the
-user's request. The subsequent **ninth-language (French) addition**
+dropdown/`ALLOWED_LANGUAGES` updates) as `29283ea`, and the **ninth-language (French) addition**
 (`frontend/i18n/fr.json` + the same dropdown/`ALLOWED_LANGUAGES`/
-`SUPPORTED_LOCALES` pattern) is **not yet committed** — ask before
-committing/pushing, per the established pattern.
+`SUPPORTED_LOCALES` pattern) as `f442ae7` — all pushed at the user's
+request. The subsequent **tenth-language (Chinese) addition**
+(`frontend/i18n/zh.json` + the same pattern) is **not yet committed** —
+ask before committing/pushing, per the established pattern.
