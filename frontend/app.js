@@ -58,11 +58,13 @@ function applyStaticI18n(root = document) {
   root.querySelectorAll('[data-i18n-title]').forEach(el => { el.setAttribute('title', t(el.getAttribute('data-i18n-title'))); });
 }
 
+const SUPPORTED_LOCALES = ['en', 'es', 'pt'];
+
 function detectPreAuthLocale() {
   const saved = localStorage.getItem('rp_lang');
   if (saved) return saved;
   const nav = (navigator.language || 'en').toLowerCase();
-  return nav.startsWith('es') ? 'es' : 'en';
+  return SUPPORTED_LOCALES.find(l => nav.startsWith(l)) || 'en';
 }
 
 // ── Auth State ─────────────────────────────────────────────────────────────────

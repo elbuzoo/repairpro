@@ -11,7 +11,17 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. This session (`REPAIRPRO-CONTINUE` #3, final leg): implemented **PHASE 6 i18n**
+None. This session (`REPAIRPRO-CONTINUE` #3, continued after PHASE 6 landed):
+added an **eighth language, Portuguese** (`frontend/i18n/pt.json`), user's
+choice from a short list of options presented (Portuguese/French/German/
+Chinese). Registered in the `SUPPORTED_LOCALES` array (`app.js`'s
+`detectPreAuthLocale`), the signup form's language dropdown, Settings'
+Display Language dropdown, and both backends' `ALLOWED_LANGUAGES`
+(`auth.js`/`settings.js`). Live-verified the same way as Spanish (a
+temporary Portuguese test company, Puppeteer). Not yet committed — see
+"Version Control".
+
+Before that: implemented **PHASE 6 i18n**
 end to end — a lightweight JSON-dictionary language system (English + Spanish),
 wired into the backend (`Company.language` exposed via `/api/verticals/config`,
 editable via a new Settings "Display Language" dropdown) and swept across
@@ -206,6 +216,41 @@ user decision) a real, pre-existing, unrelated bug in
     before this session. Test company 18 cleaned up afterward via the same
     explicit dependency-order script pattern as every prior test company
     this project.
+
+- **Eighth language added: Portuguese (`REPAIRPRO-CONTINUE` #3 session,
+  continued after PHASE 6, user-directed — "add an eighth language",
+  Portuguese chosen from a short list of options presented).**
+  - `frontend/i18n/pt.json` (new) — full translation mirroring `en.json`'s
+    exact key structure (Brazilian Portuguese conventions, e.g. "CNPJ / ID
+    Fiscal" for Tax ID).
+  - Added `"pt": "Português"` to the `auth.languages` sub-object in both
+    `en.json` and `es.json` so the language picker shows the Portuguese
+    option correctly regardless of which language is currently active.
+  - `frontend/app.js` — generalized the old `nav.startsWith('es') ? 'es' :
+    'en'` two-way check in `detectPreAuthLocale()` into a
+    `SUPPORTED_LOCALES = ['en', 'es', 'pt']` array + `.find()`, so adding a
+    ninth language later is a one-line array change, not new branching
+    logic.
+  - `frontend/index.html` — added the Portuguese `<option>` to the signup
+    form's language dropdown (`data-i18n="auth.languages.pt"`).
+  - `frontend/components/settings.js` — added the Portuguese `<option>` to
+    the Display Language dropdown.
+  - `backend/routes/auth.js` / `backend/routes/settings.js` — added `'pt'`
+    to both `ALLOWED_LANGUAGES` arrays (signup validation and the
+    Settings-page language-change validation added in the PHASE 6 work).
+    No schema change needed — `Company.language` is already `CHAR(2)`.
+  - **Verified live**: signed up a real company ("Test PT QA", id 19,
+    `language: pt`) via direct API call, confirmed `/verticals/config`
+    returns `language: "pt"`, then via Puppeteer (pt-BR browser locale)
+    confirmed the pre-auth login screen renders in Portuguese
+    ("Entre na sua conta"), the signup form's language dropdown lists all
+    3 languages, and post-login the dashboard/nav/KPI labels/Settings page
+    (including the language dropdown showing "Português" selected) all
+    render correctly in Portuguese — with the same terminology/language
+    separation already proven for Spanish (Customers/WorkOrders stayed
+    English, since those are vertical-terminology, not language). Zero
+    console errors. Test company cleaned up afterward via the same
+    explicit dependency-order script pattern.
 
 - **Third vertical registered: Law Firm (`REPAIRPRO-CONTINUE` #3 session,
   user-directed — "add a third vertical", Law Firm chosen from a set of
@@ -1161,6 +1206,11 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
   accepts and persists `language`)
 - `CLAUDE.md` (rewrote the "Localization rules" section to reflect the now-
   implemented i18n system, including the `DOMContentLoaded` gotcha)
+- `frontend/i18n/pt.json` (new — eighth language, `REPAIRPRO-CONTINUE` #3)
+- `frontend/i18n/en.json`, `es.json` (added `pt` to `auth.languages`)
+- `frontend/app.js` (`detectPreAuthLocale` generalized to a `SUPPORTED_LOCALES` array)
+- `frontend/index.html`, `frontend/components/settings.js` (added Portuguese `<option>`)
+- `backend/routes/auth.js`, `backend/routes/settings.js` (added `'pt'` to `ALLOWED_LANGUAGES`)
 
 ## Database Changes
 
@@ -1223,6 +1273,13 @@ database `repairpro`):
   not data-flow-focused, since that was already proven for every vertical
   in earlier sessions). Deleted afterward via the same explicit
   dependency-order pattern. Verified `companies` contains only id 1 again.
+- **`REPAIRPRO-CONTINUE` #3 session, continued after PHASE 6 (eighth
+  language, Portuguese):** created company id 19 ("Test PT QA",
+  business_type=appliance_repair, language=pt) via direct API signup to
+  verify Portuguese end-to-end via Puppeteer (same UI-rendering-focused
+  scope as the Spanish check above). Deleted afterward via the same
+  explicit dependency-order pattern. Verified `companies` contains only
+  id 1 again.
 - **Same `REPAIRPRO-CONTINUE` #3 session, continued further:** created
   company id 15 ("Test Restaurant QA", business_type=restaurant), plus one
   guest ("Gordon Diner") and one real order (`WO-2026-0001`) to verify the
@@ -1348,9 +1405,11 @@ line) as `a2417b1`, the **Medical vertical**
 (`backend/config/verticals/medical.js` + another `index.js` registry line)
 as `f15525c`, and the **Freelancer vertical**
 (`backend/config/verticals/freelancer.js` + the final `index.js` registry
-line/comment update, completing all 7 roadmap verticals) as `82bdedd` — all
-pushed at the user's request. The subsequent **PHASE 6 i18n work** (i18n
-dictionaries, `app.js` runtime + `DOMContentLoaded` bug fix, `index.html` +
-all 9 component files, backend `language` wiring, `CLAUDE.md` update) is
-**not yet committed** — ask before committing/pushing, per the established
-pattern.
+line/comment update, completing all 7 roadmap verticals) as `82bdedd`, and
+the **PHASE 6 i18n work** (i18n dictionaries, `app.js` runtime +
+`DOMContentLoaded` bug fix, `index.html` + all 9 component files, backend
+`language` wiring, `CLAUDE.md` update) as `c7d82ba` — all pushed at the
+user's request. The subsequent **eighth-language (Portuguese) addition**
+(`frontend/i18n/pt.json` + the `SUPPORTED_LOCALES` generalization +
+dropdown/`ALLOWED_LANGUAGES` updates) is **not yet committed** — ask before
+committing/pushing, per the established pattern.
