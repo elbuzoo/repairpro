@@ -11,8 +11,14 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. This session (`REPAIRPRO-CONTINUE` #3, continued after German): added
-a **twelfth language, Italian** (`frontend/i18n/it.json`), user's choice
+None. This session (`REPAIRPRO-CONTINUE` #3, continued after Italian):
+added a **thirteenth language, Japanese** (`frontend/i18n/ja.json`),
+user's choice from a short list of options presented (Japanese/Korean/
+Russian/Dutch). Same wiring pattern as the last five languages.
+Live-verified with a temporary Japanese test company via Puppeteer. Not
+yet committed — see "Version Control".
+
+Before that: added a **twelfth language, Italian** (`frontend/i18n/it.json`), user's choice
 from a short list of options presented (Italian/Japanese/Korean/Russian).
 Same wiring pattern as the last four languages. Live-verified with a
 temporary Italian test company via Puppeteer. Not yet committed — see
@@ -389,6 +395,31 @@ user decision) a real, pre-existing, unrelated bug in
     dropdown lists all 7 languages, and post-login the dashboard/nav/KPI
     labels/Settings page (dropdown correctly showing "Italiano" selected)
     all render in Italian. Zero console errors. Test company cleaned up
+    afterward via the same explicit dependency-order script pattern.
+
+- **Thirteenth language added: Japanese (`REPAIRPRO-CONTINUE` #3 session,
+  continued after Italian, user-directed — "add a thirteenth language",
+  Japanese chosen from a short list of options presented).**
+  - `frontend/i18n/ja.json` (new) — full translation mirroring `en.json`'s
+    exact key structure. Like Chinese, no plural distinction needed
+    (Japanese doesn't inflect for number) — `foundOne`/`foundOther` use
+    the same correct string.
+  - Added `"ja": "日本語"` to the `auth.languages` sub-object in all seven
+    other dictionaries (same one-off Node-script patch-and-rewrite
+    approach used for German/Italian).
+  - `frontend/app.js` — `SUPPORTED_LOCALES` extended to
+    `['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja']`.
+  - `frontend/index.html` / `frontend/components/settings.js` — added the
+    Japanese `<option>` to both language dropdowns.
+  - `backend/routes/auth.js` / `backend/routes/settings.js` — added `'ja'`
+    to both `ALLOWED_LANGUAGES` arrays.
+  - **Verified live**: signed up a real company ("Test JA QA", id 24,
+    `language: ja`), confirmed `/verticals/config` returns `language: "ja"`,
+    then via Puppeteer (ja-JP browser locale) confirmed the pre-auth login
+    screen renders in Japanese ("アカウントにログイン"), the signup
+    dropdown lists all 8 languages, and post-login the dashboard/nav/KPI
+    labels/Settings page (dropdown correctly showing "日本語" selected) all
+    render in Japanese. Zero console errors. Test company cleaned up
     afterward via the same explicit dependency-order script pattern.
 
 - **Third vertical registered: Law Firm (`REPAIRPRO-CONTINUE` #3 session,
@@ -1370,6 +1401,11 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'it'`)
 - `frontend/index.html`, `frontend/components/settings.js` (added Italian `<option>`)
 - `backend/routes/auth.js`, `backend/routes/settings.js` (added `'it'` to `ALLOWED_LANGUAGES`)
+- `frontend/i18n/ja.json` (new — thirteenth language, `REPAIRPRO-CONTINUE` #3)
+- `frontend/i18n/en.json`, `es.json`, `pt.json`, `fr.json`, `zh.json`, `de.json`, `it.json` (added `ja` to `auth.languages`)
+- `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'ja'`)
+- `frontend/index.html`, `frontend/components/settings.js` (added Japanese `<option>`)
+- `backend/routes/auth.js`, `backend/routes/settings.js` (added `'ja'` to `ALLOWED_LANGUAGES`)
 
 ## Database Changes
 
@@ -1461,6 +1497,12 @@ database `repairpro`):
   language, Italian):** created company id 23 ("Test IT QA",
   business_type=appliance_repair, language=it) via direct API signup to
   verify Italian end-to-end via Puppeteer. Deleted afterward via the same
+  explicit dependency-order pattern. Verified `companies` contains only
+  id 1 again.
+- **`REPAIRPRO-CONTINUE` #3 session, continued after Italian (thirteenth
+  language, Japanese):** created company id 24 ("Test JA QA",
+  business_type=appliance_repair, language=ja) via direct API signup to
+  verify Japanese end-to-end via Puppeteer. Deleted afterward via the same
   explicit dependency-order pattern. Verified `companies` contains only
   id 1 again.
 - **Same `REPAIRPRO-CONTINUE` #3 session, continued further:** created
@@ -1597,7 +1639,8 @@ dropdown/`ALLOWED_LANGUAGES` updates) as `29283ea`, and the **ninth-language (Fr
 (`frontend/i18n/fr.json` + the same dropdown/`ALLOWED_LANGUAGES`/
 `SUPPORTED_LOCALES` pattern) as `f442ae7`, and the **tenth-language (Chinese) addition**
 (`frontend/i18n/zh.json` + the same pattern) as `ebedeee`, and the **eleventh-language (German) addition**
-(`frontend/i18n/de.json` + the same pattern) as `69ad482` — all pushed at
-the user's request. The subsequent **twelfth-language (Italian) addition**
-(`frontend/i18n/it.json` + the same pattern) is **not yet committed** —
-ask before committing/pushing, per the established pattern.
+(`frontend/i18n/de.json` + the same pattern) as `69ad482`, and the **twelfth-language (Italian) addition**
+(`frontend/i18n/it.json` + the same pattern) as `45eb712` — all pushed at
+the user's request. The subsequent **thirteenth-language (Japanese)
+addition** (`frontend/i18n/ja.json` + the same pattern) is **not yet
+committed** — ask before committing/pushing, per the established pattern.

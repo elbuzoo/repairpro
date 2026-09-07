@@ -1,5 +1,7 @@
 {
-  "app": { "title": "RepairPro — Gestione Riparazione Elettrodomestici" },
+  "app": {
+    "title": "RepairPro — Gestione Riparazione Elettrodomestici"
+  },
   "common": {
     "loading": "Caricamento…",
     "save": "Salva",
@@ -38,7 +40,12 @@
     "customer": "Cliente",
     "value": "Valore",
     "failedToLoadView": "Impossibile caricare la pagina: {{message}}",
-    "priority": { "low": "Bassa", "normal": "Normale", "high": "Alta", "urgent": "Urgente" }
+    "priority": {
+      "low": "Bassa",
+      "normal": "Normale",
+      "high": "Alta",
+      "urgent": "Urgente"
+    }
   },
   "auth": {
     "tagline": "Gestione Riparazione Elettrodomestici",
@@ -69,7 +76,16 @@
       "restaurant": "Ristorante",
       "medical": "Studio Medico / Clinica"
     },
-    "languages": { "en": "English", "es": "Español", "pt": "Português", "fr": "Français", "zh": "中文", "de": "Deutsch", "it": "Italiano" }
+    "languages": {
+      "en": "English",
+      "es": "Español",
+      "pt": "Português",
+      "fr": "Français",
+      "zh": "中文",
+      "de": "Deutsch",
+      "it": "Italiano",
+      "ja": "日本語"
+    }
   },
   "nav": {
     "dashboard": "Pannello",
@@ -271,7 +287,12 @@
       "check": "Assegno",
       "mobile": "Pagamento Mobile"
     },
-    "itemTypes": { "part": "ricambio", "labor": "manodopera", "service": "servizio", "other": "altro" },
+    "itemTypes": {
+      "part": "ricambio",
+      "labor": "manodopera",
+      "service": "servizio",
+      "other": "altro"
+    },
     "defaultLaborDescription": "Manodopera"
   },
   "payments": {
