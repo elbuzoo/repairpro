@@ -1,5 +1,7 @@
 {
-  "app": { "title": "RepairPro — Управление ремонтом бытовой техники" },
+  "app": {
+    "title": "RepairPro — Управление ремонтом бытовой техники"
+  },
   "common": {
     "loading": "Загрузка…",
     "save": "Сохранить",
@@ -38,7 +40,12 @@
     "customer": "Клиент",
     "value": "Сумма",
     "failedToLoadView": "Не удалось загрузить страницу: {{message}}",
-    "priority": { "low": "Низкий", "normal": "Обычный", "high": "Высокий", "urgent": "Срочный" }
+    "priority": {
+      "low": "Низкий",
+      "normal": "Обычный",
+      "high": "Высокий",
+      "urgent": "Срочный"
+    }
   },
   "auth": {
     "tagline": "Управление ремонтом бытовой техники",
@@ -69,7 +76,19 @@
       "restaurant": "Ресторан",
       "medical": "Медицинская Клиника"
     },
-    "languages": { "en": "English", "es": "Español", "pt": "Português", "fr": "Français", "zh": "中文", "de": "Deutsch", "it": "Italiano", "ja": "日本語", "ko": "한국어", "ru": "Русский" }
+    "languages": {
+      "en": "English",
+      "es": "Español",
+      "pt": "Português",
+      "fr": "Français",
+      "zh": "中文",
+      "de": "Deutsch",
+      "it": "Italiano",
+      "ja": "日本語",
+      "ko": "한국어",
+      "ru": "Русский",
+      "pl": "Polski"
+    }
   },
   "nav": {
     "dashboard": "Панель",
@@ -271,7 +290,12 @@
       "check": "Чек",
       "mobile": "Мобильный Платёж"
     },
-    "itemTypes": { "part": "деталь", "labor": "работа", "service": "услуга", "other": "другое" },
+    "itemTypes": {
+      "part": "деталь",
+      "labor": "работа",
+      "service": "услуга",
+      "other": "другое"
+    },
     "defaultLaborDescription": "Работа"
   },
   "payments": {

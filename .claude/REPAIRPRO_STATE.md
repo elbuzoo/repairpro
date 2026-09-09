@@ -11,8 +11,15 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. This session (`REPAIRPRO-CONTINUE` #3, continued after Korean, into
-a new calendar day — 2026-09-08): added a **fifteenth language, Russian**
+None. This session (`REPAIRPRO-CONTINUE` #3, continued after Russian):
+added a **sixteenth language, Polish** (`frontend/i18n/pl.json`), user's
+choice from a short list of options presented (Dutch/Polish/Vietnamese/
+Turkish). Same wiring pattern as the last eight languages, including the
+same "many"-form plural approximation noted for Russian (Polish also has
+three grammatical plural forms). Live-verified with a temporary Polish
+test company via Puppeteer. Not yet committed — see "Version Control".
+
+Before that: added a **fifteenth language, Russian**
 (`frontend/i18n/ru.json`), user's choice from a short list of options
 presented (Russian/Dutch/Polish/Vietnamese). Same wiring pattern as the
 last seven languages. Live-verified with a temporary Russian test company
@@ -498,6 +505,33 @@ user decision) a real, pre-existing, unrelated bug in
     selected) all render in Russian. Zero console errors. Test company
     cleaned up afterward via the same explicit dependency-order script
     pattern.
+
+- **Sixteenth language added: Polish (`REPAIRPRO-CONTINUE` #3 session,
+  continued after Russian, user-directed — "add a sixteenth language",
+  Polish chosen from a short list of options presented).**
+  - `frontend/i18n/pl.json` (new) — full translation mirroring `en.json`'s
+    exact key structure.
+  - Added `"pl": "Polski"` to the `auth.languages` sub-object in all ten
+    other dictionaries (same one-off Node-script patch-and-rewrite
+    approach used for the last several languages).
+  - `frontend/app.js` — `SUPPORTED_LOCALES` extended to
+    `['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko', 'ru', 'pl']`.
+  - `frontend/index.html` / `frontend/components/settings.js` — added the
+    Polish `<option>` to both language dropdowns.
+  - `backend/routes/auth.js` / `backend/routes/settings.js` — added `'pl'`
+    to both `ALLOWED_LANGUAGES` arrays.
+  - **Same known limitation as Russian**: Polish also has three
+    grammatical plural forms (e.g. "1 zlecenie" / "2 zlecenia" / "5
+    zleceń"); used the "many" form for all non-1 counts, same documented
+    trade-off as Russian, not re-explained in full here.
+  - **Verified live**: signed up a real company ("Test PL QA", id 27,
+    `language: pl`), confirmed `/verticals/config` returns `language: "pl"`,
+    then via Puppeteer (pl-PL browser locale) confirmed the pre-auth login
+    screen renders in Polish ("Zaloguj się do swojego konta"), the signup
+    dropdown lists all 11 languages, and post-login the dashboard/nav/KPI
+    labels/Settings page (dropdown correctly showing "Polski" selected)
+    all render in Polish. Zero console errors. Test company cleaned up
+    afterward via the same explicit dependency-order script pattern.
 
 - **Third vertical registered: Law Firm (`REPAIRPRO-CONTINUE` #3 session,
   user-directed — "add a third vertical", Law Firm chosen from a set of
@@ -1493,6 +1527,11 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'ru'`)
 - `frontend/index.html`, `frontend/components/settings.js` (added Russian `<option>`)
 - `backend/routes/auth.js`, `backend/routes/settings.js` (added `'ru'` to `ALLOWED_LANGUAGES`)
+- `frontend/i18n/pl.json` (new — sixteenth language, `REPAIRPRO-CONTINUE` #3)
+- `frontend/i18n/en.json`, `es.json`, `pt.json`, `fr.json`, `zh.json`, `de.json`, `it.json`, `ja.json`, `ko.json`, `ru.json` (added `pl` to `auth.languages`)
+- `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'pl'`)
+- `frontend/index.html`, `frontend/components/settings.js` (added Polish `<option>`)
+- `backend/routes/auth.js`, `backend/routes/settings.js` (added `'pl'` to `ALLOWED_LANGUAGES`)
 
 ## Database Changes
 
@@ -1602,6 +1641,12 @@ database `repairpro`):
   language, Russian):** created company id 26 ("Test RU QA",
   business_type=appliance_repair, language=ru) via direct API signup to
   verify Russian end-to-end via Puppeteer. Deleted afterward via the same
+  explicit dependency-order pattern. Verified `companies` contains only
+  id 1 again.
+- **`REPAIRPRO-CONTINUE` #3 session, continued after Russian (sixteenth
+  language, Polish):** created company id 27 ("Test PL QA",
+  business_type=appliance_repair, language=pl) via direct API signup to
+  verify Polish end-to-end via Puppeteer. Deleted afterward via the same
   explicit dependency-order pattern. Verified `companies` contains only
   id 1 again.
 - **Same `REPAIRPRO-CONTINUE` #3 session, continued further:** created
@@ -1741,7 +1786,8 @@ dropdown/`ALLOWED_LANGUAGES` updates) as `29283ea`, and the **ninth-language (Fr
 (`frontend/i18n/de.json` + the same pattern) as `69ad482`, and the **twelfth-language (Italian) addition**
 (`frontend/i18n/it.json` + the same pattern) as `45eb712`, and the **thirteenth-language (Japanese) addition**
 (`frontend/i18n/ja.json` + the same pattern) as `88fdf52`, and the **fourteenth-language (Korean) addition**
-(`frontend/i18n/ko.json` + the same pattern) as `545302a` — all pushed at
-the user's request. The subsequent **fifteenth-language (Russian)
-addition** (`frontend/i18n/ru.json` + the same pattern) is **not yet
+(`frontend/i18n/ko.json` + the same pattern) as `545302a`, and the **fifteenth-language (Russian) addition**
+(`frontend/i18n/ru.json` + the same pattern) as `9cea39f` — all pushed at
+the user's request. The subsequent **sixteenth-language (Polish)
+addition** (`frontend/i18n/pl.json` + the same pattern) is **not yet
 committed** — ask before committing/pushing, per the established pattern.

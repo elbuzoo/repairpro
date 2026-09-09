@@ -58,7 +58,7 @@ function applyStaticI18n(root = document) {
   root.querySelectorAll('[data-i18n-title]').forEach(el => { el.setAttribute('title', t(el.getAttribute('data-i18n-title'))); });
 }
 
-const SUPPORTED_LOCALES = ['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko', 'ru'];
+const SUPPORTED_LOCALES = ['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko', 'ru', 'pl'];
 
 function detectPreAuthLocale() {
   const saved = localStorage.getItem('rp_lang');
