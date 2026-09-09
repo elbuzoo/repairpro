@@ -1,5 +1,7 @@
 {
-  "app": { "title": "RepairPro — Quản Lý Sửa Chữa Thiết Bị Gia Dụng" },
+  "app": {
+    "title": "RepairPro — Quản Lý Sửa Chữa Thiết Bị Gia Dụng"
+  },
   "common": {
     "loading": "Đang tải…",
     "save": "Lưu",
@@ -38,7 +40,12 @@
     "customer": "Khách Hàng",
     "value": "Giá Trị",
     "failedToLoadView": "Không thể tải trang: {{message}}",
-    "priority": { "low": "Thấp", "normal": "Bình Thường", "high": "Cao", "urgent": "Khẩn Cấp" }
+    "priority": {
+      "low": "Thấp",
+      "normal": "Bình Thường",
+      "high": "Cao",
+      "urgent": "Khẩn Cấp"
+    }
   },
   "auth": {
     "tagline": "Quản Lý Sửa Chữa Thiết Bị Gia Dụng",
@@ -69,7 +76,22 @@
       "restaurant": "Nhà Hàng",
       "medical": "Phòng Khám / Bệnh Viện"
     },
-    "languages": { "en": "English", "es": "Español", "pt": "Português", "fr": "Français", "zh": "中文", "de": "Deutsch", "it": "Italiano", "ja": "日本語", "ko": "한국어", "ru": "Русский", "pl": "Polski", "nl": "Nederlands", "vi": "Tiếng Việt" }
+    "languages": {
+      "en": "English",
+      "es": "Español",
+      "pt": "Português",
+      "fr": "Français",
+      "zh": "中文",
+      "de": "Deutsch",
+      "it": "Italiano",
+      "ja": "日本語",
+      "ko": "한국어",
+      "ru": "Русский",
+      "pl": "Polski",
+      "nl": "Nederlands",
+      "vi": "Tiếng Việt",
+      "tr": "Türkçe"
+    }
   },
   "nav": {
     "dashboard": "Bảng Điều Khiển",
@@ -271,7 +293,12 @@
       "check": "Séc",
       "mobile": "Thanh Toán Di Động"
     },
-    "itemTypes": { "part": "linh kiện", "labor": "nhân công", "service": "dịch vụ", "other": "khác" },
+    "itemTypes": {
+      "part": "linh kiện",
+      "labor": "nhân công",
+      "service": "dịch vụ",
+      "other": "khác"
+    },
     "defaultLaborDescription": "Nhân Công"
   },
   "payments": {

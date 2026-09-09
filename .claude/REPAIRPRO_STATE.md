@@ -11,8 +11,16 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. This session (`REPAIRPRO-CONTINUE` #3, continued after Dutch): added
-an **eighteenth language, Vietnamese** (`frontend/i18n/vi.json`, locale
+None. This session (`REPAIRPRO-CONTINUE` #3, continued after Vietnamese):
+added a **nineteenth language, Turkish** (`frontend/i18n/tr.json`, locale
+code `tr`), user's choice from a short list of options presented (Turkish/
+Thai/Indonesian/Arabic — Arabic was flagged again as a bigger, RTL-layout
+task; user picked Turkish instead). Same wiring pattern as the last eleven
+languages — straightforward one/other pluralization. Live-verified with a
+temporary Turkish test company via Puppeteer. Not yet committed — see
+"Version Control".
+
+Before that: added an **eighteenth language, Vietnamese** (`frontend/i18n/vi.json`, locale
 code `vi`), user's choice from a short list of options presented
 (Vietnamese/Turkish/Thai/Indonesian). Same wiring pattern as the last ten
 languages — no plural distinction needed (Vietnamese doesn't inflect for
@@ -601,6 +609,32 @@ user decision) a real, pre-existing, unrelated bug in
     selected) all render in Vietnamese. Zero console errors. Test company
     cleaned up afterward via the same explicit dependency-order script
     pattern.
+
+- **Nineteenth language added: Turkish (`REPAIRPRO-CONTINUE` #3 session,
+  continued after Vietnamese, user-directed — "add a nineteenth language",
+  Turkish chosen from a short list of options presented after Arabic was
+  flagged as a bigger RTL-layout task, not a same-shape translation
+  addition).**
+  - `frontend/i18n/tr.json` (new, locale code `tr`) — full translation
+    mirroring `en.json`'s exact key structure.
+  - Added `"tr": "Türkçe"` to the `auth.languages` sub-object in all
+    thirteen other dictionaries (same one-off Node-script
+    patch-and-rewrite approach used for the last several languages).
+  - `frontend/app.js` — `SUPPORTED_LOCALES` extended to
+    `['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko', 'ru', 'pl',
+    'nl', 'vi', 'tr']`.
+  - `frontend/index.html` / `frontend/components/settings.js` — added the
+    Turkish `<option>` to both language dropdowns.
+  - `backend/routes/auth.js` / `backend/routes/settings.js` — added `'tr'`
+    to both `ALLOWED_LANGUAGES` arrays.
+  - **Verified live**: signed up a real company ("Test TR QA", id 30,
+    `language: tr`), confirmed `/verticals/config` returns `language: "tr"`,
+    then via Puppeteer (tr-TR browser locale) confirmed the pre-auth login
+    screen renders in Turkish ("Hesabınıza giriş yapın"), the signup
+    dropdown lists all 14 languages, and post-login the dashboard/nav/KPI
+    labels/Settings page (dropdown correctly showing "Türkçe" selected)
+    all render in Turkish. Zero console errors. Test company cleaned up
+    afterward via the same explicit dependency-order script pattern.
 
 - **Third vertical registered: Law Firm (`REPAIRPRO-CONTINUE` #3 session,
   user-directed — "add a third vertical", Law Firm chosen from a set of
@@ -1611,6 +1645,11 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'vi'`)
 - `frontend/index.html`, `frontend/components/settings.js` (added Vietnamese `<option>`)
 - `backend/routes/auth.js`, `backend/routes/settings.js` (added `'vi'` to `ALLOWED_LANGUAGES`)
+- `frontend/i18n/tr.json` (new — nineteenth language, `REPAIRPRO-CONTINUE` #3)
+- `frontend/i18n/en.json`, `es.json`, `pt.json`, `fr.json`, `zh.json`, `de.json`, `it.json`, `ja.json`, `ko.json`, `ru.json`, `pl.json`, `nl.json`, `vi.json` (added `tr` to `auth.languages`)
+- `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'tr'`)
+- `frontend/index.html`, `frontend/components/settings.js` (added Turkish `<option>`)
+- `backend/routes/auth.js`, `backend/routes/settings.js` (added `'tr'` to `ALLOWED_LANGUAGES`)
 
 ## Database Changes
 
@@ -1740,6 +1779,12 @@ database `repairpro`):
   verify Vietnamese end-to-end via Puppeteer. Deleted afterward via the
   same explicit dependency-order pattern. Verified `companies` contains
   only id 1 again.
+- **`REPAIRPRO-CONTINUE` #3 session, continued after Vietnamese
+  (nineteenth language, Turkish):** created company id 30 ("Test TR QA",
+  business_type=appliance_repair, language=tr) via direct API signup to
+  verify Turkish end-to-end via Puppeteer. Deleted afterward via the same
+  explicit dependency-order pattern. Verified `companies` contains only
+  id 1 again.
 - **Same `REPAIRPRO-CONTINUE` #3 session, continued further:** created
   company id 15 ("Test Restaurant QA", business_type=restaurant), plus one
   guest ("Gordon Diner") and one real order (`WO-2026-0001`) to verify the
@@ -1880,7 +1925,8 @@ dropdown/`ALLOWED_LANGUAGES` updates) as `29283ea`, and the **ninth-language (Fr
 (`frontend/i18n/ko.json` + the same pattern) as `545302a`, and the **fifteenth-language (Russian) addition**
 (`frontend/i18n/ru.json` + the same pattern) as `9cea39f`, and the **sixteenth-language (Polish) addition**
 (`frontend/i18n/pl.json` + the same pattern) as `2288ef9`, and the **seventeenth-language (Dutch) addition**
-(`frontend/i18n/nl.json` + the same pattern) as `f4915b0` — all pushed at
-the user's request. The subsequent **eighteenth-language (Vietnamese)
-addition** (`frontend/i18n/vi.json` + the same pattern) is **not yet
+(`frontend/i18n/nl.json` + the same pattern) as `f4915b0`, and the **eighteenth-language (Vietnamese) addition**
+(`frontend/i18n/vi.json` + the same pattern) as `bf32bc8` — all pushed at
+the user's request. The subsequent **nineteenth-language (Turkish)
+addition** (`frontend/i18n/tr.json` + the same pattern) is **not yet
 committed** — ask before committing/pushing, per the established pattern.
