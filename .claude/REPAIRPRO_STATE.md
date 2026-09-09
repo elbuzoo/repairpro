@@ -11,8 +11,15 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. This session (`REPAIRPRO-CONTINUE` #3, continued after Russian):
-added a **sixteenth language, Polish** (`frontend/i18n/pl.json`), user's
+None. This session (`REPAIRPRO-CONTINUE` #3, continued after Polish):
+added a **seventeenth language, Dutch** (`frontend/i18n/nl.json`, locale
+code `nl`), user's choice from a short list of options presented (Dutch/
+Vietnamese/Turkish/Thai). Same wiring pattern as the last nine languages —
+straightforward one/other pluralization, no special caveats like the
+Slavic languages needed. Live-verified with a temporary Dutch test company
+via Puppeteer. Not yet committed — see "Version Control".
+
+Before that: added a **sixteenth language, Polish** (`frontend/i18n/pl.json`), user's
 choice from a short list of options presented (Dutch/Polish/Vietnamese/
 Turkish). Same wiring pattern as the last eight languages, including the
 same "many"-form plural approximation noted for Russian (Polish also has
@@ -531,6 +538,32 @@ user decision) a real, pre-existing, unrelated bug in
     dropdown lists all 11 languages, and post-login the dashboard/nav/KPI
     labels/Settings page (dropdown correctly showing "Polski" selected)
     all render in Polish. Zero console errors. Test company cleaned up
+    afterward via the same explicit dependency-order script pattern.
+
+- **Seventeenth language added: Dutch (`REPAIRPRO-CONTINUE` #3 session,
+  continued after Polish, user-directed — "add a seventeenth language",
+  Dutch chosen from a short list of options presented).**
+  - `frontend/i18n/nl.json` (new, locale code `nl`) — full translation
+    mirroring `en.json`'s exact key structure. Deliberately kept
+    `nav.dashboard` as "Dashboard" (not translated) since that's the
+    commonly used loanword in Dutch business software, not a missed key —
+    confirmed correct during live verification, not assumed.
+  - Added `"nl": "Nederlands"` to the `auth.languages` sub-object in all
+    eleven other dictionaries (same one-off Node-script patch-and-rewrite
+    approach used for the last several languages).
+  - `frontend/app.js` — `SUPPORTED_LOCALES` extended to
+    `['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko', 'ru', 'pl', 'nl']`.
+  - `frontend/index.html` / `frontend/components/settings.js` — added the
+    Dutch `<option>` to both language dropdowns.
+  - `backend/routes/auth.js` / `backend/routes/settings.js` — added `'nl'`
+    to both `ALLOWED_LANGUAGES` arrays.
+  - **Verified live**: signed up a real company ("Test NL QA", id 28,
+    `language: nl`), confirmed `/verticals/config` returns `language: "nl"`,
+    then via Puppeteer (nl-NL browser locale) confirmed the pre-auth login
+    screen renders in Dutch ("Log in op uw account"), the signup dropdown
+    lists all 12 languages, and post-login the dashboard/nav/KPI labels/
+    Settings page (dropdown correctly showing "Nederlands" selected) all
+    render in Dutch. Zero console errors. Test company cleaned up
     afterward via the same explicit dependency-order script pattern.
 
 - **Third vertical registered: Law Firm (`REPAIRPRO-CONTINUE` #3 session,
@@ -1532,6 +1565,11 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'pl'`)
 - `frontend/index.html`, `frontend/components/settings.js` (added Polish `<option>`)
 - `backend/routes/auth.js`, `backend/routes/settings.js` (added `'pl'` to `ALLOWED_LANGUAGES`)
+- `frontend/i18n/nl.json` (new — seventeenth language, `REPAIRPRO-CONTINUE` #3)
+- `frontend/i18n/en.json`, `es.json`, `pt.json`, `fr.json`, `zh.json`, `de.json`, `it.json`, `ja.json`, `ko.json`, `ru.json`, `pl.json` (added `nl` to `auth.languages`)
+- `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'nl'`)
+- `frontend/index.html`, `frontend/components/settings.js` (added Dutch `<option>`)
+- `backend/routes/auth.js`, `backend/routes/settings.js` (added `'nl'` to `ALLOWED_LANGUAGES`)
 
 ## Database Changes
 
@@ -1647,6 +1685,12 @@ database `repairpro`):
   language, Polish):** created company id 27 ("Test PL QA",
   business_type=appliance_repair, language=pl) via direct API signup to
   verify Polish end-to-end via Puppeteer. Deleted afterward via the same
+  explicit dependency-order pattern. Verified `companies` contains only
+  id 1 again.
+- **`REPAIRPRO-CONTINUE` #3 session, continued after Polish (seventeenth
+  language, Dutch):** created company id 28 ("Test NL QA",
+  business_type=appliance_repair, language=nl) via direct API signup to
+  verify Dutch end-to-end via Puppeteer. Deleted afterward via the same
   explicit dependency-order pattern. Verified `companies` contains only
   id 1 again.
 - **Same `REPAIRPRO-CONTINUE` #3 session, continued further:** created
@@ -1787,7 +1831,8 @@ dropdown/`ALLOWED_LANGUAGES` updates) as `29283ea`, and the **ninth-language (Fr
 (`frontend/i18n/it.json` + the same pattern) as `45eb712`, and the **thirteenth-language (Japanese) addition**
 (`frontend/i18n/ja.json` + the same pattern) as `88fdf52`, and the **fourteenth-language (Korean) addition**
 (`frontend/i18n/ko.json` + the same pattern) as `545302a`, and the **fifteenth-language (Russian) addition**
-(`frontend/i18n/ru.json` + the same pattern) as `9cea39f` — all pushed at
-the user's request. The subsequent **sixteenth-language (Polish)
-addition** (`frontend/i18n/pl.json` + the same pattern) is **not yet
+(`frontend/i18n/ru.json` + the same pattern) as `9cea39f`, and the **sixteenth-language (Polish) addition**
+(`frontend/i18n/pl.json` + the same pattern) as `2288ef9` — all pushed at
+the user's request. The subsequent **seventeenth-language (Dutch)
+addition** (`frontend/i18n/nl.json` + the same pattern) is **not yet
 committed** — ask before committing/pushing, per the established pattern.

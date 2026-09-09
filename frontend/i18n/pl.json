@@ -1,5 +1,7 @@
 {
-  "app": { "title": "RepairPro — Zarządzanie Naprawą AGD" },
+  "app": {
+    "title": "RepairPro — Zarządzanie Naprawą AGD"
+  },
   "common": {
     "loading": "Ładowanie…",
     "save": "Zapisz",
@@ -38,7 +40,12 @@
     "customer": "Klient",
     "value": "Wartość",
     "failedToLoadView": "Nie udało się załadować strony: {{message}}",
-    "priority": { "low": "Niski", "normal": "Normalny", "high": "Wysoki", "urgent": "Pilny" }
+    "priority": {
+      "low": "Niski",
+      "normal": "Normalny",
+      "high": "Wysoki",
+      "urgent": "Pilny"
+    }
   },
   "auth": {
     "tagline": "Zarządzanie Naprawą AGD",
@@ -69,7 +76,20 @@
       "restaurant": "Restauracja",
       "medical": "Przychodnia / Klinika"
     },
-    "languages": { "en": "English", "es": "Español", "pt": "Português", "fr": "Français", "zh": "中文", "de": "Deutsch", "it": "Italiano", "ja": "日本語", "ko": "한국어", "ru": "Русский", "pl": "Polski" }
+    "languages": {
+      "en": "English",
+      "es": "Español",
+      "pt": "Português",
+      "fr": "Français",
+      "zh": "中文",
+      "de": "Deutsch",
+      "it": "Italiano",
+      "ja": "日本語",
+      "ko": "한국어",
+      "ru": "Русский",
+      "pl": "Polski",
+      "nl": "Nederlands"
+    }
   },
   "nav": {
     "dashboard": "Panel",
@@ -271,7 +291,12 @@
       "check": "Czek",
       "mobile": "Płatność Mobilna"
     },
-    "itemTypes": { "part": "część", "labor": "robocizna", "service": "usługa", "other": "inne" },
+    "itemTypes": {
+      "part": "część",
+      "labor": "robocizna",
+      "service": "usługa",
+      "other": "inne"
+    },
     "defaultLaborDescription": "Robocizna"
   },
   "payments": {
