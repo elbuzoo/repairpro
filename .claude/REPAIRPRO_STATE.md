@@ -11,8 +11,19 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. This session (`REPAIRPRO-CONTINUE` #3, continued after Japanese):
-added a **fourteenth language, Korean** (`frontend/i18n/ko.json`), user's
+None. This session (`REPAIRPRO-CONTINUE` #3, continued after Korean, into
+a new calendar day — 2026-09-08): added a **fifteenth language, Russian**
+(`frontend/i18n/ru.json`), user's choice from a short list of options
+presented (Russian/Dutch/Polish/Vietnamese). Same wiring pattern as the
+last seven languages. Live-verified with a temporary Russian test company
+via Puppeteer. Not yet committed — see "Version Control". **Noted
+limitation:** Russian has real grammatical plural forms (one/few/many)
+that this system's two-variant `foundOne`/`foundOther` scheme can't fully
+express — used the "many/other" form for all non-1 counts, which is
+imperfect for counts like 2–4 but consistent with the project's
+deliberately lightweight (no ICU MessageFormat) i18n design.
+
+Before that: added a **fourteenth language, Korean** (`frontend/i18n/ko.json`), user's
 choice from a short list of options presented (Korean/Russian/Dutch/
 Polish). Same wiring pattern as the last six languages. Live-verified with
 a temporary Korean test company via Puppeteer. Not yet committed — see
@@ -452,6 +463,41 @@ user decision) a real, pre-existing, unrelated bug in
     Settings page (dropdown correctly showing "한국어" selected) all
     render in Korean. Zero console errors. Test company cleaned up
     afterward via the same explicit dependency-order script pattern.
+
+- **Fifteenth language added: Russian (`REPAIRPRO-CONTINUE` #3 session,
+  continued after Korean, user-directed — "add a fifteenth language",
+  Russian chosen from a short list of options presented).**
+  - `frontend/i18n/ru.json` (new) — full translation mirroring `en.json`'s
+    exact key structure.
+  - Added `"ru": "Русский"` to the `auth.languages` sub-object in all nine
+    other dictionaries (same one-off Node-script patch-and-rewrite
+    approach used for the last several languages).
+  - `frontend/app.js` — `SUPPORTED_LOCALES` extended to
+    `['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko', 'ru']`.
+  - `frontend/index.html` / `frontend/components/settings.js` — added the
+    Russian `<option>` to both language dropdowns.
+  - `backend/routes/auth.js` / `backend/routes/settings.js` — added `'ru'`
+    to both `ALLOWED_LANGUAGES` arrays.
+  - **Known, deliberate limitation surfaced by this language specifically:**
+    Russian (like other Slavic languages) has three grammatical plural
+    forms depending on the count (e.g. "1 заказ" / "2 заказа" / "5
+    заказов"), not just singular/plural. This system's dictionary only
+    supports two variants per pluralizable string (`fooOne`/`fooOther`,
+    picked by `count === 1`). Used the "many" form (correct for 0, 5+, and
+    the common case) for `foundOther` etc., which reads slightly off for
+    counts of 2–4 specifically. Not fixed — matches the project's
+    deliberate "lightweight JSON dictionary, no ICU MessageFormat" design
+    choice from `CLAUDE.md`; flagged here rather than silently shipped as
+    if it were perfect Russian grammar.
+  - **Verified live**: signed up a real company ("Test RU QA", id 26,
+    `language: ru`), confirmed `/verticals/config` returns `language: "ru"`,
+    then via Puppeteer (ru-RU browser locale) confirmed the pre-auth login
+    screen renders in Russian ("Войдите в свою учётную запись"), the
+    signup dropdown lists all 10 languages, and post-login the dashboard/
+    nav/KPI labels/Settings page (dropdown correctly showing "Русский"
+    selected) all render in Russian. Zero console errors. Test company
+    cleaned up afterward via the same explicit dependency-order script
+    pattern.
 
 - **Third vertical registered: Law Firm (`REPAIRPRO-CONTINUE` #3 session,
   user-directed — "add a third vertical", Law Firm chosen from a set of
@@ -1442,6 +1488,11 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'ko'`)
 - `frontend/index.html`, `frontend/components/settings.js` (added Korean `<option>`)
 - `backend/routes/auth.js`, `backend/routes/settings.js` (added `'ko'` to `ALLOWED_LANGUAGES`)
+- `frontend/i18n/ru.json` (new — fifteenth language, `REPAIRPRO-CONTINUE` #3)
+- `frontend/i18n/en.json`, `es.json`, `pt.json`, `fr.json`, `zh.json`, `de.json`, `it.json`, `ja.json`, `ko.json` (added `ru` to `auth.languages`)
+- `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'ru'`)
+- `frontend/index.html`, `frontend/components/settings.js` (added Russian `<option>`)
+- `backend/routes/auth.js`, `backend/routes/settings.js` (added `'ru'` to `ALLOWED_LANGUAGES`)
 
 ## Database Changes
 
@@ -1545,6 +1596,12 @@ database `repairpro`):
   language, Korean):** created company id 25 ("Test KO QA",
   business_type=appliance_repair, language=ko) via direct API signup to
   verify Korean end-to-end via Puppeteer. Deleted afterward via the same
+  explicit dependency-order pattern. Verified `companies` contains only
+  id 1 again.
+- **`REPAIRPRO-CONTINUE` #3 session, continued after Korean (fifteenth
+  language, Russian):** created company id 26 ("Test RU QA",
+  business_type=appliance_repair, language=ru) via direct API signup to
+  verify Russian end-to-end via Puppeteer. Deleted afterward via the same
   explicit dependency-order pattern. Verified `companies` contains only
   id 1 again.
 - **Same `REPAIRPRO-CONTINUE` #3 session, continued further:** created
@@ -1683,7 +1740,8 @@ dropdown/`ALLOWED_LANGUAGES` updates) as `29283ea`, and the **ninth-language (Fr
 (`frontend/i18n/zh.json` + the same pattern) as `ebedeee`, and the **eleventh-language (German) addition**
 (`frontend/i18n/de.json` + the same pattern) as `69ad482`, and the **twelfth-language (Italian) addition**
 (`frontend/i18n/it.json` + the same pattern) as `45eb712`, and the **thirteenth-language (Japanese) addition**
-(`frontend/i18n/ja.json` + the same pattern) as `88fdf52` — all pushed at
-the user's request. The subsequent **fourteenth-language (Korean)
-addition** (`frontend/i18n/ko.json` + the same pattern) is **not yet
+(`frontend/i18n/ja.json` + the same pattern) as `88fdf52`, and the **fourteenth-language (Korean) addition**
+(`frontend/i18n/ko.json` + the same pattern) as `545302a` — all pushed at
+the user's request. The subsequent **fifteenth-language (Russian)
+addition** (`frontend/i18n/ru.json` + the same pattern) is **not yet
 committed** — ask before committing/pushing, per the established pattern.

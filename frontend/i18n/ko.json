@@ -1,5 +1,7 @@
 {
-  "app": { "title": "RepairPro — 가전제품 수리 관리" },
+  "app": {
+    "title": "RepairPro — 가전제품 수리 관리"
+  },
   "common": {
     "loading": "로딩 중…",
     "save": "저장",
@@ -38,7 +40,12 @@
     "customer": "고객",
     "value": "금액",
     "failedToLoadView": "페이지를 불러오지 못했습니다: {{message}}",
-    "priority": { "low": "낮음", "normal": "보통", "high": "높음", "urgent": "긴급" }
+    "priority": {
+      "low": "낮음",
+      "normal": "보통",
+      "high": "높음",
+      "urgent": "긴급"
+    }
   },
   "auth": {
     "tagline": "가전제품 수리 관리",
@@ -69,7 +76,18 @@
       "restaurant": "레스토랑",
       "medical": "병원 / 클리닉"
     },
-    "languages": { "en": "English", "es": "Español", "pt": "Português", "fr": "Français", "zh": "中文", "de": "Deutsch", "it": "Italiano", "ja": "日本語", "ko": "한국어" }
+    "languages": {
+      "en": "English",
+      "es": "Español",
+      "pt": "Português",
+      "fr": "Français",
+      "zh": "中文",
+      "de": "Deutsch",
+      "it": "Italiano",
+      "ja": "日本語",
+      "ko": "한국어",
+      "ru": "Русский"
+    }
   },
   "nav": {
     "dashboard": "대시보드",
@@ -271,7 +289,12 @@
       "check": "수표",
       "mobile": "모바일 결제"
     },
-    "itemTypes": { "part": "부품", "labor": "인건비", "service": "서비스", "other": "기타" },
+    "itemTypes": {
+      "part": "부품",
+      "labor": "인건비",
+      "service": "서비스",
+      "other": "기타"
+    },
     "defaultLaborDescription": "인건비"
   },
   "payments": {

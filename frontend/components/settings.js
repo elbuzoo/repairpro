@@ -82,6 +82,7 @@ export async function render(container) {
             <option value="it" ${co.language === 'it' ? 'selected' : ''}>${t('auth.languages.it')}</option>
             <option value="ja" ${co.language === 'ja' ? 'selected' : ''}>${t('auth.languages.ja')}</option>
             <option value="ko" ${co.language === 'ko' ? 'selected' : ''}>${t('auth.languages.ko')}</option>
+            <option value="ru" ${co.language === 'ru' ? 'selected' : ''}>${t('auth.languages.ru')}</option>
           </select>
         </div>
         <div style="display:flex;justify-content:flex-end;">
