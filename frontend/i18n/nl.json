@@ -1,5 +1,7 @@
 {
-  "app": { "title": "RepairPro — Beheer van Apparatuurreparatie" },
+  "app": {
+    "title": "RepairPro — Beheer van Apparatuurreparatie"
+  },
   "common": {
     "loading": "Laden…",
     "save": "Opslaan",
@@ -38,7 +40,12 @@
     "customer": "Klant",
     "value": "Waarde",
     "failedToLoadView": "Pagina kon niet worden geladen: {{message}}",
-    "priority": { "low": "Laag", "normal": "Normaal", "high": "Hoog", "urgent": "Dringend" }
+    "priority": {
+      "low": "Laag",
+      "normal": "Normaal",
+      "high": "Hoog",
+      "urgent": "Dringend"
+    }
   },
   "auth": {
     "tagline": "Beheer van Apparatuurreparatie",
@@ -69,7 +76,21 @@
       "restaurant": "Restaurant",
       "medical": "Medische Praktijk / Kliniek"
     },
-    "languages": { "en": "English", "es": "Español", "pt": "Português", "fr": "Français", "zh": "中文", "de": "Deutsch", "it": "Italiano", "ja": "日本語", "ko": "한국어", "ru": "Русский", "pl": "Polski", "nl": "Nederlands" }
+    "languages": {
+      "en": "English",
+      "es": "Español",
+      "pt": "Português",
+      "fr": "Français",
+      "zh": "中文",
+      "de": "Deutsch",
+      "it": "Italiano",
+      "ja": "日本語",
+      "ko": "한국어",
+      "ru": "Русский",
+      "pl": "Polski",
+      "nl": "Nederlands",
+      "vi": "Tiếng Việt"
+    }
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -271,7 +292,12 @@
       "check": "Cheque",
       "mobile": "Mobiel Betalen"
     },
-    "itemTypes": { "part": "onderdeel", "labor": "arbeid", "service": "dienst", "other": "overig" },
+    "itemTypes": {
+      "part": "onderdeel",
+      "labor": "arbeid",
+      "service": "dienst",
+      "other": "overig"
+    },
     "defaultLaborDescription": "Arbeid"
   },
   "payments": {
