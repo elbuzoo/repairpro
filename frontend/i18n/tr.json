@@ -1,5 +1,7 @@
 {
-  "app": { "title": "RepairPro — Beyaz Eşya Tamir Yönetimi" },
+  "app": {
+    "title": "RepairPro — Beyaz Eşya Tamir Yönetimi"
+  },
   "common": {
     "loading": "Yükleniyor…",
     "save": "Kaydet",
@@ -38,7 +40,12 @@
     "customer": "Müşteri",
     "value": "Tutar",
     "failedToLoadView": "Sayfa yüklenemedi: {{message}}",
-    "priority": { "low": "Düşük", "normal": "Normal", "high": "Yüksek", "urgent": "Acil" }
+    "priority": {
+      "low": "Düşük",
+      "normal": "Normal",
+      "high": "Yüksek",
+      "urgent": "Acil"
+    }
   },
   "auth": {
     "tagline": "Beyaz Eşya Tamir Yönetimi",
@@ -69,7 +76,23 @@
       "restaurant": "Restoran",
       "medical": "Klinik / Sağlık Merkezi"
     },
-    "languages": { "en": "English", "es": "Español", "pt": "Português", "fr": "Français", "zh": "中文", "de": "Deutsch", "it": "Italiano", "ja": "日本語", "ko": "한국어", "ru": "Русский", "pl": "Polski", "nl": "Nederlands", "vi": "Tiếng Việt", "tr": "Türkçe" }
+    "languages": {
+      "en": "English",
+      "es": "Español",
+      "pt": "Português",
+      "fr": "Français",
+      "zh": "中文",
+      "de": "Deutsch",
+      "it": "Italiano",
+      "ja": "日本語",
+      "ko": "한국어",
+      "ru": "Русский",
+      "pl": "Polski",
+      "nl": "Nederlands",
+      "vi": "Tiếng Việt",
+      "tr": "Türkçe",
+      "th": "ไทย"
+    }
   },
   "nav": {
     "dashboard": "Panel",
@@ -271,7 +294,12 @@
       "check": "Çek",
       "mobile": "Mobil Ödeme"
     },
-    "itemTypes": { "part": "parça", "labor": "işçilik", "service": "hizmet", "other": "diğer" },
+    "itemTypes": {
+      "part": "parça",
+      "labor": "işçilik",
+      "service": "hizmet",
+      "other": "diğer"
+    },
     "defaultLaborDescription": "İşçilik"
   },
   "payments": {
