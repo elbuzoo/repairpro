@@ -11,23 +11,38 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Same `REPAIRPRO-CONTINUE` #4 session, continued yet again: user
-asked to "add another language" a third time. Added a **twenty-third
-language, Ukrainian** (`frontend/i18n/uk.json`, locale code `uk`) — the
-18th distinct language. Picked from the last two options left over
-(Ukrainian/Swedish — Indonesian was chosen in the prior round). Same
-wiring pattern as every language since Portuguese — Cyrillic script,
-same three-form Slavic-plural approximation already documented for
-Russian/Polish (uses the "many"/other form for all non-1 counts, which
-reads slightly off for counts of 2–4 specifically — a known, accepted
-trade-off, not a bug). Live-verified against a real Ukrainian test
-company (id 34, "Test UK QA") via Claude-in-Chrome: dashboard/nav/
-Settings render in Ukrainian, Settings dropdown resolves to `uk`, the
-pre-auth login screen renders in Ukrainian after clearing tokens, the
-signup dropdown lists all 18 languages with Ukrainian last, zero console
+None. Same `REPAIRPRO-CONTINUE` #4 session, continued a fourth time: user
+asked to "add another language" yet again. Added a **twenty-fourth
+language, Swedish** (`frontend/i18n/sv.json`, locale code `sv`) — the
+19th distinct language. Picked from a fresh short list presented
+(Swedish/Romanian/Greek/Filipino — Swedish was the one language left over
+from the last three rounds' short lists). Same wiring pattern as every
+language since Portuguese — Latin script, straightforward one/other
+pluralization, no special caveats. Live-verified against a real Swedish
+test company (id 35, "Test SV QA") via Claude-in-Chrome: dashboard/nav/
+Settings render in Swedish, Settings dropdown resolves to `sv`, the
+pre-auth login screen renders in Swedish after clearing tokens, the
+signup dropdown lists all 19 languages with Swedish last, zero console
 errors. Test company cleaned up via `DELETE FROM companies WHERE id =
-34` (user-confirmed first). Committed (`38aa18f`) and pushed at
+35` (user-confirmed first). Committed (`{{PENDING}}`) and pushed at
 user's request — see "Version Control".
+
+Before that: added a **twenty-third language, Ukrainian**
+(`frontend/i18n/uk.json`, locale code `uk`) — the 18th distinct language.
+Picked from the last two options left over (Ukrainian/Swedish —
+Indonesian was chosen in the prior round). Same wiring pattern as every
+language since Portuguese — Cyrillic script, same three-form
+Slavic-plural approximation already documented for Russian/Polish (uses
+the "many"/other form for all non-1 counts, which reads slightly off for
+counts of 2–4 specifically — a known, accepted trade-off, not a bug).
+Live-verified against a real Ukrainian test company (id 34, "Test UK QA")
+via Claude-in-Chrome: dashboard/nav/Settings render in Ukrainian,
+Settings dropdown resolves to `uk`, the pre-auth login screen renders in
+Ukrainian after clearing tokens, the signup dropdown lists all 18
+languages with Ukrainian last, zero console errors. Test company cleaned
+up via `DELETE FROM companies WHERE id = 34` (user-confirmed first).
+Committed (`38aa18f`) and pushed at user's request — see
+"Version Control".
 
 Before that: added a **twenty-second language, Indonesian**
 (`frontend/i18n/id.json`, locale code `id`) — the 17th distinct
@@ -844,6 +859,40 @@ user decision) a real, pre-existing, unrelated bug in
     languages with Ukrainian last. Zero console errors throughout. Test
     company cleaned up afterward via a direct `DELETE FROM companies
     WHERE id = 34` (`ON DELETE CASCADE` handles the rest), user-confirmed
+    before the delete ran. Verified `companies` contains only id 1
+    afterward. Dev server (started fresh for this session) stopped
+    afterward.
+
+- **Twenty-fourth language addition / 19th distinct language: Swedish
+  (same `REPAIRPRO-CONTINUE` #4 session, continued a fourth time — user
+  asked to "add another language" again). Picked from a fresh short list
+  (Swedish/Romanian/Greek/Filipino) since only Swedish remained from the
+  earlier rounds' leftovers.**
+  - `frontend/i18n/sv.json` (new, locale code `sv`) — full translation
+    mirroring `en.json`'s exact key structure. Latin script,
+    straightforward one/other pluralization, no special caveats — same
+    shape as Dutch/German.
+  - Added `"sv": "Svenska"` to the `auth.languages` sub-object in all
+    eighteen other dictionaries via a one-off Node script
+    (`patch_sv.mjs` in the OS temp dir, deleted after use).
+  - `frontend/app.js` — `SUPPORTED_LOCALES` extended to
+    `['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko', 'ru', 'pl',
+    'nl', 'vi', 'tr', 'th', 'hi', 'id', 'uk', 'sv']`.
+  - `frontend/index.html` / `frontend/components/settings.js` — added the
+    Swedish `<option>` to both language dropdowns.
+  - `backend/routes/auth.js` / `backend/routes/settings.js` — added
+    `'sv'` to both `ALLOWED_LANGUAGES` arrays.
+  - **Verified live**: signed up a real company ("Test SV QA", id 35,
+    `language: sv`) via direct API call, confirmed `/verticals/config`
+    returns `language: "sv"`, then via Claude-in-Chrome confirmed the
+    dashboard/nav/KPI labels render in Swedish, the Settings page's
+    Display Language dropdown correctly resolves to `sv`/Svenska, and —
+    after clearing the auth tokens and reloading — the pre-auth login
+    screen renders in Swedish too ("Logga in", "Skapa ett
+    företagskonto"). The signup form's language dropdown lists all 19
+    languages with Swedish last. Zero console errors throughout. Test
+    company cleaned up afterward via a direct `DELETE FROM companies
+    WHERE id = 35` (`ON DELETE CASCADE` handles the rest), user-confirmed
     before the delete ran. Verified `companies` contains only id 1
     afterward. Dev server (started fresh for this session) stopped
     afterward.
@@ -1882,6 +1931,11 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'uk'`)
 - `frontend/index.html`, `frontend/components/settings.js` (added Ukrainian `<option>`)
 - `backend/routes/auth.js`, `backend/routes/settings.js` (added `'uk'` to `ALLOWED_LANGUAGES`)
+- `frontend/i18n/sv.json` (new — twenty-fourth language addition / 19th distinct language, `REPAIRPRO-CONTINUE` #4)
+- `frontend/i18n/en.json`, `es.json`, `pt.json`, `fr.json`, `zh.json`, `de.json`, `it.json`, `ja.json`, `ko.json`, `ru.json`, `pl.json`, `nl.json`, `vi.json`, `tr.json`, `th.json`, `hi.json`, `id.json`, `uk.json` (added `sv` to `auth.languages`)
+- `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'sv'`)
+- `frontend/index.html`, `frontend/components/settings.js` (added Swedish `<option>`)
+- `backend/routes/auth.js`, `backend/routes/settings.js` (added `'sv'` to `ALLOWED_LANGUAGES`)
 
 ## Database Changes
 
@@ -2064,6 +2118,14 @@ database `repairpro`):
   afterward via a direct `DELETE FROM companies WHERE id = 34` relying on
   `ON DELETE CASCADE` (user-confirmed before running). Verified
   `companies` contains only id 1 again. Dev server stopped afterward.
+- **Same `REPAIRPRO-CONTINUE` #4 session, continued a fourth time
+  (twenty-fourth language, Swedish):** started `npm run dev` fresh again
+  (stopped after the Ukrainian verification), created company id 35
+  ("Test SV QA", business_type=appliance_repair, language=sv) via direct
+  API signup to verify Swedish end-to-end via Claude-in-Chrome. Deleted
+  afterward via a direct `DELETE FROM companies WHERE id = 35` relying on
+  `ON DELETE CASCADE` (user-confirmed before running). Verified
+  `companies` contains only id 1 again. Dev server stopped afterward.
 
 ## Tests Run
 
@@ -2125,16 +2187,16 @@ the port, not the task status or log banner alone.
    signup form + `ALLOWED_LANGUAGES` in `backend/routes/auth.js`/`settings.js`),
    or PHASE 8/9 security hardening + tests. Otherwise, pick up wherever the
    user directs next.
-10. `REPAIRPRO-CONTINUE` #4: 18 distinct languages now supported (Hindi
-    and Indonesian committed/pushed; Ukrainian added this same session,
-    not yet committed — ask before committing/pushing). Remaining open
-    items are unchanged from #9: `schema.sql` staleness, the
-    technician-field module gate, Arabic (flagged three times now as a
-    materially bigger RTL-layout task rather than a same-shape
+10. `REPAIRPRO-CONTINUE` #4: 19 distinct languages now supported (Hindi,
+    Indonesian, and Ukrainian committed/pushed; Swedish added this same
+    session, not yet committed — ask before committing/pushing).
+    Remaining open items are unchanged from #9: `schema.sql` staleness,
+    the technician-field module gate, Arabic (flagged three times now as
+    a materially bigger RTL-layout task rather than a same-shape
     translation addition — worth deciding explicitly rather than
-    deferring again if another language session comes up), Swedish
-    (the one language left over from the last three rounds' short lists,
-    Latin script, straightforward), or security/tests hardening.
+    deferring again if another language session comes up), other
+    unexplored languages (Romanian/Greek/Filipino were presented but not
+    picked this round), or security/tests hardening.
 
 ## Resume Keyword
 
@@ -2214,4 +2276,8 @@ committed" was stale). The **twenty-first-language (Hindi) addition**
 committed as `b020608` (plus a follow-up state-doc-only fix as
 `edd5797`) and pushed at the user's request. The **twenty-third-language
 (Ukrainian) addition** (`frontend/i18n/uk.json` + the same pattern) was
-committed as `38aa18f` and pushed at the user's request.
+committed as `38aa18f` (plus a follow-up state-doc-only fix as
+`df370c5`) and pushed at the user's request. The **twenty-fourth-language
+(Swedish) addition** (`frontend/i18n/sv.json` + the same pattern) is
+**not yet committed** — ask before committing/pushing, per the
+established pattern.
