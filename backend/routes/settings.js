@@ -17,7 +17,7 @@ router.get('/', requirePermission('settings', 'r'), async (req, res, next) => {
 router.put('/company', requirePermission('settings', 'r'), async (req, res, next) => {
   try {
     const { name, address, city, state, zip, phone, email, website, tax_rate, language } = req.body;
-    const ALLOWED_LANGUAGES = ['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko', 'ru', 'pl', 'nl', 'vi', 'tr', 'th', 'hi', 'id'];
+    const ALLOWED_LANGUAGES = ['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko', 'ru', 'pl', 'nl', 'vi', 'tr', 'th', 'hi', 'id', 'uk'];
     const params = [name, address, city, state, zip, phone, email, website, tax_rate];
     let sql = `UPDATE companies SET name=?, address=?, city=?, state=?, zip=?, phone=?, email=?, website=?, tax_rate=?`;
     if (language !== undefined) {
