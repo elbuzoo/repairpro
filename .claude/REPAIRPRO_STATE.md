@@ -25,8 +25,8 @@ Settings render in Indonesian, Settings dropdown resolves to `id`, the
 pre-auth login screen renders in Indonesian after clearing tokens, the
 signup dropdown lists all 17 languages with Indonesian last, zero
 console errors. Test company cleaned up via `DELETE FROM companies WHERE
-id = 33` (user-confirmed first). Not yet committed — see
-"Version Control".
+id = 33` (user-confirmed first). Committed (`b020608`) and pushed at
+user's request — see "Version Control".
 
 Before that: added a **twenty-first language, Hindi**
 (`frontend/i18n/hi.json`, locale code `hi`) — the 16th distinct language.
@@ -2144,6 +2144,5 @@ committed" was stale). The **twenty-first-language (Hindi) addition**
 (`frontend/i18n/hi.json` + the same pattern) was committed as `dcacebc`
 (plus a follow-up state-doc-only fix as `cc88412`) and pushed to
 `origin/master` at the user's request. The **twenty-second-language
-(Indonesian) addition** (`frontend/i18n/id.json` + the same pattern) is
-**not yet committed** — ask before committing/pushing, per the
-established pattern.
+(Indonesian) addition** (`frontend/i18n/id.json` + the same pattern) was
+committed as `b020608` and pushed at the user's request.
