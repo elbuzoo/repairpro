@@ -28,7 +28,8 @@ Korean/Vietnamese/Thai). Live-verified against a real Hindi test company
 via Claude-in-Chrome (not Puppeteer this time — no `puppeteer` package
 was actually present in the repo despite earlier sessions' notes
 referencing it; Claude-in-Chrome was connected and used instead, same
-depth of verification). Not yet committed — see "Version Control".
+depth of verification). Committed (`dcacebc`) and pushed at user's
+request — see "Version Control".
 
 Before that: added a **nineteenth language, Turkish** (`frontend/i18n/tr.json`, locale
 code `tr`), user's choice from a short list of options presented (Turkish/
@@ -2072,7 +2073,6 @@ the user's request. The **twentieth-language (Thai) addition**
 (`frontend/i18n/th.json` + the same pattern) was committed as `e73a0de`
 and pushed — confirmed already done at the start of the
 `REPAIRPRO-CONTINUE` #4 session (the prior note above calling it "not yet
-committed" was stale). The subsequent **twenty-first-language (Hindi)
-addition** (`frontend/i18n/hi.json` + the same pattern) is **not yet
-committed** — ask before committing/pushing, per the established
-pattern.
+committed" was stale). The **twenty-first-language (Hindi) addition**
+(`frontend/i18n/hi.json` + the same pattern) was committed as `dcacebc`
+and pushed to `origin/master` at the user's request.
