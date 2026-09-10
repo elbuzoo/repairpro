@@ -26,7 +26,7 @@ Settings render in Romanian, Settings dropdown resolves to `ro`, the
 pre-auth login screen renders in Romanian after clearing tokens, the
 signup dropdown lists all 20 languages with Romanian last, zero console
 errors. Test company cleaned up via `DELETE FROM companies WHERE id =
-36` (user-confirmed first). Committed (`{{PENDING}}`) and pushed at
+36` (user-confirmed first). Committed (`8c41c2b`) and pushed at
 user's request — see "Version Control".
 
 Before that: added a **twenty-fourth language, Swedish**
@@ -2354,6 +2354,5 @@ committed as `38aa18f` (plus a follow-up state-doc-only fix as
 (Swedish) addition** (`frontend/i18n/sv.json` + the same pattern) was
 committed as `a6a79ab` (plus a follow-up state-doc-only fix as
 `124dfa6`) and pushed at the user's request. The **twenty-fifth-language
-(Romanian) addition** (`frontend/i18n/ro.json` + the same pattern) is
-**not yet committed** — ask before committing/pushing, per the
-established pattern.
+(Romanian) addition** (`frontend/i18n/ro.json` + the same pattern) was
+committed as `8c41c2b` and pushed at the user's request.
