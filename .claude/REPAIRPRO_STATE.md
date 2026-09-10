@@ -11,21 +11,38 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Same `REPAIRPRO-CONTINUE` #4 session, continued a fourth time: user
-asked to "add another language" yet again. Added a **twenty-fourth
-language, Swedish** (`frontend/i18n/sv.json`, locale code `sv`) — the
-19th distinct language. Picked from a fresh short list presented
-(Swedish/Romanian/Greek/Filipino — Swedish was the one language left over
-from the last three rounds' short lists). Same wiring pattern as every
-language since Portuguese — Latin script, straightforward one/other
-pluralization, no special caveats. Live-verified against a real Swedish
-test company (id 35, "Test SV QA") via Claude-in-Chrome: dashboard/nav/
-Settings render in Swedish, Settings dropdown resolves to `sv`, the
-pre-auth login screen renders in Swedish after clearing tokens, the
-signup dropdown lists all 19 languages with Swedish last, zero console
+None. Same `REPAIRPRO-CONTINUE` #4 session, continued a fifth time: user
+asked to "add another language" yet again. Added a **twenty-fifth
+language, Romanian** (`frontend/i18n/ro.json`, locale code `ro`) — the
+20th distinct language, a second round-number milestone. Picked from a
+fresh short list presented (Romanian/Greek/Filipino/Arabic-RTL — Romanian
+and Greek and Filipino were all left over from the prior round; Arabic
+was flagged a fourth time as the bigger RTL-layout task, still not
+picked). Same wiring pattern as every language since Portuguese — Latin
+script (with diacritics), straightforward one/other pluralization, same
+shape as French/Italian/Portuguese. Live-verified against a real Romanian
+test company (id 36, "Test RO QA") via Claude-in-Chrome: dashboard/nav/
+Settings render in Romanian, Settings dropdown resolves to `ro`, the
+pre-auth login screen renders in Romanian after clearing tokens, the
+signup dropdown lists all 20 languages with Romanian last, zero console
 errors. Test company cleaned up via `DELETE FROM companies WHERE id =
-35` (user-confirmed first). Committed (`a6a79ab`) and pushed at
+36` (user-confirmed first). Committed (`{{PENDING}}`) and pushed at
 user's request — see "Version Control".
+
+Before that: added a **twenty-fourth language, Swedish**
+(`frontend/i18n/sv.json`, locale code `sv`) — the 19th distinct language.
+Picked from a fresh short list presented (Swedish/Romanian/Greek/Filipino
+— Swedish was the one language left over from the last three rounds'
+short lists). Same wiring pattern as every language since Portuguese —
+Latin script, straightforward one/other pluralization, no special
+caveats. Live-verified against a real Swedish test company (id 35, "Test
+SV QA") via Claude-in-Chrome: dashboard/nav/Settings render in Swedish,
+Settings dropdown resolves to `sv`, the pre-auth login screen renders in
+Swedish after clearing tokens, the signup dropdown lists all 19
+languages with Swedish last, zero console errors. Test company cleaned
+up via `DELETE FROM companies WHERE id = 35` (user-confirmed first).
+Committed (`a6a79ab`) and pushed at user's request — see
+"Version Control".
 
 Before that: added a **twenty-third language, Ukrainian**
 (`frontend/i18n/uk.json`, locale code `uk`) — the 18th distinct language.
@@ -896,6 +913,49 @@ user decision) a real, pre-existing, unrelated bug in
     before the delete ran. Verified `companies` contains only id 1
     afterward. Dev server (started fresh for this session) stopped
     afterward.
+
+- **Twenty-fifth language addition / 20th distinct language: Romanian —
+  second round-number milestone (same `REPAIRPRO-CONTINUE` #4 session,
+  continued a fifth time — user asked to "add another language" again).
+  Picked from a fresh short list (Romanian/Greek/Filipino/Arabic-RTL —
+  Arabic flagged a fourth time as the bigger RTL task, still deferred).**
+  - `frontend/i18n/ro.json` (new, locale code `ro`) — full translation
+    mirroring `en.json`'s exact key structure. Latin script with
+    diacritics, straightforward one/other pluralization, same shape as
+    French/Italian/Portuguese — no special plural-approximation caveats
+    like the Slavic languages needed.
+  - Added `"ro": "Română"` to the `auth.languages` sub-object in all
+    nineteen other dictionaries via a one-off Node script (`patch_ro.mjs`
+    in the OS temp dir, deleted after use).
+  - `frontend/app.js` — `SUPPORTED_LOCALES` extended to
+    `['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko', 'ru', 'pl',
+    'nl', 'vi', 'tr', 'th', 'hi', 'id', 'uk', 'sv', 'ro']`.
+  - `frontend/index.html` / `frontend/components/settings.js` — added the
+    Romanian `<option>` to both language dropdowns.
+  - `backend/routes/auth.js` / `backend/routes/settings.js` — added
+    `'ro'` to both `ALLOWED_LANGUAGES` arrays.
+  - **Verified live**: signed up a real company ("Test RO QA", id 36,
+    `language: ro`) via direct API call, confirmed `/verticals/config`
+    returns `language: "ro"`, then via Claude-in-Chrome confirmed the
+    dashboard/nav/KPI labels render in Romanian, the Settings page's
+    Display Language dropdown correctly resolves to `ro`/Română, and —
+    after clearing the auth tokens and reloading — the pre-auth login
+    screen renders in Romanian too ("Conectare", "Creează un cont de
+    companie"). The signup form's language dropdown lists all 20
+    languages with Romanian last. Zero console errors throughout. Test
+    company cleaned up afterward via a direct `DELETE FROM companies
+    WHERE id = 36` (`ON DELETE CASCADE` handles the rest), user-confirmed
+    before the delete ran. Verified `companies` contains only id 1
+    afterward. Dev server (started fresh for this session) stopped
+    afterward.
+  - **Milestone note**: 20 distinct languages now supported across 4
+    major script families (Latin, CJK, Devanagari, Thai's
+    Brahmic-derived script) plus Cyrillic, with zero framework code
+    changes since PHASE 6's original implementation — the architecture
+    has needed no changes since language #2 (Portuguese), only
+    translation content and the two documented Slavic-plural
+    approximations (Russian, Polish, and now Ukrainian follows the same
+    pattern).
 
 - **Third vertical registered: Law Firm (`REPAIRPRO-CONTINUE` #3 session,
   user-directed — "add a third vertical", Law Firm chosen from a set of
@@ -1936,6 +1996,11 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'sv'`)
 - `frontend/index.html`, `frontend/components/settings.js` (added Swedish `<option>`)
 - `backend/routes/auth.js`, `backend/routes/settings.js` (added `'sv'` to `ALLOWED_LANGUAGES`)
+- `frontend/i18n/ro.json` (new — twenty-fifth language addition / 20th distinct language, `REPAIRPRO-CONTINUE` #4)
+- `frontend/i18n/en.json`, `es.json`, `pt.json`, `fr.json`, `zh.json`, `de.json`, `it.json`, `ja.json`, `ko.json`, `ru.json`, `pl.json`, `nl.json`, `vi.json`, `tr.json`, `th.json`, `hi.json`, `id.json`, `uk.json`, `sv.json` (added `ro` to `auth.languages`)
+- `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'ro'`)
+- `frontend/index.html`, `frontend/components/settings.js` (added Romanian `<option>`)
+- `backend/routes/auth.js`, `backend/routes/settings.js` (added `'ro'` to `ALLOWED_LANGUAGES`)
 
 ## Database Changes
 
@@ -2126,6 +2191,14 @@ database `repairpro`):
   afterward via a direct `DELETE FROM companies WHERE id = 35` relying on
   `ON DELETE CASCADE` (user-confirmed before running). Verified
   `companies` contains only id 1 again. Dev server stopped afterward.
+- **Same `REPAIRPRO-CONTINUE` #4 session, continued a fifth time
+  (twenty-fifth language, Romanian):** started `npm run dev` fresh again
+  (stopped after the Swedish verification), created company id 36
+  ("Test RO QA", business_type=appliance_repair, language=ro) via direct
+  API signup to verify Romanian end-to-end via Claude-in-Chrome. Deleted
+  afterward via a direct `DELETE FROM companies WHERE id = 36` relying on
+  `ON DELETE CASCADE` (user-confirmed before running). Verified
+  `companies` contains only id 1 again. Dev server stopped afterward.
 
 ## Tests Run
 
@@ -2187,16 +2260,16 @@ the port, not the task status or log banner alone.
    signup form + `ALLOWED_LANGUAGES` in `backend/routes/auth.js`/`settings.js`),
    or PHASE 8/9 security hardening + tests. Otherwise, pick up wherever the
    user directs next.
-10. `REPAIRPRO-CONTINUE` #4: 19 distinct languages now supported (Hindi,
-    Indonesian, and Ukrainian committed/pushed; Swedish added this same
-    session, not yet committed — ask before committing/pushing).
-    Remaining open items are unchanged from #9: `schema.sql` staleness,
-    the technician-field module gate, Arabic (flagged three times now as
-    a materially bigger RTL-layout task rather than a same-shape
-    translation addition — worth deciding explicitly rather than
-    deferring again if another language session comes up), other
-    unexplored languages (Romanian/Greek/Filipino were presented but not
-    picked this round), or security/tests hardening.
+10. `REPAIRPRO-CONTINUE` #4: 20 distinct languages now supported (Hindi,
+    Indonesian, Ukrainian, and Swedish committed/pushed; Romanian added
+    this same session, not yet committed — ask before
+    committing/pushing). Remaining open items are unchanged from #9:
+    `schema.sql` staleness, the technician-field module gate, Arabic
+    (flagged four times now as a materially bigger RTL-layout task rather
+    than a same-shape translation addition — worth deciding explicitly
+    rather than deferring again if another language session comes up),
+    Greek/Filipino (presented but not picked this round), or
+    security/tests hardening.
 
 ## Resume Keyword
 
@@ -2279,4 +2352,8 @@ committed as `b020608` (plus a follow-up state-doc-only fix as
 committed as `38aa18f` (plus a follow-up state-doc-only fix as
 `df370c5`) and pushed at the user's request. The **twenty-fourth-language
 (Swedish) addition** (`frontend/i18n/sv.json` + the same pattern) was
-committed as `a6a79ab` and pushed at the user's request.
+committed as `a6a79ab` (plus a follow-up state-doc-only fix as
+`124dfa6`) and pushed at the user's request. The **twenty-fifth-language
+(Romanian) addition** (`frontend/i18n/ro.json` + the same pattern) is
+**not yet committed** — ask before committing/pushing, per the
+established pattern.
