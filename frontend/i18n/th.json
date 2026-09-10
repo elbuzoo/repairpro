@@ -1,5 +1,7 @@
 {
-  "app": { "title": "RepairPro — ระบบจัดการซ่อมเครื่องใช้ไฟฟ้า" },
+  "app": {
+    "title": "RepairPro — ระบบจัดการซ่อมเครื่องใช้ไฟฟ้า"
+  },
   "common": {
     "loading": "กำลังโหลด…",
     "save": "บันทึก",
@@ -38,7 +40,12 @@
     "customer": "ลูกค้า",
     "value": "มูลค่า",
     "failedToLoadView": "ไม่สามารถโหลดหน้านี้ได้: {{message}}",
-    "priority": { "low": "ต่ำ", "normal": "ปกติ", "high": "สูง", "urgent": "ด่วน" }
+    "priority": {
+      "low": "ต่ำ",
+      "normal": "ปกติ",
+      "high": "สูง",
+      "urgent": "ด่วน"
+    }
   },
   "auth": {
     "tagline": "ระบบจัดการซ่อมเครื่องใช้ไฟฟ้า",
@@ -69,7 +76,24 @@
       "restaurant": "ร้านอาหาร",
       "medical": "คลินิก / สถานพยาบาล"
     },
-    "languages": { "en": "English", "es": "Español", "pt": "Português", "fr": "Français", "zh": "中文", "de": "Deutsch", "it": "Italiano", "ja": "日本語", "ko": "한국어", "ru": "Русский", "pl": "Polski", "nl": "Nederlands", "vi": "Tiếng Việt", "tr": "Türkçe", "th": "ไทย" }
+    "languages": {
+      "en": "English",
+      "es": "Español",
+      "pt": "Português",
+      "fr": "Français",
+      "zh": "中文",
+      "de": "Deutsch",
+      "it": "Italiano",
+      "ja": "日本語",
+      "ko": "한국어",
+      "ru": "Русский",
+      "pl": "Polski",
+      "nl": "Nederlands",
+      "vi": "Tiếng Việt",
+      "tr": "Türkçe",
+      "th": "ไทย",
+      "hi": "हिन्दी"
+    }
   },
   "nav": {
     "dashboard": "แดชบอร์ด",
@@ -271,7 +295,12 @@
       "check": "เช็ค",
       "mobile": "ชำระผ่านมือถือ"
     },
-    "itemTypes": { "part": "อะไหล่", "labor": "ค่าแรง", "service": "บริการ", "other": "อื่นๆ" },
+    "itemTypes": {
+      "part": "อะไหล่",
+      "labor": "ค่าแรง",
+      "service": "บริการ",
+      "other": "อื่นๆ"
+    },
     "defaultLaborDescription": "ค่าแรง"
   },
   "payments": {

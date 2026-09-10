@@ -11,16 +11,24 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. This session (`REPAIRPRO-CONTINUE` #3, continued after Turkish):
-added a **twentieth language, Thai** (`frontend/i18n/th.json`, locale
-code `th`) — a round-number milestone. User's choice from a short list of
-options presented (Thai/Indonesian/Arabic-RTL/Hindi — Arabic was flagged
-again as a materially bigger RTL-layout task, not folded into the usual
-pattern; user picked Thai). Same wiring pattern as the last twelve
-languages — no plural distinction needed (Thai doesn't inflect for
-number, same as Chinese/Japanese/Korean/Vietnamese). Live-verified with a
-temporary Thai test company via Puppeteer. Not yet committed — see
-"Version Control".
+None. This session (`REPAIRPRO-CONTINUE` #4, new session — the prior
+session's note below that Thai was "not yet committed" was stale; it was
+in fact already committed (`e73a0de`) and pushed by the time this session
+started, confirmed via `git status`/`git log` before doing anything else):
+added a **twenty-first language, Hindi** (`frontend/i18n/hi.json`, locale
+code `hi`) — the 16th distinct language. User picked "add another
+language" over the other open roadmap items presented (Arabic-RTL,
+technician-field module gating, `schema.sql` staleness), then picked
+Hindi from a short list (Hindi/Indonesian/Ukrainian/Swedish). Same wiring
+pattern as the last thirteen languages — Devanagari script, no complex
+plural-count system needed beyond the existing one/other scheme (used
+identical text for `*One`/`*Other` variants where the noun wouldn't
+normally inflect in this context, same precedent as Chinese/Japanese/
+Korean/Vietnamese/Thai). Live-verified against a real Hindi test company
+via Claude-in-Chrome (not Puppeteer this time — no `puppeteer` package
+was actually present in the repo despite earlier sessions' notes
+referencing it; Claude-in-Chrome was connected and used instead, same
+depth of verification). Not yet committed — see "Version Control".
 
 Before that: added a **nineteenth language, Turkish** (`frontend/i18n/tr.json`, locale
 code `tr`), user's choice from a short list of options presented (Turkish/
@@ -682,6 +690,57 @@ user decision) a real, pre-existing, unrelated bug in
     per-language work has been translation content and the two documented
     Slavic-plural approximations (Russian, Polish); the architecture
     itself has needed no changes since language #2 (Portuguese).
+
+- **Twenty-first language addition / 16th distinct language: Hindi
+  (`REPAIRPRO-CONTINUE` #4 session, a new session — confirmed via `git
+  status`/`git log` at session start that the prior session's Thai work
+  was already committed (`e73a0de`) and pushed, correcting a stale note).
+  User chose "add another language" from a set of open roadmap items
+  presented (Arabic-RTL, technician-field module gating, `schema.sql`
+  staleness), then Hindi from a short list (Hindi/Indonesian/Ukrainian/
+  Swedish).**
+  - `frontend/i18n/hi.json` (new, locale code `hi`) — full translation
+    mirroring `en.json`'s exact key structure, Devanagari script. Used
+    identical text for `activeCountOne`/`activeCountOther` (technicians)
+    since the count wouldn't normally require a distinct plural form in
+    this UI context — same precedent as Chinese/Japanese/Korean/
+    Vietnamese/Thai; not a missed translation.
+  - Added `"hi": "हिन्दी"` to the `auth.languages` sub-object in all
+    fifteen other dictionaries via a one-off Node script
+    (`patch_hi.mjs` in the OS temp dir, deleted after use) — same
+    patch-and-rewrite approach used for the last several languages.
+  - `frontend/app.js` — `SUPPORTED_LOCALES` extended to
+    `['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko', 'ru', 'pl',
+    'nl', 'vi', 'tr', 'th', 'hi']`.
+  - `frontend/index.html` / `frontend/components/settings.js` — added the
+    Hindi `<option>` to both language dropdowns.
+  - `backend/routes/auth.js` / `backend/routes/settings.js` — added `'hi'`
+    to both `ALLOWED_LANGUAGES` arrays.
+  - **Tooling note**: no `puppeteer` package was actually present in the
+    repo (`node_modules` search came up empty), despite every prior
+    language session's notes describing Puppeteer verification — likely
+    an ephemeral/global install that didn't persist, or the notes were
+    imprecise. Used the now-connected Claude-in-Chrome browser tools
+    instead for this session's live verification, at the same depth
+    (pre-auth + post-login + Settings-dropdown + console-error checks).
+  - **Verified live**: signed up a real company ("Test HI QA", id 32,
+    `language: hi`) via direct API call, confirmed `/verticals/config`
+    returns `language: "hi"`, then via Claude-in-Chrome confirmed the
+    dashboard/nav/KPI labels render in Hindi immediately after login
+    (tokens set directly in `localStorage`), the Settings page's Display
+    Language dropdown correctly resolves to `hi`/हिन्दी, and — after
+    clearing the auth tokens and reloading — the pre-auth login screen
+    renders in Hindi too (`localStorage['rp_lang']` was already `hi` from
+    the earlier `loadLocale` call, so no browser-locale override was
+    needed to exercise that path). The signup form's language dropdown
+    lists all 16 languages with Hindi last. Zero console errors
+    throughout. Test company cleaned up afterward via a direct
+    `DELETE FROM companies WHERE id = 32` (MySQL `ON DELETE CASCADE` on
+    every child table's `company_id` FK handles the rest — simpler than
+    the explicit dependency-order scripts earlier sessions wrote by hand,
+    and confirmed to work correctly here). Verified `companies` contains
+    only id 1 afterward. User explicitly confirmed before the delete ran,
+    per the standing destructive-action rule.
 
 - **Third vertical registered: Law Firm (`REPAIRPRO-CONTINUE` #3 session,
   user-directed — "add a third vertical", Law Firm chosen from a set of
@@ -1702,6 +1761,11 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'th'`)
 - `frontend/index.html`, `frontend/components/settings.js` (added Thai `<option>`)
 - `backend/routes/auth.js`, `backend/routes/settings.js` (added `'th'` to `ALLOWED_LANGUAGES`)
+- `frontend/i18n/hi.json` (new — twenty-first language addition / 16th distinct language, `REPAIRPRO-CONTINUE` #4)
+- `frontend/i18n/en.json`, `es.json`, `pt.json`, `fr.json`, `zh.json`, `de.json`, `it.json`, `ja.json`, `ko.json`, `ru.json`, `pl.json`, `nl.json`, `vi.json`, `tr.json`, `th.json` (added `hi` to `auth.languages`)
+- `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'hi'`)
+- `frontend/index.html`, `frontend/components/settings.js` (added Hindi `<option>`)
+- `backend/routes/auth.js`, `backend/routes/settings.js` (added `'hi'` to `ALLOWED_LANGUAGES`)
 
 ## Database Changes
 
@@ -1858,6 +1922,16 @@ database `repairpro`):
   Client") and one real project (`WO-2026-0001`) to verify the Freelancer
   vertical end-to-end. Deleted afterward via the explicit dependency-order
   pattern. Verified `companies` contains only id 1 again.
+- **`REPAIRPRO-CONTINUE` #4 session (twenty-first language, Hindi):**
+  started `npm run dev` fresh (server wasn't running at session start),
+  created company id 32 ("Test HI QA", business_type=appliance_repair,
+  language=hi) via direct API signup to verify Hindi end-to-end via
+  Claude-in-Chrome (no Puppeteer package present in the repo — see
+  "Completed Work" for the tooling note). Deleted afterward via a direct
+  `DELETE FROM companies WHERE id = 32` relying on `ON DELETE CASCADE`
+  (user-confirmed before running, per the destructive-action rule).
+  Verified `companies` contains only id 1 again. Dev server stopped
+  afterward (it wasn't running before this session started it).
 
 ## Tests Run
 
@@ -1919,6 +1993,14 @@ the port, not the task status or log banner alone.
    signup form + `ALLOWED_LANGUAGES` in `backend/routes/auth.js`/`settings.js`),
    or PHASE 8/9 security hardening + tests. Otherwise, pick up wherever the
    user directs next.
+10. `REPAIRPRO-CONTINUE` #4: 16 distinct languages now supported (added
+    Hindi). Not yet committed — ask before committing/pushing. Remaining
+    open items are unchanged from #9: `schema.sql` staleness, the
+    technician-field module gate, Arabic (flagged three times now as a
+    materially bigger RTL-layout task rather than a same-shape translation
+    addition — worth deciding explicitly rather than deferring again if
+    another language session comes up), more non-RTL languages, or
+    security/tests hardening.
 
 ## Resume Keyword
 
@@ -1986,6 +2068,11 @@ dropdown/`ALLOWED_LANGUAGES` updates) as `29283ea`, and the **ninth-language (Fr
 (`frontend/i18n/nl.json` + the same pattern) as `f4915b0`, and the **eighteenth-language (Vietnamese) addition**
 (`frontend/i18n/vi.json` + the same pattern) as `bf32bc8`, and the **nineteenth-language (Turkish) addition**
 (`frontend/i18n/tr.json` + the same pattern) as `5e87b75` — all pushed at
-the user's request. The subsequent **twentieth-language (Thai) addition**
-(`frontend/i18n/th.json` + the same pattern) is **not yet committed** —
-ask before committing/pushing, per the established pattern.
+the user's request. The **twentieth-language (Thai) addition**
+(`frontend/i18n/th.json` + the same pattern) was committed as `e73a0de`
+and pushed — confirmed already done at the start of the
+`REPAIRPRO-CONTINUE` #4 session (the prior note above calling it "not yet
+committed" was stale). The subsequent **twenty-first-language (Hindi)
+addition** (`frontend/i18n/hi.json` + the same pattern) is **not yet
+committed** — ask before committing/pushing, per the established
+pattern.
