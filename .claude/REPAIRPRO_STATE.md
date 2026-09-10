@@ -11,25 +11,43 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. This session (`REPAIRPRO-CONTINUE` #4, new session — the prior
+None. Same `REPAIRPRO-CONTINUE` #4 session, continued: user asked to "add
+another language" again right after Hindi. Added a **twenty-second
+language, Indonesian** (`frontend/i18n/id.json`, locale code `id`) — the
+17th distinct language. Picked from a short list of options presented
+(Indonesian/Ukrainian/Swedish — the same three left over from the prior
+round after Hindi was chosen). Same wiring pattern as every language
+since Portuguese — Latin script, no plural inflection needed (Indonesian
+doesn't inflect nouns for number), same precedent as Chinese/Japanese/
+Korean/Vietnamese/Thai. Live-verified against a real Indonesian test
+company (id 33, "Test ID QA") via Claude-in-Chrome: dashboard/nav/
+Settings render in Indonesian, Settings dropdown resolves to `id`, the
+pre-auth login screen renders in Indonesian after clearing tokens, the
+signup dropdown lists all 17 languages with Indonesian last, zero
+console errors. Test company cleaned up via `DELETE FROM companies WHERE
+id = 33` (user-confirmed first). Not yet committed — see
+"Version Control".
+
+Before that: added a **twenty-first language, Hindi**
+(`frontend/i18n/hi.json`, locale code `hi`) — the 16th distinct language.
+User picked "add another language" over the other open roadmap items
+presented (Arabic-RTL, technician-field module gating, `schema.sql`
+staleness), then picked Hindi from a short list (Hindi/Indonesian/
+Ukrainian/Swedish). Same wiring pattern as the last thirteen languages —
+Devanagari script, no complex plural-count system needed beyond the
+existing one/other scheme (used identical text for `*One`/`*Other`
+variants where the noun wouldn't normally inflect in this context, same
+precedent as Chinese/Japanese/Korean/Vietnamese/Thai). Live-verified
+against a real Hindi test company via Claude-in-Chrome (not Puppeteer
+this time — no `puppeteer` package was actually present in the repo
+despite earlier sessions' notes referencing it; Claude-in-Chrome was
+connected and used instead, same depth of verification). Committed
+(`dcacebc`) and pushed at user's request — see "Version Control".
+
+This session started (`REPAIRPRO-CONTINUE` #4, new session — the prior
 session's note below that Thai was "not yet committed" was stale; it was
 in fact already committed (`e73a0de`) and pushed by the time this session
-started, confirmed via `git status`/`git log` before doing anything else):
-added a **twenty-first language, Hindi** (`frontend/i18n/hi.json`, locale
-code `hi`) — the 16th distinct language. User picked "add another
-language" over the other open roadmap items presented (Arabic-RTL,
-technician-field module gating, `schema.sql` staleness), then picked
-Hindi from a short list (Hindi/Indonesian/Ukrainian/Swedish). Same wiring
-pattern as the last thirteen languages — Devanagari script, no complex
-plural-count system needed beyond the existing one/other scheme (used
-identical text for `*One`/`*Other` variants where the noun wouldn't
-normally inflect in this context, same precedent as Chinese/Japanese/
-Korean/Vietnamese/Thai). Live-verified against a real Hindi test company
-via Claude-in-Chrome (not Puppeteer this time — no `puppeteer` package
-was actually present in the repo despite earlier sessions' notes
-referencing it; Claude-in-Chrome was connected and used instead, same
-depth of verification). Committed (`dcacebc`) and pushed at user's
-request — see "Version Control".
+started, confirmed via `git status`/`git log` before doing anything else).
 
 Before that: added a **nineteenth language, Turkish** (`frontend/i18n/tr.json`, locale
 code `tr`), user's choice from a short list of options presented (Turkish/
@@ -742,6 +760,40 @@ user decision) a real, pre-existing, unrelated bug in
     and confirmed to work correctly here). Verified `companies` contains
     only id 1 afterward. User explicitly confirmed before the delete ran,
     per the standing destructive-action rule.
+
+- **Twenty-second language addition / 17th distinct language: Indonesian
+  (same `REPAIRPRO-CONTINUE` #4 session, continued right after Hindi —
+  user asked to "add another language" again). Picked from the same short
+  list left over after Hindi was chosen (Indonesian/Ukrainian/Swedish).**
+  - `frontend/i18n/id.json` (new, locale code `id`) — full translation
+    mirroring `en.json`'s exact key structure. No plural distinction
+    needed (Indonesian doesn't inflect nouns for number) — `foundOne`/
+    `foundOther` etc. use the same correct string, same precedent as
+    Chinese/Japanese/Korean/Vietnamese/Thai.
+  - Added `"id": "Bahasa Indonesia"` to the `auth.languages` sub-object in
+    all sixteen other dictionaries via a one-off Node script
+    (`patch_id.mjs` in the OS temp dir, deleted after use).
+  - `frontend/app.js` — `SUPPORTED_LOCALES` extended to
+    `['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko', 'ru', 'pl',
+    'nl', 'vi', 'tr', 'th', 'hi', 'id']`.
+  - `frontend/index.html` / `frontend/components/settings.js` — added the
+    Indonesian `<option>` to both language dropdowns.
+  - `backend/routes/auth.js` / `backend/routes/settings.js` — added
+    `'id'` to both `ALLOWED_LANGUAGES` arrays.
+  - **Verified live**: signed up a real company ("Test ID QA", id 33,
+    `language: id`) via direct API call, confirmed `/verticals/config`
+    returns `language: "id"`, then via Claude-in-Chrome confirmed the
+    dashboard/nav/KPI labels render in Indonesian, the Settings page's
+    Display Language dropdown correctly resolves to `id`/Bahasa
+    Indonesia, and — after clearing the auth tokens and reloading — the
+    pre-auth login screen renders in Indonesian too ("Masuk", "Buat akun
+    perusahaan"). The signup form's language dropdown lists all 17
+    languages with Indonesian last. Zero console errors throughout. Test
+    company cleaned up afterward via a direct `DELETE FROM companies
+    WHERE id = 33` (`ON DELETE CASCADE` handles the rest), user-confirmed
+    before the delete ran. Verified `companies` contains only id 1
+    afterward. Dev server (started fresh for this session) stopped
+    afterward.
 
 - **Third vertical registered: Law Firm (`REPAIRPRO-CONTINUE` #3 session,
   user-directed — "add a third vertical", Law Firm chosen from a set of
@@ -1767,6 +1819,11 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 - `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'hi'`)
 - `frontend/index.html`, `frontend/components/settings.js` (added Hindi `<option>`)
 - `backend/routes/auth.js`, `backend/routes/settings.js` (added `'hi'` to `ALLOWED_LANGUAGES`)
+- `frontend/i18n/id.json` (new — twenty-second language addition / 17th distinct language, `REPAIRPRO-CONTINUE` #4)
+- `frontend/i18n/en.json`, `es.json`, `pt.json`, `fr.json`, `zh.json`, `de.json`, `it.json`, `ja.json`, `ko.json`, `ru.json`, `pl.json`, `nl.json`, `vi.json`, `tr.json`, `th.json`, `hi.json` (added `id` to `auth.languages`)
+- `frontend/app.js` (`SUPPORTED_LOCALES` extended with `'id'`)
+- `frontend/index.html`, `frontend/components/settings.js` (added Indonesian `<option>`)
+- `backend/routes/auth.js`, `backend/routes/settings.js` (added `'id'` to `ALLOWED_LANGUAGES`)
 
 ## Database Changes
 
@@ -1933,6 +1990,14 @@ database `repairpro`):
   (user-confirmed before running, per the destructive-action rule).
   Verified `companies` contains only id 1 again. Dev server stopped
   afterward (it wasn't running before this session started it).
+- **Same `REPAIRPRO-CONTINUE` #4 session, continued (twenty-second
+  language, Indonesian):** started `npm run dev` fresh again (stopped
+  after the Hindi verification), created company id 33 ("Test ID QA",
+  business_type=appliance_repair, language=id) via direct API signup to
+  verify Indonesian end-to-end via Claude-in-Chrome. Deleted afterward
+  via a direct `DELETE FROM companies WHERE id = 33` relying on `ON
+  DELETE CASCADE` (user-confirmed before running). Verified `companies`
+  contains only id 1 again. Dev server stopped afterward.
 
 ## Tests Run
 
@@ -1994,13 +2059,15 @@ the port, not the task status or log banner alone.
    signup form + `ALLOWED_LANGUAGES` in `backend/routes/auth.js`/`settings.js`),
    or PHASE 8/9 security hardening + tests. Otherwise, pick up wherever the
    user directs next.
-10. `REPAIRPRO-CONTINUE` #4: 16 distinct languages now supported (added
-    Hindi). Not yet committed — ask before committing/pushing. Remaining
-    open items are unchanged from #9: `schema.sql` staleness, the
-    technician-field module gate, Arabic (flagged three times now as a
-    materially bigger RTL-layout task rather than a same-shape translation
-    addition — worth deciding explicitly rather than deferring again if
-    another language session comes up), more non-RTL languages, or
+10. `REPAIRPRO-CONTINUE` #4: 17 distinct languages now supported (Hindi
+    committed/pushed; Indonesian added this same session, not yet
+    committed — ask before committing/pushing). Remaining open items are
+    unchanged from #9: `schema.sql` staleness, the technician-field
+    module gate, Arabic (flagged three times now as a materially bigger
+    RTL-layout task rather than a same-shape translation addition — worth
+    deciding explicitly rather than deferring again if another language
+    session comes up), more non-RTL languages (Ukrainian/Swedish are the
+    two left over from the last two rounds' short lists), or
     security/tests hardening.
 
 ## Resume Keyword
@@ -2075,4 +2142,8 @@ and pushed — confirmed already done at the start of the
 `REPAIRPRO-CONTINUE` #4 session (the prior note above calling it "not yet
 committed" was stale). The **twenty-first-language (Hindi) addition**
 (`frontend/i18n/hi.json` + the same pattern) was committed as `dcacebc`
-and pushed to `origin/master` at the user's request.
+(plus a follow-up state-doc-only fix as `cc88412`) and pushed to
+`origin/master` at the user's request. The **twenty-second-language
+(Indonesian) addition** (`frontend/i18n/id.json` + the same pattern) is
+**not yet committed** — ask before committing/pushing, per the
+established pattern.
