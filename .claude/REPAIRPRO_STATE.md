@@ -24,7 +24,7 @@ Settings render in Swedish, Settings dropdown resolves to `sv`, the
 pre-auth login screen renders in Swedish after clearing tokens, the
 signup dropdown lists all 19 languages with Swedish last, zero console
 errors. Test company cleaned up via `DELETE FROM companies WHERE id =
-35` (user-confirmed first). Committed (`{{PENDING}}`) and pushed at
+35` (user-confirmed first). Committed (`a6a79ab`) and pushed at
 user's request — see "Version Control".
 
 Before that: added a **twenty-third language, Ukrainian**
@@ -2278,6 +2278,5 @@ committed as `b020608` (plus a follow-up state-doc-only fix as
 (Ukrainian) addition** (`frontend/i18n/uk.json` + the same pattern) was
 committed as `38aa18f` (plus a follow-up state-doc-only fix as
 `df370c5`) and pushed at the user's request. The **twenty-fourth-language
-(Swedish) addition** (`frontend/i18n/sv.json` + the same pattern) is
-**not yet committed** — ask before committing/pushing, per the
-established pattern.
+(Swedish) addition** (`frontend/i18n/sv.json` + the same pattern) was
+committed as `a6a79ab` and pushed at the user's request.
