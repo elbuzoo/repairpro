@@ -26,7 +26,7 @@ Settings render in Ukrainian, Settings dropdown resolves to `uk`, the
 pre-auth login screen renders in Ukrainian after clearing tokens, the
 signup dropdown lists all 18 languages with Ukrainian last, zero console
 errors. Test company cleaned up via `DELETE FROM companies WHERE id =
-34` (user-confirmed first). Committed (`{{PENDING}}`) and pushed at
+34` (user-confirmed first). Committed (`38aa18f`) and pushed at
 user's request — see "Version Control".
 
 Before that: added a **twenty-second language, Indonesian**
@@ -2213,6 +2213,5 @@ committed" was stale). The **twenty-first-language (Hindi) addition**
 (Indonesian) addition** (`frontend/i18n/id.json` + the same pattern) was
 committed as `b020608` (plus a follow-up state-doc-only fix as
 `edd5797`) and pushed at the user's request. The **twenty-third-language
-(Ukrainian) addition** (`frontend/i18n/uk.json` + the same pattern) is
-**not yet committed** — ask before committing/pushing, per the
-established pattern.
+(Ukrainian) addition** (`frontend/i18n/uk.json` + the same pattern) was
+committed as `38aa18f` and pushed at the user's request.
