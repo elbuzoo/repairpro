@@ -42,8 +42,8 @@ suites together, repeated `npm test` runs clean.** This completes suites
 #1–5, the entirety of the originally scoped test-hardening plan (see
 `CLAUDE.md`'s "Testing" section for the full index). Further test
 coverage (reports/dashboard aggregation, settings routes, etc.) is not
-currently scoped. Not yet committed as of writing this note — ask before
-committing/pushing.
+currently scoped. Committed (`e7e5d1d`) and pushed at user's request —
+see "Version Control".
 
 Before that: user asked to build the per-vertical signup-seeding test
 suite (suite #4 from the scoped plan) next.
@@ -2576,8 +2576,8 @@ the port, not the task status or log banner alone.
     item)~~ **Done this session**, same continuation —
     `backend/tests/i18n-key-parity.test.js`, 26/26 passing, no bugs found.
     **This completes the entire originally-scoped test plan (suites
-    #1–5)** — 89/89 passing across all five suites. Not yet committed —
-    ask before committing/pushing. No further testing work is scoped;
+    #1–5)** — 89/89 passing across all five suites. Committed (`e7e5d1d`)
+    and pushed. No further testing work is scoped;
     remaining open items are the pre-existing backlog: `schema.sql`
     staleness, Arabic-RTL (flagged five times now), Greek/Filipino/other
     languages, or picking a new area of the app to test if more
@@ -2702,3 +2702,8 @@ Same `REPAIRPRO-CONTINUE` #5 session, continued: the per-vertical
 signup-seeding suite (`backend/tests/vertical-signup-seeding.test.js`)
 and `CLAUDE.md` update were committed as `4d53260` and pushed at the
 user's request.
+
+Same `REPAIRPRO-CONTINUE` #5 session, continued: the i18n key-parity
+suite (`backend/tests/i18n-key-parity.test.js`) and `CLAUDE.md` update
+— completing suites #1–5, the entire originally scoped test plan — were
+committed as `e7e5d1d` and pushed at the user's request.
