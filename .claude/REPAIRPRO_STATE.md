@@ -12,8 +12,43 @@ now that the mechanism is validated beyond appliance_repair alone.
 ## Current Task
 
 None. Same `REPAIRPRO-CONTINUE` #5 session, continued yet again: user
-asked to build the auth/permissions test suite (suite #2 from the scoped
-plan) next.
+asked to build the work-order lifecycle test suite (suite #3 from the
+scoped plan) next.
+
+Added `backend/tests/work-order-lifecycle.test.js` — 14 tests covering:
+creation validation (missing `customer_id`/`problem_description` → 400,
+GET of a non-existent id → 404); the initial state a new work order gets
+(first status by `sort_order`, a seeded "Work order created." system
+note); sequential per-company `WO-<year>-NNNN` order numbering (two
+sequential creates get `-0001`/`-0002`); status transitions via `PATCH
+.../status` (moves status, can attach a note, rejects a `status_id` not
+belonging to the company); notes (multiple notes preserved in order
+alongside the system note, `is_customer_visible` stored correctly,
+empty note rejected); `PUT /:id`'s `total_cost = labor_cost + parts_cost`
+computation and technician assignment/unassignment (`PUT` is a full
+replace, not a partial patch — confirmed, not a bug); an invalid
+`status_id` on `PUT` rejected; and list filtering by `status`,
+`technician_id`, and `search` (order number or customer name).
+
+**Regression-tested the historical "order-number collision" bug shape**:
+fired 8 concurrent `POST /work-orders` for one company and asserted no
+two ever got the same `order_number`. First run caught a mismatch
+between my own test's assumption and actual (correct) behavior, not an
+app bug: a `COUNT(*)`-based race did produce a same-`order_number` INSERT
+attempt, but `work_orders`'s `@@unique([companyId, orderNumber])`
+constraint (already in `prisma/schema.prisma`) rejected it at the DB
+level, and `middleware/errorHandler.js` already maps `ER_DUP_ENTRY` to a
+friendly `409` (not a raw 500) — confirmed this is deliberate, existing
+code (`errorHandler.js:9-10`), not something this session added. Fixed
+the test's expectation (409 alongside 201, not 500) rather than touching
+app code. All 14 pass; 54/54 across all three suites together, repeated
+runs clean.
+
+Documented the new suite in `CLAUDE.md`'s "Testing" section. Not yet
+committed as of writing this note — ask before committing/pushing.
+
+Before that: user asked to build the auth/permissions test suite (suite
+#2 from the scoped plan) next.
 
 Added `backend/tests/auth-permissions.test.js` — 22 tests covering login
 (success, wrong password, unknown email, missing fields), the
@@ -2456,6 +2491,16 @@ the port, not the task status or log banner alone.
     lifecycle tests, per-vertical signup-seeding tests, i18n key-parity
     check. Other remaining open items unchanged: `schema.sql` staleness,
     Arabic-RTL, Greek/Filipino/other languages.
+14. ~~Build the work-order lifecycle test suite (part of item 13's
+    scoped-but-not-built list)~~ **Done this session**, same continuation —
+    `backend/tests/work-order-lifecycle.test.js`, 14/14 passing, including
+    a concurrency regression test for the historical order-number
+    collision bug (no app bug found — confirmed the DB unique constraint
+    + errorHandler's 409 mapping already handle it correctly). Not yet
+    committed — ask before committing/pushing. Remaining scoped-but-not-
+    built: per-vertical signup-seeding tests, i18n key-parity check. Other
+    remaining open items unchanged: `schema.sql` staleness, Arabic-RTL,
+    Greek/Filipino/other languages.
 
 ## Resume Keyword
 
