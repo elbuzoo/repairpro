@@ -2690,8 +2690,9 @@ the port, not the task status or log banner alone.
     modals/login screen all mirror correctly under `dir="rtl"`, zero
     regression on the English demo company. See "Current Task" for the
     full implementation list. All 90 tests pass (i18n-key-parity grew to
-    27). Remaining open items: `schema.sql` staleness, Greek/Filipino/
-    other languages.
+    27). Committed as `a17ac6d` (scoping decision) and `366eebb`
+    (implementation), both pushed. Remaining open items: `schema.sql`
+    staleness, Greek/Filipino/other languages.
 
 ## Resume Keyword
 
@@ -2817,3 +2818,11 @@ Same `REPAIRPRO-CONTINUE` #5 session, continued: the i18n key-parity
 suite (`backend/tests/i18n-key-parity.test.js`) and `CLAUDE.md` update
 — completing suites #1–5, the entire originally scoped test plan — were
 committed as `e7e5d1d` and pushed at the user's request.
+
+Same `REPAIRPRO-CONTINUE` #5 session, continued: the Arabic-RTL scoping
+decision (`CLAUDE.md` only, no app code) was committed as `a17ac6d` and
+pushed. The actual Phase 1 implementation (`frontend/i18n/ar.json` +
+`app.js` + `styles.css` + `index.html` + `components/settings.js` +
+both backend `ALLOWED_LANGUAGES` arrays + the `ar` entry added to all 20
+pre-existing dictionaries) was committed as `366eebb` and pushed, both
+at the user's request.
