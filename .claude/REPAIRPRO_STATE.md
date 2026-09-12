@@ -2755,9 +2755,9 @@ the port, not the task status or log banner alone.
     round-trip verified against a scratch DB (zero structural
     differences). Updated `README.md`/`CLAUDE.md` accordingly. Root-level
     `schema.sql` (unreferenced, separately stale) was deliberately left
-    untouched and flagged for the user to decide on. Not yet committed —
-    ask before committing/pushing. Remaining open items: Greek/Filipino/
-    other languages, or whether to delete the stale root `schema.sql`.
+    untouched and flagged for the user to decide on. Committed
+    (`50f2320`) and pushed. Remaining open items: Greek/Filipino/other
+    languages, or whether to delete the stale root `schema.sql`.
 
 ## Resume Keyword
 
@@ -2891,3 +2891,9 @@ pushed. The actual Phase 1 implementation (`frontend/i18n/ar.json` +
 both backend `ALLOWED_LANGUAGES` arrays + the `ar` entry added to all 20
 pre-existing dictionaries) was committed as `366eebb` and pushed, both
 at the user's request.
+
+Same `REPAIRPRO-CONTINUE` #5 session, continued: the regenerated
+`database/schema.sql`, the new `backend/scripts/dump-schema.mjs` +
+`package.json` script, and the `README.md`/`CLAUDE.md` updates were
+committed as `50f2320` and pushed at the user's request. Root-level
+`schema.sql` was not touched.
