@@ -12,8 +12,37 @@ now that the mechanism is validated beyond appliance_repair alone.
 ## Current Task
 
 None. Same `REPAIRPRO-CONTINUE` #5 session, continued yet again: user
-asked to build the work-order lifecycle test suite (suite #3 from the
-scoped plan) next.
+asked to build the per-vertical signup-seeding test suite (suite #4 from
+the scoped plan) next.
+
+Added `backend/tests/vertical-signup-seeding.test.js` — 9 tests: one
+parametrized test looping over every entry in `TARGET_BUSINESS_TYPES`
+(imported directly from `backend/config/verticals/index.js`, not
+hand-copied — so this test covers a future 8th vertical automatically),
+signing up a real company for each and asserting `GET
+/api/verticals/config` returns that vertical's real `terminology`/
+`enabledModules` (not the `appliance_repair` fallback), that the actually-
+seeded `appliance_categories` rows match `defaultSeed.categories` (compared
+as a **set** of names, since the categories API returns them alphabetically
+— `ORDER BY name` — not in seed order), and that the actually-seeded
+`repair_statuses` rows match `defaultSeed.statuses` **in order** (the
+statuses API returns `ORDER BY sort_order`, so order is meaningful there,
+unlike categories). Plus: an unrecognized `business_type` is rejected at
+signup with 400, not silently mapped to a fallback; and a same-session
+cross-contamination check (contractor vs. appliance_repair) confirming
+each company only gets its own vertical's seed rows — deliberately
+excluded the shared "Other" category both verticals seed from that
+disjointness check (a real generic catch-all in both, not leakage).
+
+All 9 pass on first run, no app bugs found — the PHASE 4 vertical-config
+mechanism (already proven live/manually for all 7 verticals across prior
+sessions) now has automated regression coverage. 63/63 across all four
+suites together, repeated runs clean. Documented in `CLAUDE.md`'s
+"Testing" section. Not yet committed as of writing this note — ask
+before committing/pushing.
+
+Before that: user asked to build the work-order lifecycle test suite
+(suite #3 from the scoped plan) next.
 
 Added `backend/tests/work-order-lifecycle.test.js` — 14 tests covering:
 creation validation (missing `customer_id`/`problem_description` → 400,
@@ -2501,6 +2530,15 @@ the port, not the task status or log banner alone.
     built: per-vertical signup-seeding tests, i18n key-parity check. Other
     remaining open items unchanged: `schema.sql` staleness, Arabic-RTL,
     Greek/Filipino/other languages.
+15. ~~Build the per-vertical signup-seeding test suite (part of item 14's
+    scoped-but-not-built list)~~ **Done this session**, same continuation —
+    `backend/tests/vertical-signup-seeding.test.js`, 9/9 passing (one test
+    parametrized over all 7 registered verticals), no bugs found — the
+    PHASE 4 vertical-config mechanism now has automated regression
+    coverage. Not yet committed — ask before committing/pushing. Remaining
+    scoped-but-not-built: i18n key-parity check. Other remaining open items
+    unchanged: `schema.sql` staleness, Arabic-RTL, Greek/Filipino/other
+    languages.
 
 ## Resume Keyword
 
