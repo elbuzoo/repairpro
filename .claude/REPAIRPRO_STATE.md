@@ -44,8 +44,8 @@ the test's expectation (409 alongside 201, not 500) rather than touching
 app code. All 14 pass; 54/54 across all three suites together, repeated
 runs clean.
 
-Documented the new suite in `CLAUDE.md`'s "Testing" section. Not yet
-committed as of writing this note — ask before committing/pushing.
+Documented the new suite in `CLAUDE.md`'s "Testing" section. Committed
+(`76c7348`) and pushed at user's request — see "Version Control".
 
 Before that: user asked to build the auth/permissions test suite (suite
 #2 from the scoped plan) next.
@@ -2496,8 +2496,8 @@ the port, not the task status or log banner alone.
     `backend/tests/work-order-lifecycle.test.js`, 14/14 passing, including
     a concurrency regression test for the historical order-number
     collision bug (no app bug found — confirmed the DB unique constraint
-    + errorHandler's 409 mapping already handle it correctly). Not yet
-    committed — ask before committing/pushing. Remaining scoped-but-not-
+    + errorHandler's 409 mapping already handle it correctly). Committed
+    (`76c7348`) and pushed. Remaining scoped-but-not-
     built: per-vertical signup-seeding tests, i18n key-parity check. Other
     remaining open items unchanged: `schema.sql` staleness, Arabic-RTL,
     Greek/Filipino/other languages.
@@ -2610,4 +2610,9 @@ Same `REPAIRPRO-CONTINUE` #5 session, continued: the auth/permissions
 suite (`backend/tests/auth-permissions.test.js`), the `testApp.js`
 extensions, and the per-process-port fix to `backend/package.json`'s
 `test` script were committed as `999ec6a` and pushed at the user's
+request.
+
+Same `REPAIRPRO-CONTINUE` #5 session, continued: the work-order
+lifecycle suite (`backend/tests/work-order-lifecycle.test.js`) and
+`CLAUDE.md` update were committed as `76c7348` and pushed at the user's
 request.
