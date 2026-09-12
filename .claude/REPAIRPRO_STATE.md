@@ -73,8 +73,7 @@ Reran the suite: **18/18 passing.** Documented both the addendum finding
 and the new testing setup in `CLAUDE.md` (see "2026-09 addendum" under
 the tenant-isolation section, and the rewritten "Testing" section).
 
-Not yet committed as of writing this note — ask before committing/
-pushing, per house rule.
+Committed (`214b190`) and pushed at user's request — see "Version Control".
 
 Before that: presented the open backlog
 (Arabic-RTL, technician-field module gating, `schema.sql` staleness,
@@ -2400,8 +2399,8 @@ the port, not the task status or log banner alone.
     test suite this project has ever had (`node:test`, dedicated
     `repairpro_test` DB) — cross-tenant isolation (suite #1), 18/18 passing.
     Found and fixed a real cross-tenant PII leak in `invoices.js` along the
-    way (see "Known Issues"). Not yet committed — ask before committing/
-    pushing. Scoped-but-not-built: auth/permissions tests, work-order
+    way (see "Known Issues"). Committed (`214b190`) and pushed. Scoped-but-
+    not-built: auth/permissions tests, work-order
     lifecycle tests, per-vertical signup-seeding tests, i18n key-parity
     check (see `CLAUDE.md`'s "Testing" section for the full scope). Other
     remaining open items unchanged: `schema.sql` staleness, Arabic-RTL,
@@ -2501,9 +2500,9 @@ in place before committing (confirmed via `git diff` showing no output),
 so it carries no changes in this commit.
 
 Same `REPAIRPRO-CONTINUE` #5 session, continued: the new test
-infrastructure (`backend/tests/`, `backend/package.json`'s `test` script)
-and the `invoices.js` tenant-isolation fix it found are **not yet
-committed** as of writing this note — ask before committing/pushing. Note
+infrastructure (`backend/tests/`, `backend/package.json`'s `test` script),
+the `invoices.js` tenant-isolation fix it found, and the `CLAUDE.md`
+updates were committed as `214b190` and pushed at the user's request. Note
 for anyone reproducing this locally: the `repairpro_test` MySQL database
 this suite depends on is local-only infrastructure (created directly in
 MySQL, schema pushed via Prisma, seeded via `prisma/seed.js`) — it is not
