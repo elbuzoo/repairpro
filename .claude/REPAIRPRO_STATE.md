@@ -45,9 +45,58 @@ polish (cosmetic), and PDF invoice generation staying LTR for Arabic
 companies (`pdfkit` has no complex-script/bidi shaping — a materially
 separate, bigger effort, flagged rather than silently limited).
 
-Not yet implemented — this session only made and recorded the scoping
-decision, per the user's specific ask ("decide the scoping", not "add
-Arabic"). Asked the user whether to implement Phase 1 now.
+User then asked to implement Phase 1 now, same turn. **Implemented and
+live-verified**:
+- `frontend/i18n/ar.json` (21st language, 21st distinct language) — full
+  translation mirroring `en.json`'s exact key structure, right-to-left
+  script. Used a real singular vs. the standard plural form for one/other
+  pairs (e.g. `workOrders.foundOne`/`foundOther`) — Arabic's dual+plural
+  grammar has more categories than this system's two variants, same
+  documented trade-off as Russian/Polish, not a missed translation.
+- Added `"ar": "العربية"` to all 20 existing dictionaries' `auth.languages`
+  via a one-off Node patch script (same established pattern as prior
+  language additions) — verified zero key-parity mismatches afterward via
+  a standalone flatten-and-diff check before even running the test suite.
+- `frontend/app.js`: `SUPPORTED_LOCALES` extended with `'ar'`; `loadLocale()`
+  now also sets `document.documentElement`'s `dir` attribute via a new
+  `RTL_LOCALES = ['ar']` list (`'rtl'` for Arabic, `'ltr'` otherwise) —
+  covers both the pre-auth screen and the post-login vertical-config path,
+  since both route through `loadLocale()`.
+- `frontend/styles.css`: converted the 6 hardcoded directional
+  declarations identified during scoping to CSS logical properties
+  (`.nav-badge` → `margin-inline-start`, `thead th` → `text-align:start`,
+  `.toast-container` → `inset-inline-end`, `.search-input-wrap` →
+  `inset-inline-start`/`padding-inline-start`, `.status-dot` →
+  `margin-inline-end`). Confirmed zero directional declarations remain.
+- `frontend/index.html` / `frontend/components/settings.js`: added the
+  Arabic `<option>` to both language dropdowns.
+- `backend/routes/auth.js` / `backend/routes/settings.js`: added `'ar'` to
+  both `ALLOWED_LANGUAGES` arrays.
+- Reran `backend/tests/i18n-key-parity.test.js`: 27/27 passing (up from
+  26) — confirms all the wiring above is consistent, not just visually
+  correct. Full suite: 90/90.
+- **Live-verified** against a real Arabic test company (id 38, "Test AR
+  QA", business_type=appliance_repair, language=ar) via Claude-in-Chrome:
+  dashboard/sidebar/nav mirror correctly (sidebar flips to the right with
+  zero layout code, exactly as scoped), table headers and KPI cards
+  right-aligned in correct RTL reading order, the New Work Order modal's
+  two-column grid visually flips, the search input's icon correctly moves
+  to the right side of the field, numbers/currency/dates
+  (`$0.00`, `2026`, `09/12/2026`) stay correctly LTR-embedded via the
+  browser's own bidi algorithm with no extra code, the pre-auth login
+  screen renders in Arabic and mirrored, the signup dropdown lists all 21
+  languages with Arabic last, and the Settings page's Display Language
+  dropdown correctly shows "العربية" selected. Zero console errors
+  throughout. **Re-verified the English demo company immediately
+  afterward** to confirm zero regression — sidebar back on the left,
+  `dir` correctly reverts to `ltr`, dashboard renders identically to
+  before, zero console errors. Test company 38 deleted afterward via the
+  same explicit dependency-order script pattern (user-confirmed first).
+
+This is the first language addition where the "bigger task" flag turned
+out to be substantially oversized relative to the actual work — the
+CLAUDE.md scoping note explains why (flexbox's automatic direction
+reversal did almost all the layout work for free).
 
 Before that: user asked to build the i18n key-parity check (suite #5,
 the last item on the originally scoped test plan) next.
@@ -2492,6 +2541,17 @@ database `repairpro`):
   afterward via a direct `DELETE FROM companies WHERE id = 36` relying on
   `ON DELETE CASCADE` (user-confirmed before running). Verified
   `companies` contains only id 1 again. Dev server stopped afterward.
+- **`REPAIRPRO-CONTINUE` #5 session (twenty-sixth language, Arabic — 21st
+  distinct language, and the first with RTL layout):** dev server was
+  already running (not started/stopped by this step). Created company id
+  38 ("Test AR QA", business_type=appliance_repair, language=ar) via
+  direct API signup to verify Arabic + RTL mirroring end-to-end via
+  Claude-in-Chrome (see "Current Task" for the full verification list).
+  Deleted afterward via the explicit dependency-order script
+  (`repair_notes` → `work_orders` → `customers` → `companies`, same
+  pattern used since the `work_orders.customer_id` `ON DELETE RESTRICT`
+  discovery) — user-confirmed before running. Verified `companies`
+  contains only id 1 again.
 
 ## Tests Run
 
@@ -2623,15 +2683,15 @@ the port, not the task status or log banner alone.
     **Done this session** — investigated the real RTL surface area (much
     smaller than assumed: flexbox auto-reverses under `dir="rtl"`, zero
     directional icons, only 6 hardcoded directional CSS declarations in
-    the whole stylesheet) and recorded a concrete Phase 1 scope in
-    `CLAUDE.md`'s "Arabic RTL — scoped 2026-09" note. **Not yet
-    implemented** — only the scoping decision was made this turn, per the
-    user's specific ask. See "Current Task" for the full decision.
-    Natural next step: implement Phase 1 (ask first, since it touches
-    `styles.css` + `app.js` + the usual per-language wiring, not just a
-    single new JSON file like every prior language). Other remaining open
-    items unchanged: `schema.sql` staleness, Greek/Filipino/other
-    languages.
+    the whole stylesheet), recorded a concrete Phase 1 scope in
+    `CLAUDE.md`'s "Arabic RTL — scoped and implemented 2026-09" note, then
+    **implemented and live-verified it the same turn** — Arabic is now the
+    21st language (21st distinct language), the sidebar/tables/forms/
+    modals/login screen all mirror correctly under `dir="rtl"`, zero
+    regression on the English demo company. See "Current Task" for the
+    full implementation list. All 90 tests pass (i18n-key-parity grew to
+    27). Remaining open items: `schema.sql` staleness, Greek/Filipino/
+    other languages.
 
 ## Resume Keyword
 

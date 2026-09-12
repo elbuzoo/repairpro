@@ -44,9 +44,17 @@ async function loadLocale(lang) {
     }
   }
   document.documentElement.setAttribute('lang', locale);
+  document.documentElement.setAttribute('dir', RTL_LOCALES.includes(locale) ? 'rtl' : 'ltr');
   localStorage.setItem('rp_lang', locale);
   applyStaticI18n();
 }
+
+// Locales that read right-to-left. Flexbox layouts (e.g. the sidebar +
+// main-content .app-shell row) already reverse automatically under
+// dir="rtl", and the handful of directional CSS declarations in styles.css
+// use logical properties (margin-inline-start, text-align:start, etc.) so
+// they flip too -- no separate [dir="rtl"] override stylesheet needed.
+const RTL_LOCALES = ['ar'];
 
 // Applies data-i18n[-placeholder|-title] attributes found in static HTML
 // (login/signup screens, sidebar chrome not driven by vertical terminology).
@@ -58,7 +66,7 @@ function applyStaticI18n(root = document) {
   root.querySelectorAll('[data-i18n-title]').forEach(el => { el.setAttribute('title', t(el.getAttribute('data-i18n-title'))); });
 }
 
-const SUPPORTED_LOCALES = ['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko', 'ru', 'pl', 'nl', 'vi', 'tr', 'th', 'hi', 'id', 'uk', 'sv', 'ro'];
+const SUPPORTED_LOCALES = ['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko', 'ru', 'pl', 'nl', 'vi', 'tr', 'th', 'hi', 'id', 'uk', 'sv', 'ro', 'ar'];
 
 function detectPreAuthLocale() {
   const saved = localStorage.getItem('rp_lang');
