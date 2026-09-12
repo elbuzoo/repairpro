@@ -12,8 +12,45 @@ now that the mechanism is validated beyond appliance_repair alone.
 ## Current Task
 
 None. Same `REPAIRPRO-CONTINUE` #5 session, continued yet again: user
-asked to build the i18n key-parity check (suite #5, the last item on the
-originally scoped test plan) next.
+asked to decide the Arabic-RTL scoping — flagged as "a bigger task" five
+separate times across sessions (German/eleventh, Turkish/nineteenth,
+Thai/twentieth, Hindi/twenty-first additions all passed it over) without
+ever actually being scoped.
+
+Investigated the real RTL surface area instead of assuming it was large:
+`.app-shell` is a plain `display:flex` row with no explicit direction, so
+flexbox's main axis already reverses under `dir="rtl"` (sidebar flips to
+the right for free, zero layout code needed); zero directional icons
+anywhere in the UI (grepped for chevron/arrow SVGs and unicode arrows —
+none found); `frontend/styles.css` (1001 lines) has only **6** hardcoded
+directional CSS declarations total (`.nav-badge`'s `margin-left`, `thead
+th`'s `text-align:left`, `.toast-container`'s `right`,
+`.search-input-wrap`'s `left`/`padding-left`, `.status-dot`'s
+`margin-right`), all trivially convertible to CSS logical properties
+(`margin-inline-start`, `text-align:start`, `inset-inline-end`,
+`padding-inline-start`) that auto-flip with `dir` — no `[dir="rtl"]`
+override block needed at all. The task is genuinely small, not the
+open-ended redesign five sessions' worth of deferral implied.
+
+**Decided and documented in `CLAUDE.md`** (new "Arabic RTL — scoped
+2026-09" note under "Localization rules"): Phase 1 / "done" bar is
+`frontend/i18n/ar.json` (same mechanical pattern as the last 20
+languages) + one line in `loadLocale()` setting `dir` on
+`document.documentElement` + converting the 6 CSS declarations to
+logical properties + the usual `SUPPORTED_LOCALES`/`ALLOWED_LANGUAGES`/
+dropdown wiring (now also guarded by the i18n-key-parity suite) + live
+verification that the shell actually mirrors, not just that the
+dictionary loads. Explicitly out of scope: pixel-level icon-direction
+polish (cosmetic), and PDF invoice generation staying LTR for Arabic
+companies (`pdfkit` has no complex-script/bidi shaping — a materially
+separate, bigger effort, flagged rather than silently limited).
+
+Not yet implemented — this session only made and recorded the scoping
+decision, per the user's specific ask ("decide the scoping", not "add
+Arabic"). Asked the user whether to implement Phase 1 now.
+
+Before that: user asked to build the i18n key-parity check (suite #5,
+the last item on the originally scoped test plan) next.
 
 Added `backend/tests/i18n-key-parity.test.js` — 26 tests, pure static
 analysis (no HTTP, no DB, doesn't use `testApp.js` at all). Core check:
@@ -2582,6 +2619,19 @@ the port, not the task status or log banner alone.
     staleness, Arabic-RTL (flagged five times now), Greek/Filipino/other
     languages, or picking a new area of the app to test if more
     test-hardening is wanted.
+17. ~~Decide the Arabic-RTL scoping (flagged five times, never scoped)~~
+    **Done this session** — investigated the real RTL surface area (much
+    smaller than assumed: flexbox auto-reverses under `dir="rtl"`, zero
+    directional icons, only 6 hardcoded directional CSS declarations in
+    the whole stylesheet) and recorded a concrete Phase 1 scope in
+    `CLAUDE.md`'s "Arabic RTL — scoped 2026-09" note. **Not yet
+    implemented** — only the scoping decision was made this turn, per the
+    user's specific ask. See "Current Task" for the full decision.
+    Natural next step: implement Phase 1 (ask first, since it touches
+    `styles.css` + `app.js` + the usual per-language wiring, not just a
+    single new JSON file like every prior language). Other remaining open
+    items unchanged: `schema.sql` staleness, Greek/Filipino/other
+    languages.
 
 ## Resume Keyword
 
