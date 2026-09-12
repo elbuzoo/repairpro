@@ -57,8 +57,7 @@ by the harness (system-reported low memory) after live verification was
 already complete; DB cleanup afterward was done via a direct Node/mysql2
 script reading `backend/.env`, not through the running app.
 
-Not yet committed as of the end of this session — ask before
-committing/pushing, per house rule.
+Committed (`046b110`) and pushed at user's request — see "Version Control".
 
 Before that: same `REPAIRPRO-CONTINUE` #4 session, continued a fifth
 time: user asked to "add another language" yet again. Added a
@@ -2319,10 +2318,10 @@ the port, not the task status or log banner alone.
 11. ~~Generalize the technician-field module gate (item 7)~~ **Done this
     session** (`REPAIRPRO-CONTINUE` #5) — `workorders.js`'s Technician
     column/field now gated behind `enabledModules.includes('technicians')`,
-    live-verified with zero regression. See "Current Task"/"Known Issues".
-    Not yet committed — ask before committing/pushing. Remaining open items:
-    `schema.sql` staleness, Arabic-RTL (flagged four times now), Greek/
-    Filipino/other languages, or security/tests hardening.
+    live-verified with zero regression. Committed (`046b110`) and pushed.
+    See "Current Task"/"Known Issues"/"Version Control". Remaining open
+    items: `schema.sql` staleness, Arabic-RTL (flagged four times now),
+    Greek/Filipino/other languages, or security/tests hardening.
 
 ## Resume Keyword
 
@@ -2411,9 +2410,8 @@ committed as `a6a79ab` (plus a follow-up state-doc-only fix as
 committed as `8c41c2b` and pushed at the user's request.
 
 **`REPAIRPRO-CONTINUE` #5 session:** the technician-field module-gating fix
-(`frontend/components/workorders.js`) is done and live-verified but **not
-yet committed** as of the end of this session — ask before committing/
-pushing, per house rule. No other files carry pending changes;
+(`frontend/components/workorders.js`) was committed as `046b110` and pushed
+to `origin/master` at the user's request.
 `backend/config/verticals/contractor.js`'s temporary test edit was reverted
-in place before this note was written (confirmed via `git diff` showing
-no output).
+in place before committing (confirmed via `git diff` showing no output),
+so it carries no changes in this commit.
