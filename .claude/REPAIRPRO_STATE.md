@@ -38,8 +38,8 @@ All 9 pass on first run, no app bugs found — the PHASE 4 vertical-config
 mechanism (already proven live/manually for all 7 verticals across prior
 sessions) now has automated regression coverage. 63/63 across all four
 suites together, repeated runs clean. Documented in `CLAUDE.md`'s
-"Testing" section. Not yet committed as of writing this note — ask
-before committing/pushing.
+"Testing" section. Committed (`4d53260`) and pushed at user's request —
+see "Version Control".
 
 Before that: user asked to build the work-order lifecycle test suite
 (suite #3 from the scoped plan) next.
@@ -2535,7 +2535,7 @@ the port, not the task status or log banner alone.
     `backend/tests/vertical-signup-seeding.test.js`, 9/9 passing (one test
     parametrized over all 7 registered verticals), no bugs found — the
     PHASE 4 vertical-config mechanism now has automated regression
-    coverage. Not yet committed — ask before committing/pushing. Remaining
+    coverage. Committed (`4d53260`) and pushed. Remaining
     scoped-but-not-built: i18n key-parity check. Other remaining open items
     unchanged: `schema.sql` staleness, Arabic-RTL, Greek/Filipino/other
     languages.
@@ -2654,3 +2654,8 @@ Same `REPAIRPRO-CONTINUE` #5 session, continued: the work-order
 lifecycle suite (`backend/tests/work-order-lifecycle.test.js`) and
 `CLAUDE.md` update were committed as `76c7348` and pushed at the user's
 request.
+
+Same `REPAIRPRO-CONTINUE` #5 session, continued: the per-vertical
+signup-seeding suite (`backend/tests/vertical-signup-seeding.test.js`)
+and `CLAUDE.md` update were committed as `4d53260` and pushed at the
+user's request.
