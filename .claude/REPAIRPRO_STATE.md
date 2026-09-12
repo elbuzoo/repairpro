@@ -21,7 +21,10 @@ unreferenced anywhere — the one README hit is the tree-diagram line for
 `database/schema.sql`, a different path. Deleted it (`git rm schema.sql`).
 Updated `CLAUDE.md`'s `database/schema.sql` note to record the deletion
 instead of "flagged, not touched." Reran the full test suite as cheap
-insurance (unrelated to this change): 90/90 still passing.
+insurance (unrelated to this change): 90/90 still passing. Committed
+(`1047351`) and pushed — see "Version Control". This closes out the
+entire session's open backlog except more languages (Greek/Filipino/
+etc.).
 
 Before that: user asked to fix the `database/schema.sql` staleness — the
 last item on the open backlog, deferred/flagged across many sessions
@@ -2771,8 +2774,8 @@ the port, not the task status or log banner alone.
     (`50f2320`) and pushed.
 19. ~~Delete the stale root `schema.sql`~~ **Done this session** —
     re-confirmed unreferenced, deleted (`git rm`), `CLAUDE.md` updated to
-    match. Not yet committed — ask before committing/pushing. Remaining
-    open items: Greek/Filipino/other languages.
+    match. Committed (`1047351`) and pushed. Remaining open items:
+    Greek/Filipino/other languages — the backlog is otherwise empty.
 
 ## Resume Keyword
 
@@ -2912,3 +2915,7 @@ Same `REPAIRPRO-CONTINUE` #5 session, continued: the regenerated
 `package.json` script, and the `README.md`/`CLAUDE.md` updates were
 committed as `50f2320` and pushed at the user's request. Root-level
 `schema.sql` was not touched.
+
+Same `REPAIRPRO-CONTINUE` #5 session, continued: the root `schema.sql`
+deletion and the `CLAUDE.md` update recording it were committed as
+`1047351` and pushed at the user's request.
