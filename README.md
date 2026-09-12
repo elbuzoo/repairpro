@@ -35,7 +35,7 @@ Built with Node.js, Express, MySQL, and a vanilla JS SPA frontend.
 ```
 repairpro/
 ├── database/
-│   └── schema.sql              # Full MySQL schema + seed data
+│   └── schema.sql              # Full MySQL schema (DDL only; seed data lives in backend/prisma/seed.js)
 ├── backend/
 │   ├── server.js               # Express app entry point
 │   ├── package.json
@@ -80,8 +80,11 @@ repairpro/
 ### 1. Database
 
 ```bash
-# Create the database and seed with demo data
+# Create the database schema (structure only, no data)
 mysql -u root -p < database/schema.sql
+
+# Seed demo data (from backend/, after configuring .env below)
+npm run prisma:seed
 ```
 
 ### 2. Backend

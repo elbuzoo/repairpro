@@ -1,437 +1,378 @@
--- =====================================================
--- RepairPro - Appliance Repair Management System
--- MySQL Database Schema
--- =====================================================
+-- ================================================================
+-- RepairPro -- Full MySQL Schema (DDL only, no seed data)
+--
+-- Regenerated 2026-09-12 via a live SHOW CREATE TABLE dump
+-- of the actual running dev database, to replace a schema.sql that had
+-- drifted out of sync with reality (missing the PHASE 4 vertical-config
+-- columns/tables, per-company appliance_categories/repair_statuses, the
+-- i18n Company.language column, etc.). schema.prisma remains the source
+-- of truth for *changing* the schema (via `npx prisma db push`); this file
+-- is a DDL backup/reference, not something edited by hand going forward --
+-- regenerate it the same way after a schema change lands.
+--
+-- Seed data is NOT included here -- it lives in backend/prisma/seed.js
+-- (run `node prisma/seed.js` after creating the schema, or sign up a real
+-- company through the app to get per-vertical seed data instead).
+--
+-- Usage:
+--   mysql -u root -p < database/schema.sql
+-- ================================================================
 
-CREATE DATABASE IF NOT EXISTS repairpro CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS repairpro
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
 USE repairpro;
 
--- =====================================================
--- COMPANIES
--- =====================================================
-CREATE TABLE companies (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(150) NOT NULL,
-  address VARCHAR(255),
-  city VARCHAR(100),
-  state VARCHAR(50),
-  zip VARCHAR(20),
-  phone VARCHAR(30),
-  email VARCHAR(150),
-  website VARCHAR(200),
-  logo_url VARCHAR(500),
-  tax_id VARCHAR(50),
-  tax_rate DECIMAL(5,4) DEFAULT 0.0800,
-  currency CHAR(3) DEFAULT 'USD',
-  timezone VARCHAR(50) DEFAULT 'America/New_York',
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-);
+SET FOREIGN_KEY_CHECKS = 0;
 
--- =====================================================
--- ROLES
--- =====================================================
-CREATE TABLE roles (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(60) NOT NULL UNIQUE,
-  display_name VARCHAR(100) NOT NULL,
-  permissions JSON NOT NULL DEFAULT ('{}'),
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-);
+-- ── APPLIANCE_CATEGORIES ──────────────────────────────────────────────────
+DROP TABLE IF EXISTS `appliance_categories`;
+CREATE TABLE `appliance_categories` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `company_id` int unsigned NOT NULL,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `icon` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_appliance_categories_company_name` (`company_id`,`name`),
+  CONSTRAINT `appliance_categories_company_id_fkey` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO roles (name, display_name, permissions) VALUES
-('admin',       'Administrator', '{"all": true}'),
-('manager',     'Manager',       '{"customers":"rw","work_orders":"rw","invoices":"rw","payments":"rw","reports":"r","inventory":"rw","technicians":"r","settings":"r"}'),
-('technician',  'Technician',    '{"customers":"r","work_orders":"rw","inventory":"r"}'),
-('receptionist','Receptionist',  '{"customers":"rw","work_orders":"rw","invoices":"r","payments":"r"}'),
-('accounting',  'Accounting',    '{"invoices":"rw","payments":"rw","reports":"rw"}');
+-- ── APPLIANCES ────────────────────────────────────────────────────────────
+DROP TABLE IF EXISTS `appliances`;
+CREATE TABLE `appliances` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `customer_id` int unsigned NOT NULL,
+  `category_id` int unsigned NOT NULL,
+  `brand` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `model` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `serial_number` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `purchase_date` date DEFAULT NULL,
+  `warranty_expires` date DEFAULT NULL,
+  `notes` text COLLATE utf8mb4_unicode_ci,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `appliances_customer_id_fkey` (`customer_id`),
+  KEY `appliances_category_id_fkey` (`category_id`),
+  CONSTRAINT `appliances_category_id_fkey` FOREIGN KEY (`category_id`) REFERENCES `appliance_categories` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `appliances_customer_id_fkey` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- USERS
--- =====================================================
-CREATE TABLE users (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  company_id INT UNSIGNED NOT NULL,
-  role_id INT UNSIGNED NOT NULL,
-  first_name VARCHAR(80) NOT NULL,
-  last_name VARCHAR(80) NOT NULL,
-  email VARCHAR(150) NOT NULL,
-  password_hash VARCHAR(255) NOT NULL,
-  phone VARCHAR(30),
-  avatar_url VARCHAR(500),
-  is_active TINYINT(1) NOT NULL DEFAULT 1,
-  last_login_at TIMESTAMP NULL,
-  refresh_token_hash VARCHAR(255),
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_users_email (email),
-  INDEX idx_users_company (company_id),
-  INDEX idx_users_role (role_id),
-  CONSTRAINT fk_users_company FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE,
-  CONSTRAINT fk_users_role    FOREIGN KEY (role_id)    REFERENCES roles(id)
-);
+-- ── COMPANIES ─────────────────────────────────────────────────────────────
+DROP TABLE IF EXISTS `companies`;
+CREATE TABLE `companies` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `address` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `city` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `state` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `zip` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `phone` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `email` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `website` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `logo_url` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `tax_id` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `tax_rate` decimal(5,4) NOT NULL DEFAULT '0.0800',
+  `currency` char(3) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'USD',
+  `timezone` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'America/New_York',
+  `business_type` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'appliance_repair',
+  `language` char(2) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'en',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- CUSTOMERS
--- =====================================================
-CREATE TABLE customers (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  company_id INT UNSIGNED NOT NULL,
-  first_name VARCHAR(80) NOT NULL,
-  last_name VARCHAR(80) NOT NULL,
-  email VARCHAR(150),
-  phone VARCHAR(30),
-  address VARCHAR(255),
-  city VARCHAR(100),
-  state VARCHAR(50),
-  zip VARCHAR(20),
-  notes TEXT,
-  is_active TINYINT(1) NOT NULL DEFAULT 1,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_customers_company (company_id),
-  INDEX idx_customers_name (last_name, first_name),
-  INDEX idx_customers_email (email),
-  CONSTRAINT fk_customers_company FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE
-);
+-- ── CUSTOMERS ─────────────────────────────────────────────────────────────
+DROP TABLE IF EXISTS `customers`;
+CREATE TABLE `customers` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `company_id` int unsigned NOT NULL,
+  `first_name` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `last_name` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `phone` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `address` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `city` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `state` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `zip` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `notes` text COLLATE utf8mb4_unicode_ci,
+  `is_active` tinyint NOT NULL DEFAULT '1',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `customers_company_id_fkey` (`company_id`),
+  CONSTRAINT `customers_company_id_fkey` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- TECHNICIANS
--- =====================================================
-CREATE TABLE technicians (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  user_id INT UNSIGNED,
-  company_id INT UNSIGNED NOT NULL,
-  first_name VARCHAR(80) NOT NULL,
-  last_name VARCHAR(80) NOT NULL,
-  email VARCHAR(150),
-  phone VARCHAR(30),
-  specializations JSON DEFAULT ('[]'),
-  commission_rate DECIMAL(5,4) DEFAULT 0.0000,
-  is_active TINYINT(1) NOT NULL DEFAULT 1,
-  notes TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_tech_company (company_id),
-  CONSTRAINT fk_tech_user    FOREIGN KEY (user_id)    REFERENCES users(id) ON DELETE SET NULL,
-  CONSTRAINT fk_tech_company FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE
-);
+-- ── INVENTORY ─────────────────────────────────────────────────────────────
+DROP TABLE IF EXISTS `inventory`;
+CREATE TABLE `inventory` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `company_id` int unsigned NOT NULL,
+  `sku` varchar(80) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci,
+  `category` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `brand` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `unit_cost` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `sell_price` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `quantity_on_hand` int NOT NULL DEFAULT '0',
+  `reorder_level` int NOT NULL DEFAULT '5',
+  `supplier` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `supplier_part_number` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `location` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `is_active` tinyint NOT NULL DEFAULT '1',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `inventory_company_id_fkey` (`company_id`),
+  CONSTRAINT `inventory_company_id_fkey` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- APPLIANCE CATEGORIES
--- =====================================================
-CREATE TABLE appliance_categories (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(100) NOT NULL,
-  icon VARCHAR(50),
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+-- ── INVENTORY_MOVEMENTS ───────────────────────────────────────────────────
+DROP TABLE IF EXISTS `inventory_movements`;
+CREATE TABLE `inventory_movements` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `inventory_id` int unsigned NOT NULL,
+  `work_order_id` int unsigned DEFAULT NULL,
+  `user_id` int unsigned DEFAULT NULL,
+  `movement_type` enum('in','out','adjustment') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `quantity` int NOT NULL,
+  `unit_cost` decimal(10,2) DEFAULT NULL,
+  `notes` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `inventory_movements_inventory_id_fkey` (`inventory_id`),
+  KEY `inventory_movements_work_order_id_fkey` (`work_order_id`),
+  KEY `inventory_movements_user_id_fkey` (`user_id`),
+  CONSTRAINT `inventory_movements_inventory_id_fkey` FOREIGN KEY (`inventory_id`) REFERENCES `inventory` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `inventory_movements_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `inventory_movements_work_order_id_fkey` FOREIGN KEY (`work_order_id`) REFERENCES `work_orders` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO appliance_categories (name, icon) VALUES
-('Refrigerator', 'refrigerator'),
-('Washing Machine', 'washing-machine'),
-('Dryer', 'dryer'),
-('Air Conditioner', 'air-conditioner'),
-('Microwave', 'microwave'),
-('Stove / Range', 'stove'),
-('Television', 'tv'),
-('Dishwasher', 'dishwasher'),
-('Small Appliance', 'small-appliance'),
-('Other', 'other');
+-- ── INVOICE_ITEMS ─────────────────────────────────────────────────────────
+DROP TABLE IF EXISTS `invoice_items`;
+CREATE TABLE `invoice_items` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `invoice_id` int unsigned NOT NULL,
+  `inventory_id` int unsigned DEFAULT NULL,
+  `item_type` enum('part','labor','service','other') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'part',
+  `description` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `quantity` decimal(10,3) NOT NULL DEFAULT '1.000',
+  `unit_price` decimal(10,2) NOT NULL,
+  `total` decimal(10,2) NOT NULL,
+  `sort_order` tinyint NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  KEY `invoice_items_invoice_id_fkey` (`invoice_id`),
+  KEY `invoice_items_inventory_id_fkey` (`inventory_id`),
+  CONSTRAINT `invoice_items_inventory_id_fkey` FOREIGN KEY (`inventory_id`) REFERENCES `inventory` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `invoice_items_invoice_id_fkey` FOREIGN KEY (`invoice_id`) REFERENCES `invoices` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- APPLIANCES (belonging to customers)
--- =====================================================
-CREATE TABLE appliances (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  customer_id INT UNSIGNED NOT NULL,
-  category_id INT UNSIGNED NOT NULL,
-  brand VARCHAR(100) NOT NULL,
-  model VARCHAR(150),
-  serial_number VARCHAR(100),
-  purchase_date DATE,
-  warranty_expires DATE,
-  notes TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_appliances_customer (customer_id),
-  INDEX idx_appliances_serial (serial_number),
-  CONSTRAINT fk_appliances_customer  FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
-  CONSTRAINT fk_appliances_category  FOREIGN KEY (category_id) REFERENCES appliance_categories(id)
-);
+-- ── INVOICES ──────────────────────────────────────────────────────────────
+DROP TABLE IF EXISTS `invoices`;
+CREATE TABLE `invoices` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `invoice_number` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `company_id` int unsigned NOT NULL,
+  `customer_id` int unsigned NOT NULL,
+  `work_order_id` int unsigned DEFAULT NULL,
+  `status` enum('draft','sent','paid','partial','overdue','cancelled','void') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
+  `issue_date` date NOT NULL,
+  `due_date` date NOT NULL,
+  `subtotal` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `tax_rate` decimal(5,4) NOT NULL DEFAULT '0.0800',
+  `tax_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `discount_type` enum('percent','fixed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'fixed',
+  `discount_value` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `discount_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `total` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `amount_paid` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `amount_due` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `notes` text COLLATE utf8mb4_unicode_ci,
+  `terms` text COLLATE utf8mb4_unicode_ci,
+  `created_by` int unsigned DEFAULT NULL,
+  `sent_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_invoices_company_invoice_number` (`company_id`,`invoice_number`),
+  KEY `invoices_customer_id_fkey` (`customer_id`),
+  KEY `invoices_work_order_id_fkey` (`work_order_id`),
+  KEY `invoices_created_by_fkey` (`created_by`),
+  CONSTRAINT `invoices_company_id_fkey` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `invoices_created_by_fkey` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `invoices_customer_id_fkey` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `invoices_work_order_id_fkey` FOREIGN KEY (`work_order_id`) REFERENCES `work_orders` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- REPAIR STATUSES
--- =====================================================
-CREATE TABLE repair_statuses (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(60) NOT NULL UNIQUE,
-  display_name VARCHAR(100) NOT NULL,
-  color VARCHAR(20) DEFAULT '#6B7280',
-  sort_order TINYINT UNSIGNED DEFAULT 0
-);
+-- ── PAYMENTS ──────────────────────────────────────────────────────────────
+DROP TABLE IF EXISTS `payments`;
+CREATE TABLE `payments` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `invoice_id` int unsigned NOT NULL,
+  `company_id` int unsigned NOT NULL,
+  `payment_method` enum('cash','credit_card','debit_card','bank_transfer','check','mobile','other') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `amount` decimal(10,2) NOT NULL,
+  `reference_number` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `notes` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `payment_date` date NOT NULL,
+  `created_by` int unsigned DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `payments_invoice_id_fkey` (`invoice_id`),
+  KEY `payments_company_id_fkey` (`company_id`),
+  KEY `payments_created_by_fkey` (`created_by`),
+  CONSTRAINT `payments_company_id_fkey` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `payments_created_by_fkey` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `payments_invoice_id_fkey` FOREIGN KEY (`invoice_id`) REFERENCES `invoices` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO repair_statuses (name, display_name, color, sort_order) VALUES
-('received',       'Received',        '#3B82F6', 1),
-('diagnosed',      'Diagnosed',       '#8B5CF6', 2),
-('waiting_parts',  'Waiting for Parts','#F59E0B', 3),
-('in_repair',      'In Repair',       '#06B6D4', 4),
-('ready',          'Ready for Pickup','#10B981', 5),
-('delivered',      'Delivered',       '#6B7280', 6),
-('cancelled',      'Cancelled',       '#EF4444', 7);
+-- ── REPAIR_NOTES ──────────────────────────────────────────────────────────
+DROP TABLE IF EXISTS `repair_notes`;
+CREATE TABLE `repair_notes` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `work_order_id` int unsigned NOT NULL,
+  `user_id` int unsigned DEFAULT NULL,
+  `note` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `is_customer_visible` tinyint NOT NULL DEFAULT '0',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `repair_notes_work_order_id_fkey` (`work_order_id`),
+  KEY `repair_notes_user_id_fkey` (`user_id`),
+  CONSTRAINT `repair_notes_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `repair_notes_work_order_id_fkey` FOREIGN KEY (`work_order_id`) REFERENCES `work_orders` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- WORK ORDERS
--- =====================================================
-CREATE TABLE work_orders (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  order_number VARCHAR(20) NOT NULL,
-  company_id INT UNSIGNED NOT NULL,
-  customer_id INT UNSIGNED NOT NULL,
-  appliance_id INT UNSIGNED,
-  technician_id INT UNSIGNED,
-  status_id INT UNSIGNED NOT NULL DEFAULT 1,
-  problem_description TEXT NOT NULL,
-  diagnosis TEXT,
-  estimated_cost DECIMAL(10,2) DEFAULT 0.00,
-  labor_cost DECIMAL(10,2) DEFAULT 0.00,
-  parts_cost DECIMAL(10,2) DEFAULT 0.00,
-  total_cost DECIMAL(10,2) DEFAULT 0.00,
-  intake_date DATE NOT NULL,
-  estimated_completion DATE,
-  completed_date DATE,
-  priority ENUM('low','normal','high','urgent') DEFAULT 'normal',
-  internal_notes TEXT,
-  customer_notes TEXT,
-  created_by INT UNSIGNED,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_order_number (order_number),
-  INDEX idx_wo_company (company_id),
-  INDEX idx_wo_customer (customer_id),
-  INDEX idx_wo_technician (technician_id),
-  INDEX idx_wo_status (status_id),
-  INDEX idx_wo_intake (intake_date),
-  CONSTRAINT fk_wo_company    FOREIGN KEY (company_id)    REFERENCES companies(id) ON DELETE CASCADE,
-  CONSTRAINT fk_wo_customer   FOREIGN KEY (customer_id)   REFERENCES customers(id),
-  CONSTRAINT fk_wo_appliance  FOREIGN KEY (appliance_id)  REFERENCES appliances(id) ON DELETE SET NULL,
-  CONSTRAINT fk_wo_technician FOREIGN KEY (technician_id) REFERENCES technicians(id) ON DELETE SET NULL,
-  CONSTRAINT fk_wo_status     FOREIGN KEY (status_id)     REFERENCES repair_statuses(id),
-  CONSTRAINT fk_wo_creator    FOREIGN KEY (created_by)    REFERENCES users(id) ON DELETE SET NULL
-);
+-- ── REPAIR_STATUSES ───────────────────────────────────────────────────────
+DROP TABLE IF EXISTS `repair_statuses`;
+CREATE TABLE `repair_statuses` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `company_id` int unsigned NOT NULL,
+  `name` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `display_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `color` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT '#6B7280',
+  `sort_order` tinyint NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_repair_statuses_company_name` (`company_id`,`name`),
+  CONSTRAINT `repair_statuses_company_id_fkey` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- REPAIR NOTES (activity log per work order)
--- =====================================================
-CREATE TABLE repair_notes (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  work_order_id INT UNSIGNED NOT NULL,
-  user_id INT UNSIGNED,
-  note TEXT NOT NULL,
-  is_customer_visible TINYINT(1) DEFAULT 0,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_notes_wo (work_order_id),
-  CONSTRAINT fk_notes_wo   FOREIGN KEY (work_order_id) REFERENCES work_orders(id) ON DELETE CASCADE,
-  CONSTRAINT fk_notes_user FOREIGN KEY (user_id)       REFERENCES users(id) ON DELETE SET NULL
-);
+-- ── ROLES ─────────────────────────────────────────────────────────────────
+DROP TABLE IF EXISTS `roles`;
+CREATE TABLE `roles` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `display_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `permissions` json NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `roles_name_key` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- INVENTORY
--- =====================================================
-CREATE TABLE inventory (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  company_id INT UNSIGNED NOT NULL,
-  sku VARCHAR(80),
-  name VARCHAR(200) NOT NULL,
-  description TEXT,
-  category VARCHAR(100),
-  brand VARCHAR(100),
-  unit_cost DECIMAL(10,2) DEFAULT 0.00,
-  sell_price DECIMAL(10,2) DEFAULT 0.00,
-  quantity_on_hand INT DEFAULT 0,
-  reorder_level INT DEFAULT 5,
-  supplier VARCHAR(150),
-  supplier_part_number VARCHAR(100),
-  location VARCHAR(100),
-  is_active TINYINT(1) DEFAULT 1,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_inv_company (company_id),
-  INDEX idx_inv_sku (sku),
-  CONSTRAINT fk_inv_company FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE
-);
+-- ── SETTINGS ──────────────────────────────────────────────────────────────
+DROP TABLE IF EXISTS `settings`;
+CREATE TABLE `settings` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `company_id` int unsigned NOT NULL,
+  `setting_key` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `setting_value` text COLLATE utf8mb4_unicode_ci,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_settings` (`company_id`,`setting_key`),
+  CONSTRAINT `settings_company_id_fkey` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- INVENTORY MOVEMENTS
--- =====================================================
-CREATE TABLE inventory_movements (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  inventory_id INT UNSIGNED NOT NULL,
-  work_order_id INT UNSIGNED,
-  user_id INT UNSIGNED,
-  movement_type ENUM('in','out','adjustment') NOT NULL,
-  quantity INT NOT NULL,
-  unit_cost DECIMAL(10,2),
-  notes VARCHAR(255),
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_inv_mov_item (inventory_id),
-  INDEX idx_inv_mov_wo (work_order_id),
-  CONSTRAINT fk_inv_mov_item FOREIGN KEY (inventory_id)  REFERENCES inventory(id),
-  CONSTRAINT fk_inv_mov_wo   FOREIGN KEY (work_order_id) REFERENCES work_orders(id) ON DELETE SET NULL,
-  CONSTRAINT fk_inv_mov_user FOREIGN KEY (user_id)       REFERENCES users(id) ON DELETE SET NULL
-);
+-- ── TECHNICIANS ───────────────────────────────────────────────────────────
+DROP TABLE IF EXISTS `technicians`;
+CREATE TABLE `technicians` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` int unsigned DEFAULT NULL,
+  `company_id` int unsigned NOT NULL,
+  `first_name` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `last_name` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `phone` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `specializations` json NOT NULL,
+  `commission_rate` decimal(5,4) NOT NULL DEFAULT '0.0000',
+  `is_active` tinyint NOT NULL DEFAULT '1',
+  `notes` text COLLATE utf8mb4_unicode_ci,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `technicians_user_id_fkey` (`user_id`),
+  KEY `technicians_company_id_fkey` (`company_id`),
+  CONSTRAINT `technicians_company_id_fkey` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `technicians_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- INVOICES
--- =====================================================
-CREATE TABLE invoices (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  invoice_number VARCHAR(20) NOT NULL,
-  company_id INT UNSIGNED NOT NULL,
-  customer_id INT UNSIGNED NOT NULL,
-  work_order_id INT UNSIGNED,
-  status ENUM('draft','sent','paid','partial','overdue','cancelled','void') DEFAULT 'draft',
-  issue_date DATE NOT NULL,
-  due_date DATE NOT NULL,
-  subtotal DECIMAL(10,2) DEFAULT 0.00,
-  tax_rate DECIMAL(5,4) DEFAULT 0.0800,
-  tax_amount DECIMAL(10,2) DEFAULT 0.00,
-  discount_type ENUM('percent','fixed') DEFAULT 'fixed',
-  discount_value DECIMAL(10,2) DEFAULT 0.00,
-  discount_amount DECIMAL(10,2) DEFAULT 0.00,
-  total DECIMAL(10,2) DEFAULT 0.00,
-  amount_paid DECIMAL(10,2) DEFAULT 0.00,
-  amount_due DECIMAL(10,2) DEFAULT 0.00,
-  notes TEXT,
-  terms TEXT,
-  created_by INT UNSIGNED,
-  sent_at TIMESTAMP NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_invoice_number (invoice_number),
-  INDEX idx_inv_company (company_id),
-  INDEX idx_inv_customer (customer_id),
-  INDEX idx_inv_wo (work_order_id),
-  INDEX idx_inv_status (status),
-  INDEX idx_inv_due (due_date),
-  CONSTRAINT fk_invoice_company  FOREIGN KEY (company_id)   REFERENCES companies(id) ON DELETE CASCADE,
-  CONSTRAINT fk_inv_customer FOREIGN KEY (customer_id)  REFERENCES customers(id),
-  CONSTRAINT fk_inv_wo       FOREIGN KEY (work_order_id)REFERENCES work_orders(id) ON DELETE SET NULL,
-  CONSTRAINT fk_inv_creator  FOREIGN KEY (created_by)   REFERENCES users(id) ON DELETE SET NULL
-);
+-- ── USERS ─────────────────────────────────────────────────────────────────
+DROP TABLE IF EXISTS `users`;
+CREATE TABLE `users` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `company_id` int unsigned NOT NULL,
+  `role_id` int unsigned NOT NULL,
+  `first_name` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `last_name` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `password_hash` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `phone` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `avatar_url` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `is_active` tinyint NOT NULL DEFAULT '1',
+  `last_login_at` timestamp NULL DEFAULT NULL,
+  `refresh_token_hash` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `users_email_key` (`email`),
+  KEY `users_company_id_fkey` (`company_id`),
+  KEY `users_role_id_fkey` (`role_id`),
+  CONSTRAINT `users_company_id_fkey` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `users_role_id_fkey` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- INVOICE LINE ITEMS
--- =====================================================
-CREATE TABLE invoice_items (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  invoice_id INT UNSIGNED NOT NULL,
-  inventory_id INT UNSIGNED,
-  item_type ENUM('part','labor','service','other') DEFAULT 'part',
-  description VARCHAR(255) NOT NULL,
-  quantity DECIMAL(10,3) DEFAULT 1.000,
-  unit_price DECIMAL(10,2) NOT NULL,
-  total DECIMAL(10,2) NOT NULL,
-  sort_order TINYINT UNSIGNED DEFAULT 0,
-  INDEX idx_items_invoice (invoice_id),
-  CONSTRAINT fk_items_invoice   FOREIGN KEY (invoice_id)   REFERENCES invoices(id) ON DELETE CASCADE,
-  CONSTRAINT fk_items_inventory FOREIGN KEY (inventory_id) REFERENCES inventory(id) ON DELETE SET NULL
-);
+-- ── WORK_ORDERS ───────────────────────────────────────────────────────────
+DROP TABLE IF EXISTS `work_orders`;
+CREATE TABLE `work_orders` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `order_number` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `company_id` int unsigned NOT NULL,
+  `customer_id` int unsigned NOT NULL,
+  `appliance_id` int unsigned DEFAULT NULL,
+  `technician_id` int unsigned DEFAULT NULL,
+  `status_id` int unsigned NOT NULL DEFAULT '1',
+  `problem_description` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `diagnosis` text COLLATE utf8mb4_unicode_ci,
+  `estimated_cost` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `labor_cost` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `parts_cost` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `total_cost` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `intake_date` date NOT NULL,
+  `estimated_completion` date DEFAULT NULL,
+  `completed_date` date DEFAULT NULL,
+  `priority` enum('low','normal','high','urgent') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'normal',
+  `internal_notes` text COLLATE utf8mb4_unicode_ci,
+  `customer_notes` text COLLATE utf8mb4_unicode_ci,
+  `created_by` int unsigned DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_work_orders_company_order_number` (`company_id`,`order_number`),
+  KEY `work_orders_customer_id_fkey` (`customer_id`),
+  KEY `work_orders_appliance_id_fkey` (`appliance_id`),
+  KEY `work_orders_technician_id_fkey` (`technician_id`),
+  KEY `work_orders_status_id_fkey` (`status_id`),
+  KEY `work_orders_created_by_fkey` (`created_by`),
+  CONSTRAINT `work_orders_appliance_id_fkey` FOREIGN KEY (`appliance_id`) REFERENCES `appliances` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `work_orders_company_id_fkey` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `work_orders_created_by_fkey` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `work_orders_customer_id_fkey` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `work_orders_status_id_fkey` FOREIGN KEY (`status_id`) REFERENCES `repair_statuses` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `work_orders_technician_id_fkey` FOREIGN KEY (`technician_id`) REFERENCES `technicians` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- PAYMENTS
--- =====================================================
-CREATE TABLE payments (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  invoice_id INT UNSIGNED NOT NULL,
-  company_id INT UNSIGNED NOT NULL,
-  payment_method ENUM('cash','credit_card','debit_card','bank_transfer','check','mobile','other') NOT NULL,
-  amount DECIMAL(10,2) NOT NULL,
-  reference_number VARCHAR(100),
-  notes VARCHAR(255),
-  payment_date DATE NOT NULL,
-  created_by INT UNSIGNED,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_pay_invoice (invoice_id),
-  INDEX idx_pay_company (company_id),
-  INDEX idx_pay_date (payment_date),
-  CONSTRAINT fk_pay_invoice  FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE CASCADE,
-  CONSTRAINT fk_pay_company  FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE,
-  CONSTRAINT fk_pay_creator  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
-);
-
--- =====================================================
--- SETTINGS
--- =====================================================
-CREATE TABLE settings (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  company_id INT UNSIGNED NOT NULL,
-  setting_key VARCHAR(100) NOT NULL,
-  setting_value TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_settings (company_id, setting_key),
-  CONSTRAINT fk_settings_company FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE
-);
-
--- =====================================================
--- SEED: Demo company + admin user (password: Admin123!)
--- =====================================================
-INSERT INTO companies (name, address, city, state, zip, phone, email, tax_rate) VALUES
-('RepairPro Services', '123 Main Street', 'Springfield', 'IL', '62701', '(555) 234-5678', 'info@repairpro.com', 0.0800);
-
-INSERT INTO users (company_id, role_id, first_name, last_name, email, password_hash) VALUES
-(1, 1, 'Admin', 'User', 'admin@repairpro.com',
- '$2b$12$rJ8L7tL5qF3RpZ0vK8mXuO8sGhXIl3mRMpR1OX6hh2l.K3mBxZqiS');
--- ^ bcrypt of 'Admin123!'
-
-INSERT INTO technicians (company_id, first_name, last_name, email, phone, specializations) VALUES
-(1, 'Carlos', 'Rivera',   'carlos@repairpro.com', '(555) 111-2222', '["Refrigerator","Washing Machine","Dryer"]'),
-(1, 'Maria',  'Santos',   'maria@repairpro.com',  '(555) 333-4444', '["Air Conditioner","Microwave"]'),
-(1, 'James',  'Thompson', 'james@repairpro.com',  '(555) 555-6666', '["Television","Small Appliance","Stove / Range"]');
-
-INSERT INTO customers (company_id, first_name, last_name, email, phone, address, city, state, zip) VALUES
-(1, 'Sarah',   'Johnson',  'sarah@email.com',   '(555) 701-1234', '45 Elm Ave',       'Springfield', 'IL', '62701'),
-(1, 'Robert',  'Martinez', 'rob@email.com',     '(555) 702-5678', '812 Oak Street',   'Springfield', 'IL', '62702'),
-(1, 'Linda',   'Chen',     'linda@email.com',   '(555) 703-9012', '230 Maple Drive',  'Shelbyville', 'IL', '62565'),
-(1, 'David',   'Williams', 'david@email.com',   '(555) 704-3456', '7 Birch Court',    'Springfield', 'IL', '62703'),
-(1, 'Patricia','Brown',    'patricia@email.com','(555) 705-7890', '99 Pine Boulevard','Capital City','IL', '62701');
-
-INSERT INTO appliances (customer_id, category_id, brand, model, serial_number, purchase_date) VALUES
-(1, 1, 'Samsung',  'RF23M8070SG', 'SAM-RF23-001', '2021-03-15'),
-(2, 2, 'LG',       'WM3900HBA',   'LG-WM39-002',  '2020-07-22'),
-(3, 4, 'Carrier',  '24ACC636A003','CAR-AC36-003',  '2019-05-10'),
-(4, 7, 'Sony',     'XR-65X90K',   'SNY-65X9-004',  '2022-11-30'),
-(5, 5, 'Whirlpool','WMH53521HZ',  'WPL-WMH5-005',  '2020-01-08');
-
-INSERT INTO inventory (company_id, sku, name, category, brand, unit_cost, sell_price, quantity_on_hand, reorder_level, supplier) VALUES
-(1,'REF-COMP-001','Refrigerator Compressor (Universal)','Refrigerator','Generic',  85.00, 145.00, 8,  3, 'Parts Direct Inc.'),
-(1,'REF-THST-002','Thermostat Control Board',           'Refrigerator','Samsung',  55.00,  95.00, 12, 5, 'Samsung Parts'),
-(1,'WM-DRUM-003', 'Washing Machine Drum Bearing Kit',   'Washing Machine','LG',   28.00,  52.00, 6,  3, 'LG Parts USA'),
-(1,'WM-PUMP-004', 'Drain Pump Assembly',                'Washing Machine','Generic',18.00, 38.00, 10, 4, 'Parts Direct Inc.'),
-(1,'AC-FILT-005', 'AC Filter (16x20x1)',                'Air Conditioner','Generic', 5.00, 14.00, 25, 10,'HVAC Supply Co.'),
-(1,'AC-CAPAC-006','AC Capacitor (45/5 MFD)',            'Air Conditioner','Generic',12.00,  28.00, 15, 5,'HVAC Supply Co.'),
-(1,'TV-BOARD-007','LED TV Main Board (Universal 43")',  'Television','Generic',     42.00,  80.00, 4,  2,'TV Parts World'),
-(1,'LAB-HOUR-008','Labor (per hour)',                   'Labor','',                  0.00,  85.00, 999,0,''),
-(1,'SVC-DIAG-009','Diagnostic Fee',                     'Service','',                0.00,  65.00, 999,0,'');
-
-INSERT INTO work_orders (order_number, company_id, customer_id, appliance_id, technician_id, status_id, problem_description, diagnosis, labor_cost, parts_cost, total_cost, intake_date, priority, created_by) VALUES
-('WO-2024-0001', 1, 1, 1, 1, 5, 'Refrigerator not cooling properly. Ice maker also stopped working.',
- 'Compressor worn. Fan motor also needs replacement.', 170.00, 145.00, 315.00, '2024-06-01', 'high', 1),
-('WO-2024-0002', 1, 2, 2, 1, 3, 'Washing machine making loud banging noise during spin cycle.',
- 'Drum bearing worn out. Will need bearing kit and drum seal.', 85.00, 52.00, 137.00, '2024-06-05', 'normal', 1),
-('WO-2024-0003', 1, 3, 3, 2, 4, 'AC unit blowing warm air. Runs but no cooling.',
- 'Capacitor failed. Refrigerant may also be low.', 85.00, 28.00, 113.00, '2024-06-08', 'urgent', 1),
-('WO-2024-0004', 1, 4, 4, 3, 2, 'TV shows distorted picture. Random lines appearing.',
- 'Main board issue. Part ordered.', 85.00, 80.00, 165.00, '2024-06-10', 'normal', 1);
-
-INSERT INTO invoices (invoice_number, company_id, customer_id, work_order_id, status, issue_date, due_date, subtotal, tax_amount, total, amount_paid, amount_due, created_by) VALUES
-('INV-2024-0001', 1, 1, 1, 'paid',    '2024-06-03','2024-06-17', 315.00, 25.20, 340.20, 340.20, 0.00,   1),
-('INV-2024-0002', 1, 2, 2, 'sent',    '2024-06-06','2024-06-20', 137.00, 10.96, 147.96, 0.00,   147.96, 1),
-('INV-2024-0003', 1, 3, 3, 'partial', '2024-06-09','2024-06-23', 113.00,  9.04, 122.04, 65.00,  57.04,  1),
-('INV-2024-0004', 1, 4, 4, 'draft',   '2024-06-11','2024-06-25', 165.00, 13.20, 178.20, 0.00,   178.20, 1);
-
-INSERT INTO payments (invoice_id, company_id, payment_method, amount, reference_number, payment_date, created_by) VALUES
-(1, 1, 'credit_card', 340.20, 'TXN-8472936', '2024-06-03', 1),
-(3, 1, 'cash',         65.00, NULL,           '2024-06-09', 1);
+SET FOREIGN_KEY_CHECKS = 1;

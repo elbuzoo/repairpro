@@ -12,7 +12,63 @@ now that the mechanism is validated beyond appliance_repair alone.
 ## Current Task
 
 None. Same `REPAIRPRO-CONTINUE` #5 session, continued yet again: user
-asked to decide the Arabic-RTL scoping — flagged as "a bigger task" five
+asked to fix the `database/schema.sql` staleness — the last item on the
+open backlog, deferred/flagged across many sessions since it was first
+discovered stale (missing `companies.business_type`/`language`, per the
+earlier note in "Version Control"/"Database Changes").
+
+Found **two** schema.sql files: root `schema.sql` (495 lines) and
+`database/schema.sql` (437 lines) — genuinely different hand-written
+files, not copies of each other. Confirmed via repo-wide grep that only
+`database/schema.sql` is referenced anywhere real (`README.md`'s setup
+instructions); root `schema.sql` is unreferenced, matching the same
+"stale root-level duplicate, dead weight" pattern `CLAUDE.md` already
+documents for root `auth.js`/`invoices.js` — just not previously named as
+one. **Left root `schema.sql` untouched and flagged for the user to
+decide on separately** (deleting it wasn't asked for, and CLAUDE.md's
+existing convention is to leave root-level duplicates alone until
+explicitly told to clean them up).
+
+`database/schema.sql` itself was badly stale: missing the entire PHASE 4
+vertical-config schema, per-company `appliance_categories`/
+`repair_statuses` (its seed `INSERT`s used the old pre-multi-tenancy
+shape without `company_id` on those tables at all), the i18n `language`
+column, and more — a straight import of the old file would have produced
+a schema several major features behind reality.
+
+**Fix**: rather than hand-editing stale DDL (error-prone, and it would
+just drift again), wrote `backend/scripts/dump-schema.mjs` — a small,
+permanent, reusable utility (added `"db:dump-schema": "node
+scripts/dump-schema.mjs"` to `backend/package.json`) that connects to the
+real dev database and dumps a fresh `SHOW CREATE TABLE` for every table,
+stripping the live DB's incidentally-accumulated `AUTO_INCREMENT=N`
+counters (a fresh install shouldn't start IDs wherever this specific dev
+database happens to have left off) and adding a header explaining the
+file is DDL-only now (seed data lives in `backend/prisma/seed.js`, not
+duplicated here) and how to regenerate it after a future schema change.
+Ran it once against the real `repairpro` database — 16 tables, 379
+lines.
+
+**Verified the regenerated file is actually correct**, not just
+plausible: imported it into a scratch `repairpro_schema_verify` database
+(via a throwaway Node/mysql2 script, `multipleStatements: true`),
+confirmed all 16 tables created with zero import errors, then diffed
+every table's `SHOW CREATE TABLE` output against the real database's —
+**zero structural differences** (the only textual difference was MySQL
+redundantly printing an explicit `CHARACTER SET utf8mb4` on some columns
+in the freshly-imported copy, a cosmetic artifact of session-level
+charset defaults at CREATE-TABLE time, not a real schema difference).
+Dropped the scratch database afterward.
+
+Updated `README.md` (the schema.sql tree comment, and split the "Database"
+setup step into "create schema" + "seed demo data via `npm run
+prisma:seed`" now that they're no longer one step) and `CLAUDE.md`'s
+repo-layout note to describe the fix, the new `dump-schema.mjs` script,
+and the root-`schema.sql` flag. Reran the full test suite afterward
+(unrelated to this change, but cheap insurance): 90/90 still passing.
+
+Before that: user asked to decide the Arabic-RTL scoping — flagged as "a
+bigger task" five
 separate times across sessions (German/eleventh, Turkish/nineteenth,
 Thai/twentieth, Hindi/twenty-first additions all passed it over) without
 ever actually being scoped.
@@ -2693,6 +2749,15 @@ the port, not the task status or log banner alone.
     27). Committed as `a17ac6d` (scoping decision) and `366eebb`
     (implementation), both pushed. Remaining open items: `schema.sql`
     staleness, Greek/Filipino/other languages.
+18. ~~Fix the `database/schema.sql` staleness~~ **Done this session** —
+    regenerated it from a live `SHOW CREATE TABLE` dump via a new
+    `backend/scripts/dump-schema.mjs` (`npm run db:dump-schema`),
+    round-trip verified against a scratch DB (zero structural
+    differences). Updated `README.md`/`CLAUDE.md` accordingly. Root-level
+    `schema.sql` (unreferenced, separately stale) was deliberately left
+    untouched and flagged for the user to decide on. Not yet committed —
+    ask before committing/pushing. Remaining open items: Greek/Filipino/
+    other languages, or whether to delete the stale root `schema.sql`.
 
 ## Resume Keyword
 
