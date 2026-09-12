@@ -50,7 +50,8 @@ raced to bind it. Fixed by deriving a per-process port in `testApp.js`
 (`3900 + process.pid % 100`) instead of a fixed one. Verified with three
 consecutive `npm test` runs, all 40/40 passing with no flakiness.
 Documented in `CLAUDE.md`'s "Testing" section (port note) so a third
-test file doesn't reintroduce the same collision.
+test file doesn't reintroduce the same collision. Committed (`999ec6a`)
+and pushed at user's request — see "Version Control".
 
 Before that: after the technician-gating fix, user asked what's next to
 "finish the project."
@@ -2450,8 +2451,8 @@ the port, not the task status or log banner alone.
     not-built list)~~ **Done this session**, same continuation —
     `backend/tests/auth-permissions.test.js`, 22/22 passing, no bugs found.
     Also fixed a real cross-process port collision in the test
-    infrastructure itself (see "Current Task"). Not yet committed — ask
-    before committing/pushing. Remaining scoped-but-not-built: work-order
+    infrastructure itself (see "Current Task"). Committed (`999ec6a`) and
+    pushed. Remaining scoped-but-not-built: work-order
     lifecycle tests, per-vertical signup-seeding tests, i18n key-parity
     check. Other remaining open items unchanged: `schema.sql` staleness,
     Arabic-RTL, Greek/Filipino/other languages.
@@ -2563,5 +2564,5 @@ machine needs those one-time setup steps before `npm test` will pass (see
 Same `REPAIRPRO-CONTINUE` #5 session, continued: the auth/permissions
 suite (`backend/tests/auth-permissions.test.js`), the `testApp.js`
 extensions, and the per-process-port fix to `backend/package.json`'s
-`test` script are **not yet committed** as of writing this note — ask
-before committing/pushing.
+`test` script were committed as `999ec6a` and pushed at the user's
+request.
