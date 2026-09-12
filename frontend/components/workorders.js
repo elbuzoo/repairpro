@@ -29,6 +29,8 @@ export async function render(container) {
     }
 
     const orders = data.data || [];
+    const showTechnicians = !enabledModules || enabledModules.includes('technicians');
+    const colCount = showTechnicians ? 9 : 8;
 
     container.innerHTML = `
       <div class="page-header">
@@ -63,7 +65,7 @@ export async function render(container) {
                 <th>${t('common.orderNumber')}</th>
                 <th>${t('workOrders.customerHeader')}</th>
                 <th>${t('workOrders.applianceHeader')}</th>
-                <th>${t('workOrders.technicianHeader')}</th>
+                ${showTechnicians ? `<th>${t('workOrders.technicianHeader')}</th>` : ''}
                 <th>${t('workOrders.priorityHeader')}</th>
                 <th>${t('common.status')}</th>
                 <th>${t('workOrders.dateHeader')}</th>
@@ -73,7 +75,7 @@ export async function render(container) {
             </thead>
             <tbody>
               ${orders.length === 0
-                ? `<tr><td colspan="9"><div class="empty-state">
+                ? `<tr><td colspan="${colCount}"><div class="empty-state">
                     <div class="empty-state-icon">🔧</div>
                     <h3>${t('workOrders.emptyTitle')}</h3>
                     <p>${t('workOrders.emptyDesc')}</p>
@@ -89,7 +91,7 @@ export async function render(container) {
                       ${wo.appliance_brand ? `${wo.appliance_brand} ${wo.appliance_model || ''}` : '—'}
                       ${wo.appliance_category ? `<div style="font-size:11px;color:var(--gray-400);">${wo.appliance_category}</div>` : ''}
                     </td>
-                    <td style="color:var(--gray-600);">${wo.technician_name || '—'}</td>
+                    ${showTechnicians ? `<td style="color:var(--gray-600);">${wo.technician_name || '—'}</td>` : ''}
                     <td>${priorityBadge(wo.priority)}</td>
                     <td>${statusBadge(wo.status_key)}</td>
                     <td style="color:var(--gray-500);">${formatDate(wo.intake_date)}</td>
@@ -151,13 +153,14 @@ export async function render(container) {
               ${categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
             </select>
           </div>` : ''}
+          ${(!enabledModules || enabledModules.includes('technicians')) ? `
           <div class="form-group">
             <label class="form-label">${terms.technician}</label>
             <select class="form-select" id="nw-tech">
               <option value="">${t('common.unassigned')}</option>
               ${technicians.map(tc => `<option value="${tc.id}">${tc.first_name} ${tc.last_name}</option>`).join('')}
             </select>
-          </div>
+          </div>` : ''}
           <div class="form-group">
             <label class="form-label">${t('workOrders.priorityHeader')}</label>
             <select class="form-select" id="nw-priority">
@@ -229,7 +232,7 @@ export async function render(container) {
             method: 'POST',
             body: JSON.stringify({
               customer_id:          customerId,
-              technician_id:        body.querySelector('#nw-tech').value || null,
+              technician_id:        body.querySelector('#nw-tech')?.value || null,
               appliance_id:         applianceId,
               problem_description:  problem,
               priority:             body.querySelector('#nw-priority').value,
@@ -301,13 +304,14 @@ export async function render(container) {
 
         <!-- Cost + Technician -->
         <div class="form-grid-3" style="margin-bottom:16px;">
+          ${(!enabledModules || enabledModules.includes('technicians')) ? `
           <div class="form-group">
             <label class="form-label">${terms.technician}</label>
             <select class="form-select" id="wo-tech">
               <option value="">${t('common.unassigned')}</option>
               ${technicians.map(tc => `<option value="${tc.id}" ${wo.technician_id==tc.id?'selected':''}>${tc.first_name} ${tc.last_name}</option>`).join('')}
             </select>
-          </div>
+          </div>` : ''}
           <div class="form-group">
             <label class="form-label">${t('workOrders.laborCost')}</label>
             <input class="form-input" type="number" id="wo-labor" value="${wo.labor_cost}" step="0.01" min="0">
@@ -395,7 +399,7 @@ export async function render(container) {
           await api(`/work-orders/${woId}`, {
             method: 'PUT',
             body: JSON.stringify({
-              technician_id:  body.querySelector('#wo-tech').value || null,
+              technician_id:  body.querySelector('#wo-tech')?.value || null,
               status_id:      body.querySelector('#wo-status').value,
               diagnosis:      body.querySelector('#wo-diagnosis').value.trim(),
               labor_cost:     parseFloat(body.querySelector('#wo-labor').value) || 0,

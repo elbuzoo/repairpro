@@ -11,8 +11,58 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Same `REPAIRPRO-CONTINUE` #4 session, continued a fifth time: user
-asked to "add another language" yet again. Added a **twenty-fifth
+None. New session (`REPAIRPRO-CONTINUE` #5). Presented the open backlog
+(Arabic-RTL, technician-field module gating, `schema.sql` staleness,
+another language) and user picked **technician-field module gating** —
+the item flagged since the Freelancer vertical was added.
+
+Fixed `frontend/components/workorders.js`: the Technician dropdown (New
+Work Order/Project modal and the Work Order detail modal) and the list
+table's Technician column/header are now gated behind
+`(!enabledModules || enabledModules.includes('technicians'))`, matching
+the existing `appliances` gating pattern. The list table's empty-state
+`colspan` is now computed (`8` vs `9`) instead of hardcoded so it still
+spans correctly with the column hidden. Both save handlers
+(`#nw-tech`/`#wo-tech` reads) now use `?.value || null` instead of
+`.value || null` so they don't throw when the field isn't rendered.
+Backend (`backend/routes/workOrders.js`) already verified `technician_id`
+against `company_id` before use (from the 2026-08 tenant-isolation sweep),
+so no backend change was needed — this was purely a frontend gating gap.
+
+**Live-verified**: since every registered vertical currently keeps
+`technicians` enabled, temporarily removed it from
+`backend/config/verticals/contractor.js`'s `enabledModules` for this
+session only (reverted immediately after, confirmed via `git diff` showing
+no pending change), signed up a real test company (id 37, "Test Solo QA",
+business_type=contractor) via direct API, then via Claude-in-Chrome:
+confirmed the Projects list has no Technician column (8 columns, correct
+empty/populated colspan), the New Project modal has no Subcontractor
+field, created a real project through the actual UI (customer created via
+API first) with no save-handler crash, opened the detail modal (also no
+Subcontractor field) and saved changes successfully. Zero console errors.
+Then logged into the real demo company (id 1, appliance_repair, which
+keeps `technicians` enabled) and confirmed zero regression — Technician
+column and New Work Order modal's Technician field both render exactly as
+before. Test company 37 (plus its one customer and one work order) was
+deleted afterward via an explicit dependency-order script
+(`repair_notes` → `work_orders` → `customers` → `companies`, since
+`work_orders.customer_id` is `ON DELETE RESTRICT` not `CASCADE` — the
+direct `companies` delete used for prior test companies failed with an
+FK error until notes/work orders/customers were removed first). User
+confirmed the deletion first. Verified `companies` contains only id 1
+again afterward.
+
+**Session note**: the dev server background task was killed mid-session
+by the harness (system-reported low memory) after live verification was
+already complete; DB cleanup afterward was done via a direct Node/mysql2
+script reading `backend/.env`, not through the running app.
+
+Not yet committed as of the end of this session — ask before
+committing/pushing, per house rule.
+
+Before that: same `REPAIRPRO-CONTINUE` #4 session, continued a fifth
+time: user asked to "add another language" yet again. Added a
+**twenty-fifth
 language, Romanian** (`frontend/i18n/ro.json`, locale code `ro`) — the
 20th distinct language, a second round-number milestone. Picked from a
 fresh short list presented (Romanian/Greek/Filipino/Arabic-RTL — Romanian
@@ -1779,21 +1829,17 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
   Rivera/James Thompson/Maria Santos) now renders all three cards with their
   specialization badges correctly, with zero console errors (previously this
   page could not load at all).
-- **New, not-yet-fixed gap surfaced while building the Freelancer vertical
-  (`REPAIRPRO-CONTINUE` #3 session):** `frontend/components/workorders.js`'s
-  Technician dropdown (New Work Order/Project modal) and table column are
-  not gated behind `enabledModules.includes('technicians')` — every vertical
-  sees them regardless, sourced from an unconditional `api('/technicians')`
-  call. Harmless today because every registered vertical (including
-  Freelancer, which left `technicians` enabled specifically to avoid this)
-  keeps that module on, so it's never been exercised with the module off.
-  Same bug shape as the appliance sub-flow gap that PHASE 5 already fixed
-  (`enabledModules.includes('appliances')` gating on Category/Brand/Model) —
-  fixing this the same way (gating the Technician field/column, guarding the
-  save-handler's `#nw-tech`/`#wo-tech` reads with `?.`) would be a small,
-  well-precedented change if a future vertical needs a genuinely solo/no-staff
-  mode. Not fixed this session — flagged rather than silently left, per the
-  same discipline used for the original appliance gap.
+- **RESOLVED (`REPAIRPRO-CONTINUE` #5 session):** the gap surfaced while
+  building the Freelancer vertical (`frontend/components/workorders.js`'s
+  Technician dropdown/table column not gated behind
+  `enabledModules.includes('technicians')`) is now fixed the same way the
+  appliance sub-flow gap was — see "Current Task" for the full fix and live
+  verification (temporarily disabling `technicians` on a test vertical,
+  confirming the column/field hide with zero console errors, confirming
+  zero regression on the real demo company where it stays enabled). Every
+  registered vertical still keeps `technicians` enabled, so this fix has no
+  effect on current behavior — it only removes the trap for a future
+  solo/no-staff vertical.
 - **Tooling note for future sessions:** Claude-in-Chrome wasn't connected
   this session (it was in an earlier one, per that session's notes, but
   connection state doesn't persist across sessions). Since PHASE 6 i18n
@@ -2270,6 +2316,13 @@ the port, not the task status or log banner alone.
     rather than deferring again if another language session comes up),
     Greek/Filipino (presented but not picked this round), or
     security/tests hardening.
+11. ~~Generalize the technician-field module gate (item 7)~~ **Done this
+    session** (`REPAIRPRO-CONTINUE` #5) — `workorders.js`'s Technician
+    column/field now gated behind `enabledModules.includes('technicians')`,
+    live-verified with zero regression. See "Current Task"/"Known Issues".
+    Not yet committed — ask before committing/pushing. Remaining open items:
+    `schema.sql` staleness, Arabic-RTL (flagged four times now), Greek/
+    Filipino/other languages, or security/tests hardening.
 
 ## Resume Keyword
 
@@ -2356,3 +2409,11 @@ committed as `a6a79ab` (plus a follow-up state-doc-only fix as
 `124dfa6`) and pushed at the user's request. The **twenty-fifth-language
 (Romanian) addition** (`frontend/i18n/ro.json` + the same pattern) was
 committed as `8c41c2b` and pushed at the user's request.
+
+**`REPAIRPRO-CONTINUE` #5 session:** the technician-field module-gating fix
+(`frontend/components/workorders.js`) is done and live-verified but **not
+yet committed** as of the end of this session — ask before committing/
+pushing, per house rule. No other files carry pending changes;
+`backend/config/verticals/contractor.js`'s temporary test edit was reverted
+in place before this note was written (confirmed via `git diff` showing
+no output).
