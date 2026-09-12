@@ -12,8 +12,41 @@ now that the mechanism is validated beyond appliance_repair alone.
 ## Current Task
 
 None. Same `REPAIRPRO-CONTINUE` #5 session, continued yet again: user
-asked to build the per-vertical signup-seeding test suite (suite #4 from
-the scoped plan) next.
+asked to build the i18n key-parity check (suite #5, the last item on the
+originally scoped test plan) next.
+
+Added `backend/tests/i18n-key-parity.test.js` — 26 tests, pure static
+analysis (no HTTP, no DB, doesn't use `testApp.js` at all). Core check:
+every `frontend/i18n/*.json` file (20 total: `en.json` + 19 others) has
+**exactly** the same flattened dot-path key set as `en.json` — both
+missing keys and orphaned/stale ones fail the test. This matters because
+`t()`'s fallback behavior (`frontend/app.js`'s `resolveKey`/`t()`) means a
+locale silently missing a key never shows up as a visible bug — it just
+quietly renders English in that one spot — so this had no way to be
+caught by all the manual live-browser verification every prior language
+session did.
+
+Also added a second check group: the "list of supported languages" is
+independently maintained in five places (`app.js`'s `SUPPORTED_LOCALES`,
+`auth.js`'s and `settings.js`'s `ALLOWED_LANGUAGES`, `index.html`'s signup
+dropdown, `components/settings.js`'s Display Language dropdown) plus each
+dictionary's own `auth.languages` sub-object — every one of those was
+hand-edited once per language across ~20 sessions, a real drift risk.
+Extracted each list via regex from the actual source files (not
+hand-copied expected values) and asserted they all agree with each other
+and with the real set of `.json` files present.
+
+All 26 pass on first run, no bugs found — confirms 20 sessions of manual
+"add a language" work never actually drifted. **89/89 across all five
+suites together, repeated `npm test` runs clean.** This completes suites
+#1–5, the entirety of the originally scoped test-hardening plan (see
+`CLAUDE.md`'s "Testing" section for the full index). Further test
+coverage (reports/dashboard aggregation, settings routes, etc.) is not
+currently scoped. Not yet committed as of writing this note — ask before
+committing/pushing.
+
+Before that: user asked to build the per-vertical signup-seeding test
+suite (suite #4 from the scoped plan) next.
 
 Added `backend/tests/vertical-signup-seeding.test.js` — 9 tests: one
 parametrized test looping over every entry in `TARGET_BUSINESS_TYPES`
@@ -2539,6 +2572,16 @@ the port, not the task status or log banner alone.
     scoped-but-not-built: i18n key-parity check. Other remaining open items
     unchanged: `schema.sql` staleness, Arabic-RTL, Greek/Filipino/other
     languages.
+16. ~~Build the i18n key-parity check (item 15's last scoped-but-not-built
+    item)~~ **Done this session**, same continuation —
+    `backend/tests/i18n-key-parity.test.js`, 26/26 passing, no bugs found.
+    **This completes the entire originally-scoped test plan (suites
+    #1–5)** — 89/89 passing across all five suites. Not yet committed —
+    ask before committing/pushing. No further testing work is scoped;
+    remaining open items are the pre-existing backlog: `schema.sql`
+    staleness, Arabic-RTL (flagged five times now), Greek/Filipino/other
+    languages, or picking a new area of the app to test if more
+    test-hardening is wanted.
 
 ## Resume Keyword
 
