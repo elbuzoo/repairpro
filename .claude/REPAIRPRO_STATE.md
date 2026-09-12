@@ -11,7 +11,72 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. New session (`REPAIRPRO-CONTINUE` #5). Presented the open backlog
+None. Same `REPAIRPRO-CONTINUE` #5 session, continued: after the
+technician-gating fix, user asked what's next to "finish the project."
+Recommended PHASE 8/9 security/test hardening over more languages/Arabic/
+schema.sql (no automated tests existed at all — every regression check
+across ~30 sessions relied on manual live-browser verification). User
+agreed, asked to scope it, then said to start with suite #1 (cross-tenant
+isolation) only.
+
+**Built the test infrastructure from scratch** (none existed):
+- Framework: Node's built-in `node:test` + `node:assert/strict` — zero new
+  dependencies, matching the project's dependency discipline. Added
+  `"test": "node --test tests/<file>.test.js"`-style invocation; note
+  passing a bare directory to `--test` did not work in this environment
+  (`Cannot find module '...\\tests'`), so `backend/package.json`'s `test`
+  script and future test files should be invoked explicitly, not via
+  directory auto-discovery. This is now documented in `CLAUDE.md`.
+- Dedicated `repairpro_test` MySQL database (user's explicit choice over
+  reusing the dev DB) — created it, pushed the Prisma schema
+  (`DATABASE_URL=.../repairpro_test npx prisma db push`), then ran
+  `backend/prisma/seed.js` against it (needed for the global `roles` rows
+  signup requires; rest of the seed data is harmless baseline, unused by
+  the tests).
+- `backend/tests/helpers/testApp.js` — forces `DB_NAME=repairpro_test` and
+  a dedicated `PORT` before dynamically importing the real `server.js`
+  (so tests exercise actual route code over real HTTP, not a mock), polls
+  until the server responds instead of assuming `app.listen`'s callback
+  has fired, and exposes a small `api(method, path, {token, body})` fetch
+  helper plus `signupCompany()` for fixture setup.
+- `backend/tests/tenant-isolation.test.js` (suite #1) — two companies
+  (A/B) signed up once in a shared `before`; per-resource tests assert B's
+  token can never read/write/list A's rows across customers, technicians,
+  appliances, work orders, inventory, invoices, and payments, including
+  the specific FK-ownership and side-effect-write checks the CLAUDE.md
+  2026-08 audit had already fixed elsewhere (proving they haven't
+  regressed). A trailing `after` hook force-exits the process
+  (`server.js` has no exported handle to its HTTP listener or DB pool to
+  close cleanly, so the test runner would otherwise hang forever after the
+  suite finishes).
+
+**First run: 18 tests, 15 passed, 3 failed — and the failures were a
+real, currently-exploitable bug, not a test bug.** `backend/routes/
+invoices.js`'s `POST /` never verified `customer_id`/`work_order_id`
+belonged to the caller's company before using them (the one route file
+the 2026-08 audit missed) — a real cross-tenant PII leak: an attacker
+could create an invoice under their own company referencing another
+company's `customer_id`, then read that victim customer's name/email/
+phone/address through their own `GET /api/invoices/:id` or the PDF
+endpoint (the join has no company check on the customer row itself).
+Also found, same file: `PATCH /:id/status` and `DELETE /:id` didn't check
+`result.affectedRows`, returning a false-positive 200 for another
+company's invoice id (no actual cross-tenant mutation since the `UPDATE`
+itself was correctly scoped — a misleading response, not a leak).
+
+User asked to fix it immediately rather than commit red tests. Fixed
+`invoices.js` the same way `workOrders.js` already handles this: `POST /`
+now verifies `customer_id` and (if present) `work_order_id` against
+`req.user.company_id` before use (404 if not owned); `PATCH /:id/status`
+and `DELETE /:id` now check `affectedRows` and 404 if nothing matched.
+Reran the suite: **18/18 passing.** Documented both the addendum finding
+and the new testing setup in `CLAUDE.md` (see "2026-09 addendum" under
+the tenant-isolation section, and the rewritten "Testing" section).
+
+Not yet committed as of writing this note — ask before committing/
+pushing, per house rule.
+
+Before that: presented the open backlog
 (Arabic-RTL, technician-field module gating, `schema.sql` staleness,
 another language) and user picked **technician-field module gating** —
 the item flagged since the Freelancer vertical was added.
@@ -1780,6 +1845,14 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 
 ## Known Issues
 
+- **RESOLVED (`REPAIRPRO-CONTINUE` #5 session, found and fixed same session
+  via the new tenant-isolation test suite):** `invoices.js POST /` didn't
+  verify `customer_id`/`work_order_id` against the caller's company before
+  use — a real cross-tenant PII leak (missed by the original 2026-08 audit).
+  `PATCH /:id/status` and `DELETE /:id` also didn't check `affectedRows`
+  (false-positive 200 for a foreign invoice id, no actual leak). Both fixed;
+  see "Current Task" and `CLAUDE.md`'s 2026-09 addendum for full detail. All
+  18 tests in `backend/tests/tenant-isolation.test.js` pass.
 - See "Gaps found" above (items 4–6). None are security bugs — they're missing
   functionality relative to the SaaS vision. Items 1, 2, and 3 (no onboarding
   seeding, global categories/statuses, no vertical-configuration mechanism) are
@@ -2322,6 +2395,17 @@ the port, not the task status or log banner alone.
     See "Current Task"/"Known Issues"/"Version Control". Remaining open
     items: `schema.sql` staleness, Arabic-RTL (flagged four times now),
     Greek/Filipino/other languages, or security/tests hardening.
+12. ~~Start PHASE 8/9 security/test hardening~~ **Started this session**
+    (`REPAIRPRO-CONTINUE` #5, same continuation): built the first automated
+    test suite this project has ever had (`node:test`, dedicated
+    `repairpro_test` DB) — cross-tenant isolation (suite #1), 18/18 passing.
+    Found and fixed a real cross-tenant PII leak in `invoices.js` along the
+    way (see "Known Issues"). Not yet committed — ask before committing/
+    pushing. Scoped-but-not-built: auth/permissions tests, work-order
+    lifecycle tests, per-vertical signup-seeding tests, i18n key-parity
+    check (see `CLAUDE.md`'s "Testing" section for the full scope). Other
+    remaining open items unchanged: `schema.sql` staleness, Arabic-RTL,
+    Greek/Filipino/other languages.
 
 ## Resume Keyword
 
@@ -2415,3 +2499,14 @@ to `origin/master` at the user's request.
 `backend/config/verticals/contractor.js`'s temporary test edit was reverted
 in place before committing (confirmed via `git diff` showing no output),
 so it carries no changes in this commit.
+
+Same `REPAIRPRO-CONTINUE` #5 session, continued: the new test
+infrastructure (`backend/tests/`, `backend/package.json`'s `test` script)
+and the `invoices.js` tenant-isolation fix it found are **not yet
+committed** as of writing this note — ask before committing/pushing. Note
+for anyone reproducing this locally: the `repairpro_test` MySQL database
+this suite depends on is local-only infrastructure (created directly in
+MySQL, schema pushed via Prisma, seeded via `prisma/seed.js`) — it is not
+recreated by cloning the repo or running `npm install`, so a fresh
+machine needs those one-time setup steps before `npm test` will pass (see
+`CLAUDE.md`'s "Testing" section).

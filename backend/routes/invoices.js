@@ -57,6 +57,20 @@ router.post('/', requirePermission('invoices', 'rw'), async (req, res, next) => 
       return res.status(400).json({ error: 'Customer and at least one line item are required.' });
     }
 
+    const [customerRows] = await query(
+      'SELECT id FROM customers WHERE id = ? AND company_id = ?',
+      [customer_id, req.user.company_id]
+    );
+    if (!customerRows.length) return res.status(404).json({ error: 'Customer not found.' });
+
+    if (work_order_id) {
+      const [workOrderRows] = await query(
+        'SELECT id FROM work_orders WHERE id = ? AND company_id = ?',
+        [work_order_id, req.user.company_id]
+      );
+      if (!workOrderRows.length) return res.status(404).json({ error: 'Work order not found.' });
+    }
+
     // Invoice number
     const year = new Date().getFullYear();
     const [cntRows] = await query(
@@ -140,8 +154,9 @@ router.get('/:id', requirePermission('invoices', 'r'), async (req, res, next) =>
 router.patch('/:id/status', requirePermission('invoices', 'rw'), async (req, res, next) => {
   try {
     const { status } = req.body;
-    await query('UPDATE invoices SET status = ? WHERE id = ? AND company_id = ?',
+    const [result] = await query('UPDATE invoices SET status = ? WHERE id = ? AND company_id = ?',
       [status, req.params.id, req.user.company_id]);
+    if (!result.affectedRows) return res.status(404).json({ error: 'Invoice not found.' });
     res.json({ message: 'Invoice status updated.' });
   } catch (err) { next(err); }
 });
@@ -149,8 +164,9 @@ router.patch('/:id/status', requirePermission('invoices', 'rw'), async (req, res
 // ── Delete invoice ─────────────────────────────────────────────────────────────
 router.delete('/:id', requirePermission('invoices', 'rw'), async (req, res, next) => {
   try {
-    await query('UPDATE invoices SET status = "void" WHERE id = ? AND company_id = ?',
+    const [result] = await query('UPDATE invoices SET status = "void" WHERE id = ? AND company_id = ?',
       [req.params.id, req.user.company_id]);
+    if (!result.affectedRows) return res.status(404).json({ error: 'Invoice not found.' });
     res.json({ message: 'Invoice voided.' });
   } catch (err) { next(err); }
 });
