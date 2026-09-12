@@ -12,9 +12,21 @@ now that the mechanism is validated beyond appliance_repair alone.
 ## Current Task
 
 None. Same `REPAIRPRO-CONTINUE` #5 session, continued yet again: user
-asked to fix the `database/schema.sql` staleness — the last item on the
-open backlog, deferred/flagged across many sessions since it was first
-discovered stale (missing `companies.business_type`/`language`, per the
+asked to delete the root `schema.sql` — the item this session flagged
+rather than silently deleting during the `database/schema.sql` fix.
+
+Re-confirmed via a fresh repo-wide grep (excluding `database/schema.sql`
+and the state file's own history) that root `schema.sql` is genuinely
+unreferenced anywhere — the one README hit is the tree-diagram line for
+`database/schema.sql`, a different path. Deleted it (`git rm schema.sql`).
+Updated `CLAUDE.md`'s `database/schema.sql` note to record the deletion
+instead of "flagged, not touched." Reran the full test suite as cheap
+insurance (unrelated to this change): 90/90 still passing.
+
+Before that: user asked to fix the `database/schema.sql` staleness — the
+last item on the open backlog, deferred/flagged across many sessions
+since it was first discovered stale (missing
+`companies.business_type`/`language`, per the
 earlier note in "Version Control"/"Database Changes").
 
 Found **two** schema.sql files: root `schema.sql` (495 lines) and
@@ -2756,8 +2768,11 @@ the port, not the task status or log banner alone.
     differences). Updated `README.md`/`CLAUDE.md` accordingly. Root-level
     `schema.sql` (unreferenced, separately stale) was deliberately left
     untouched and flagged for the user to decide on. Committed
-    (`50f2320`) and pushed. Remaining open items: Greek/Filipino/other
-    languages, or whether to delete the stale root `schema.sql`.
+    (`50f2320`) and pushed.
+19. ~~Delete the stale root `schema.sql`~~ **Done this session** —
+    re-confirmed unreferenced, deleted (`git rm`), `CLAUDE.md` updated to
+    match. Not yet committed — ask before committing/pushing. Remaining
+    open items: Greek/Filipino/other languages.
 
 ## Resume Keyword
 
