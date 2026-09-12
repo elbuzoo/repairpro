@@ -11,8 +11,49 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Same `REPAIRPRO-CONTINUE` #5 session, continued: after the
-technician-gating fix, user asked what's next to "finish the project."
+None. Same `REPAIRPRO-CONTINUE` #5 session, continued yet again: user
+asked to build the auth/permissions test suite (suite #2 from the scoped
+plan) next.
+
+Added `backend/tests/auth-permissions.test.js` — 22 tests covering login
+(success, wrong password, unknown email, missing fields), the
+`authenticate` middleware (no header, malformed header, garbage token,
+expired token, wrong-secret-signed token, deactivated user), `GET
+/api/auth/me`, the refresh/logout flow (valid refresh issues a working
+new access token, missing/garbage refresh token rejected, logout
+invalidates the stored refresh token hash so a stale refresh token stops
+working), `requirePermission` enforcement across all 5 seeded roles
+(admin's `{all:true}`/role-based bypass, then manager/technician/
+receptionist/accounting's actual per-resource `r`/`rw` permissions —
+e.g. technician can read but not write customers and has no invoices/
+technicians access at all), and a direct unit test (fake req/res, no
+HTTP) of `requireRole` — exported by `middleware/auth.js` but not
+currently wired into any route, cheap to verify directly so it doesn't
+silently rot. All 22 pass; no bugs found in this suite (unlike suite #1).
+
+Extended `backend/tests/helpers/testApp.js`: `signupCompany()` now also
+returns `userId`/`refreshToken`/`email`/`password`; added
+`createUserWithRole(company, roleName)` (there's no user-invite API in
+this app at all, so it inserts a user directly into the test DB under a
+seeded role, then logs in for real so the returned token is a genuine
+JWT exercising the actual login path) and `setUserActive(userId, bool)`;
+exported `JWT_SECRET`/`jwt` for forging expired/wrong-secret tokens in
+tests.
+
+**Found and fixed a real cross-suite bug in the test infrastructure
+itself, not the app**: running both test files together via `npm test`
+(`node --test tests/*.test.js`) intermittently failed with
+EADDRINUSE/ECONNREFUSED/ECONNRESET — `node --test` runs each test file in
+its own child process, and both files were hardcoding the same port
+(3910) for their own copy of the real `server.js`, so two processes
+raced to bind it. Fixed by deriving a per-process port in `testApp.js`
+(`3900 + process.pid % 100`) instead of a fixed one. Verified with three
+consecutive `npm test` runs, all 40/40 passing with no flakiness.
+Documented in `CLAUDE.md`'s "Testing" section (port note) so a third
+test file doesn't reintroduce the same collision.
+
+Before that: after the technician-gating fix, user asked what's next to
+"finish the project."
 Recommended PHASE 8/9 security/test hardening over more languages/Arabic/
 schema.sql (no automated tests existed at all — every regression check
 across ~30 sessions relied on manual live-browser verification). User
@@ -2405,6 +2446,15 @@ the port, not the task status or log banner alone.
     check (see `CLAUDE.md`'s "Testing" section for the full scope). Other
     remaining open items unchanged: `schema.sql` staleness, Arabic-RTL,
     Greek/Filipino/other languages.
+13. ~~Build the auth/permissions test suite (part of item 12's scoped-but-
+    not-built list)~~ **Done this session**, same continuation —
+    `backend/tests/auth-permissions.test.js`, 22/22 passing, no bugs found.
+    Also fixed a real cross-process port collision in the test
+    infrastructure itself (see "Current Task"). Not yet committed — ask
+    before committing/pushing. Remaining scoped-but-not-built: work-order
+    lifecycle tests, per-vertical signup-seeding tests, i18n key-parity
+    check. Other remaining open items unchanged: `schema.sql` staleness,
+    Arabic-RTL, Greek/Filipino/other languages.
 
 ## Resume Keyword
 
@@ -2509,3 +2559,9 @@ MySQL, schema pushed via Prisma, seeded via `prisma/seed.js`) — it is not
 recreated by cloning the repo or running `npm install`, so a fresh
 machine needs those one-time setup steps before `npm test` will pass (see
 `CLAUDE.md`'s "Testing" section).
+
+Same `REPAIRPRO-CONTINUE` #5 session, continued: the auth/permissions
+suite (`backend/tests/auth-permissions.test.js`), the `testApp.js`
+extensions, and the per-process-port fix to `backend/package.json`'s
+`test` script are **not yet committed** as of writing this note — ask
+before committing/pushing.

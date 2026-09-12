@@ -7,17 +7,31 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+import bcrypt from 'bcrypt';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 dotenv.config({ path: path.join(__dirname, '../../.env') });
 process.env.DB_NAME = 'repairpro_test';
-process.env.PORT = process.env.TEST_PORT || '3910';
 process.env.NODE_ENV = 'test';
+// PORT is deliberately NOT set here: `node --test` with multiple test files
+// runs each file in its own child process, and setting a single fixed port
+// at module-eval time caused real EADDRINUSE/ECONNREFUSED collisions when
+// two suites ran concurrently. boot() below derives a per-process port
+// instead (still overridable via TEST_PORT for a single manual run).
+
+// Imported after the env overrides above (but before server.js is ever
+// imported by boot()) so services/db.js's pool picks up DB_NAME=repairpro_test.
+const { query } = await import('../../services/db.js');
+const { JWT_SECRET } = await import('../../middleware/auth.js');
+const jwt = (await import('jsonwebtoken')).default;
+
+export { JWT_SECRET, jwt };
 
 let baseUrlPromise;
 
 async function boot() {
+  process.env.PORT = process.env.TEST_PORT || String(3900 + (process.pid % 100));
   await import('../../server.js');
   const baseUrl = `http://localhost:${process.env.PORT}`;
 
@@ -59,23 +73,72 @@ export async function api(method, urlPath, { token, body } = {}) {
 let signupCounter = 0;
 
 /**
- * Signs up a fresh company + admin user and returns { companyId, token }.
+ * Signs up a fresh company + admin user and returns
+ * { companyId, token, refreshToken, email, password, userId }.
  */
 export async function signupCompany(businessType = 'appliance_repair') {
   signupCounter += 1;
   const email = `tenant-test-${Date.now()}-${signupCounter}@example.com`;
+  const password = 'TestPass123!';
   const { status, data } = await api('POST', '/api/auth/signup', {
     body: {
       company_name: `Tenant Test Co ${signupCounter}`,
       first_name: 'Test',
       last_name: 'Admin',
       email,
-      password: 'TestPass123!',
+      password,
       business_type: businessType
     }
   });
   if (status !== 201) {
     throw new Error(`Signup failed (${status}): ${JSON.stringify(data)}`);
   }
-  return { companyId: data.user.companyId, token: data.accessToken };
+  return {
+    companyId: data.user.companyId,
+    userId: data.user.id,
+    token: data.accessToken,
+    refreshToken: data.refreshToken,
+    email,
+    password
+  };
+}
+
+/**
+ * Inserts a user directly into the test DB under `company` with a seeded
+ * role (there is no user-invite API in this app yet), then logs in for real
+ * so the returned token is a genuine, freshly-issued JWT exercising the
+ * actual login code path -- only user *creation* bypasses the (nonexistent)
+ * API.
+ */
+export async function createUserWithRole(company, roleName, password = 'TestPass123!') {
+  const [roleRows] = await query('SELECT id FROM roles WHERE name = ?', [roleName]);
+  if (!roleRows.length) throw new Error(`Role not seeded: ${roleName}`);
+
+  const email = `role-test-${roleName}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+  const passwordHash = await bcrypt.hash(password, 10);
+
+  const [result] = await query(
+    `INSERT INTO users (company_id, role_id, first_name, last_name, email, password_hash, is_active)
+     VALUES (?, ?, 'Role', 'Tester', ?, ?, 1)`,
+    [company.companyId, roleRows[0].id, email, passwordHash]
+  );
+
+  const login = await api('POST', '/api/auth/login', { body: { email, password } });
+  if (login.status !== 200) {
+    throw new Error(`Login failed for seeded ${roleName} user: ${JSON.stringify(login.data)}`);
+  }
+
+  return {
+    userId: result.insertId,
+    companyId: company.companyId,
+    role: roleName,
+    email,
+    password,
+    token: login.data.accessToken,
+    refreshToken: login.data.refreshToken
+  };
+}
+
+export async function setUserActive(userId, isActive) {
+  await query('UPDATE users SET is_active = ? WHERE id = ?', [isActive ? 1 : 0, userId]);
 }
