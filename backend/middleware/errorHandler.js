@@ -2,7 +2,7 @@
  * RepairPro - Global Error Handler
  */
 
-export function errorHandler(err, req, res, next) {
+export function errorHandler(err, req, res, _next) {
   console.error('[Error]', err.stack || err.message);
 
   // MySQL duplicate entry

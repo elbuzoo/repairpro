@@ -12,7 +12,7 @@ export async function render(container) {
     if (search)  params.append('search', search);
     if (lowStock) params.append('low_stock', 'true');
 
-    const { data: items } = await api(`/inventory?${params}`).catch(e => ({ data: [] }));
+    const { data: items } = await api(`/inventory?${params}`).catch(() => ({ data: [] }));
     const lowCount = items.filter(i => i.quantity_on_hand <= i.reorder_level).length;
 
     container.innerHTML = `

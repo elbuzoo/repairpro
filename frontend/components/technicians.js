@@ -1,13 +1,13 @@
 /**
  * RepairPro - Technicians View
  */
-import { api, formatCurrency, toast, openModal, closeModal, pluralTerm, terms, t } from '../app.js';
+import { api, toast, openModal, closeModal, pluralTerm, terms, t } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
 
   async function loadAndRender() {
-    const { data: techs } = await api('/technicians').catch(e => ({ data: [] }));
+    const { data: techs } = await api('/technicians').catch(() => ({ data: [] }));
 
     container.innerHTML = `
       <div class="page-header">

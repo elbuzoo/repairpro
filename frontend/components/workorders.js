@@ -224,7 +224,7 @@ export async function render(container) {
                 brand, model: body.querySelector('#nw-model').value.trim() })
             });
             applianceId = ap.id;
-          } catch (e) { /* non-fatal */ }
+          } catch { /* non-fatal */ }
         }
 
         try {

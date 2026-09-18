@@ -116,10 +116,9 @@ export async function render(container) {
   async function openNewInvoiceModal() {
     openModal(`${t('common.new')} ${terms.invoice}`, `<div class="loading-state"><div class="spinner"></div></div>`, { size: 'lg' });
     try {
-      const [{ data: customers }, { data: workOrders }, { data: inventory }] = await Promise.all([
+      const [{ data: customers }, { data: workOrders }] = await Promise.all([
         api('/customers?limit=200'),
-        api('/work-orders?limit=200'),
-        api('/inventory')
+        api('/work-orders?limit=200')
       ]);
 
       const today = new Date().toISOString().split('T')[0];

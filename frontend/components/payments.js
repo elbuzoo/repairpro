@@ -1,7 +1,7 @@
 /**
  * RepairPro - Payments View
  */
-import { api, formatCurrency, formatDate, toast, openModal, closeModal, pluralTerm, t } from '../app.js';
+import { api, formatCurrency, formatDate, pluralTerm, t } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;

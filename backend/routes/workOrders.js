@@ -4,7 +4,7 @@
 
 import { Router } from 'express';
 import { authenticate, requirePermission } from '../middleware/auth.js';
-import { query, transaction } from '../services/db.js';
+import { query } from '../services/db.js';
 
 const router = Router();
 router.use(authenticate);

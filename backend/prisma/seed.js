@@ -6,7 +6,7 @@ async function main() {
   console.log('🌱 Seeding database...');
 
   // 1. Company
-  const company = await prisma.company.upsert({
+  await prisma.company.upsert({
     where: { id: 1 },
     update: {},
     create: {
@@ -51,7 +51,7 @@ async function main() {
   console.log('✅ Roles seeded');
 
   // 3. Users (Password: Admin123!)
-  const adminUser = await prisma.user.upsert({
+  await prisma.user.upsert({
     where: { email: 'admin@repairpro.com' },
     update: {},
     create: {

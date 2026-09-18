@@ -12,7 +12,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 
-import { connectDB, pool } from './services/db.js';
+import { connectDB } from './services/db.js';
 import authRoutes        from './routes/auth.js';
 import customerRoutes    from './routes/customers.js';
 import technicianRoutes  from './routes/technicians.js';

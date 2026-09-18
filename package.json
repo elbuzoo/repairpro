@@ -12,6 +12,12 @@
     "prisma:generate": "npx prisma generate --schema=backend/prisma/schema.prisma",
     "prisma:push": "npx prisma db push --schema=backend/prisma/schema.prisma",
     "prisma:seed": "node backend/prisma/seed.js",
-    "postinstall": "npx prisma generate --schema=backend/prisma/schema.prisma"
+    "postinstall": "npx prisma generate --schema=backend/prisma/schema.prisma",
+    "lint": "eslint backend frontend eslint.config.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.10.0",
+    "globals": "^17.12.0"
   }
 }

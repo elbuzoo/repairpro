@@ -6,7 +6,7 @@ import { api, formatCurrency, t } from '../app.js';
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>${t('reports.loadingReports')}</p></div>`;
 
-  let [salesData, techData] = [null, null];
+  let salesData, techData;
   try {
     [salesData, techData] = await Promise.all([
       api('/reports/sales'),
