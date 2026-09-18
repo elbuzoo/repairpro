@@ -2988,3 +2988,11 @@ committed as `50f2320` and pushed at the user's request. Root-level
 Same `REPAIRPRO-CONTINUE` #5 session, continued: the root `schema.sql`
 deletion and the `CLAUDE.md` update recording it were committed as
 `1047351` and pushed at the user's request.
+
+`REPAIRPRO-CONTINUE` #6 session: the settings write-permission fix
+(`r`→`rw`), the `PUT /settings/company` fetch-then-merge fix for the
+`tax_rate` `NOT NULL` bug, the new `backend/tests/settings-reports.test.js`
+(suite #6), and the `CLAUDE.md` Testing-section update were committed as
+`644fbb0` and pushed at the user's request. The untracked
+`.claude/settings.json` (Claude Code plugin config) was deliberately left
+out of the commit at the user's choice.
