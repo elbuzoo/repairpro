@@ -92,6 +92,9 @@ router.get('/:id', requirePermission('customers', 'r'), async (req, res, next) =
 router.put('/:id', requirePermission('customers', 'rw'), async (req, res, next) => {
   try {
     const { first_name, last_name, email, phone, address, city, state, zip, notes } = req.body;
+    if (!first_name || !last_name) {
+      return res.status(400).json({ error: 'First and last name are required.' });
+    }
     await query(
       `UPDATE customers SET first_name=?, last_name=?, email=?, phone=?, address=?,
        city=?, state=?, zip=?, notes=? WHERE id=? AND company_id=?`,
