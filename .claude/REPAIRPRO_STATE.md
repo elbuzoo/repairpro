@@ -11,8 +11,61 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. This session (direct request, not triggered via `REPAIRPRO-CONTINUE`):
-user asked to fix lint errors.
+None. Same session, continued: after fixing lint (below), the state file's
+own "Next Recommended Action" item 21 flagged "picking a new area for suite
+#7 if more test-hardening is wanted." User asked to pick one, then build it.
+
+Surveyed the route files against suites #1–6's actual coverage:
+`invoices.js`/`payments.js` — the only routes in the app that touch money —
+had never gotten their own correctness suite, only the cross-company checks
+in `tenant-isolation.test.js` (suite #1). That file also has the strongest
+track record for hiding real bugs (the 2026-09 addendum's cross-tenant PII
+leak was found there). Picked **invoice + payment lifecycle** as suite #7
+over the alternatives (customers/technicians/appliances/inventory CRUD —
+lower risk, simpler logic, already indirectly exercised by other suites'
+fixture setup). Presented the pick with reasoning and a concrete scope
+before building; user confirmed.
+
+Built `backend/tests/invoice-payment-lifecycle.test.js` — 19 tests:
+- Creation validation: missing `customer_id`, empty `items` array (400); GET
+  of a non-existent invoice id (404).
+- Totals math: subtotal/tax/total with the default 8% tax and no discount;
+  a `fixed` discount applied before tax; a `percent` discount applied before
+  tax; a custom (including zero) `tax_rate` override.
+- Invoice numbering: sequential per-company `INV-<year>-NNNN`, plus the same
+  concurrency-regression shape as suite #3's work-order test (8 concurrent
+  creates for one company must never produce duplicate `invoice_number`s).
+  First run reproduced the exact same benign race as the work-order test —
+  a `COUNT(*)`-based race hits `invoices.@@unique([companyId,
+  invoiceNumber])` and gets mapped to `409` by `errorHandler.js`, not a
+  silent duplicate — confirmed this is the same already-understood pattern,
+  not a new bug.
+- Status transitions: `PATCH .../status`; `DELETE` (confirmed it voids
+  rather than removing the row); and a direct regression test for the
+  2026-09 `affectedRows` fix — `PATCH`/`DELETE` on a non-existent invoice id
+  must 404, not silently return 200.
+- Payments: rejects a payload missing `invoice_id`/`payment_method`/`amount`;
+  404 against a non-existent (but same-company) `invoice_id` (a gap
+  tenant-isolation's cross-company check didn't cover); a partial payment
+  sets `status: 'partial'` and reduces `amount_due`; paying the remaining
+  balance sets `status: 'paid'` and `amount_due: 0`; a payment exceeding the
+  remaining balance is rejected (400) and leaves the invoice untouched.
+- `GET /:id`/`GET /:id/pdf` smoke tests: items returned in `sort_order`,
+  customer name joined correctly; PDF endpoint returns `200`,
+  `content-type: application/pdf`, and a real `%PDF`-prefixed non-empty
+  body, both with and without a payment recorded (exercises the "PAYMENTS"
+  section of the PDF template, not just the empty-payments path).
+
+All 19 pass on first run (after fixing my own test's initial assumption
+about the concurrency shape, not an app bug — same lesson as suite #3).
+Full suite: **119/119 across all seven suites**, no regressions. Reran
+`npm run lint`: still clean (0 errors/0 warnings) with the new test file
+included. Documented suite #7 in `CLAUDE.md`'s "Testing" section (same
+format as suites #1–6) and updated the "further coverage not currently
+scoped" closing line to "#1–7."
+
+Before that: this session (direct request, not triggered via
+`REPAIRPRO-CONTINUE`): user asked to fix lint errors.
 
 No linter was configured anywhere in the repo — no `.eslintrc`/
 `eslint.config.js`, no `lint` script in either `package.json`, `eslint` not
@@ -2139,6 +2192,20 @@ user decision) a real, pre-existing, unrelated bug in
   the full breakdown. Committed (`df9da96`) and pushed at the user's
   request.
 
+- **Suite #7 built: `backend/tests/invoice-payment-lifecycle.test.js`, same
+  session, user-directed pick + build.** Covers `invoices.js`/`payments.js`
+  correctness (previously only cross-tenant-checked, not logic-checked):
+  creation validation, subtotal/discount/tax/total math for both discount
+  types, sequential `INV-<year>-NNNN` numbering with a concurrency
+  regression test (same benign DB-constraint-plus-409 pattern as suite #3,
+  no new bug), status transitions including a direct regression test for
+  the 2026-09 `affectedRows` fix, payment recording's balance/status
+  computation and overpayment rejection, and a PDF-generation smoke test.
+  19/19 passing, no app bugs found. Full suite: 119/119 across all seven
+  suites. `npm run lint` still clean with the new file. Documented in
+  `CLAUDE.md`'s "Testing" section. See "Current Task" for the full
+  breakdown.
+
 ## Tests Run
 
 Live, against the real MySQL database, with the server actually running
@@ -2930,6 +2997,13 @@ the port, not the task status or log banner alone.
     unchanged: Greek/Filipino/other languages, or picking a new area for
     suite #7 if more test-hardening is wanted. `npm run lint` should be
     kept clean going forward — run it after future changes.
+22. ~~Pick a new area for suite #7~~ **Done this session** — picked and
+    built invoice + payment lifecycle tests (`invoices.js`/`payments.js`
+    were the only routes touching money with no dedicated correctness
+    suite). 119/119 across all seven suites. Remaining open items:
+    Greek/Filipino/other languages, or picking a new area for suite #8 if
+    more test-hardening is wanted (customers/technicians/appliances/
+    inventory CRUD are the remaining untested-in-depth route files).
 
 ## Resume Keyword
 
@@ -3091,3 +3165,7 @@ errorHandler.js`, `backend/prisma/seed.js`, `backend/routes/workOrders.js`,
 reports,technicians,workorders}.js` were committed as `df9da96` and pushed
 to `origin/master` at the user's request. `.claude/settings.json` was again
 left untracked/out of the commit, same as the prior session's choice.
+
+Same session, continued: `backend/tests/invoice-payment-lifecycle.test.js`
+(suite #7) and the `CLAUDE.md` Testing-section update were committed as
+`7261c3a` and pushed at the user's request.
