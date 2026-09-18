@@ -23,7 +23,7 @@ router.get('/', requirePermission('technicians', 'r'), async (req, res, next) =>
   } catch (err) { next(err); }
 });
 
-router.post('/', requirePermission('technicians', 'r'), async (req, res, next) => {
+router.post('/', requirePermission('technicians', 'rw'), async (req, res, next) => {
   try {
     const { first_name, last_name, email, phone, specializations, commission_rate, notes } = req.body;
     if (!first_name || !last_name) return res.status(400).json({ error: 'Name required.' });
@@ -39,7 +39,7 @@ router.post('/', requirePermission('technicians', 'r'), async (req, res, next) =
   } catch (err) { next(err); }
 });
 
-router.put('/:id', requirePermission('technicians', 'r'), async (req, res, next) => {
+router.put('/:id', requirePermission('technicians', 'rw'), async (req, res, next) => {
   try {
     const { first_name, last_name, email, phone, specializations, commission_rate, notes } = req.body;
     await query(

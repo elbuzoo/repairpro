@@ -83,6 +83,14 @@ router.post('/:id/adjust', requirePermission('inventory', 'rw'), async (req, res
       [req.params.id, req.user.company_id]);
     if (!rows.length) return res.status(404).json({ error: 'Part not found.' });
 
+    if (work_order_id) {
+      const [workOrderRows] = await query(
+        'SELECT id FROM work_orders WHERE id = ? AND company_id = ?',
+        [work_order_id, req.user.company_id]
+      );
+      if (!workOrderRows.length) return res.status(404).json({ error: 'Work order not found.' });
+    }
+
     let newQty = rows[0].quantity_on_hand;
     if (movement_type === 'in')          newQty += qty;
     else if (movement_type === 'out')    newQty -= qty;
