@@ -11,7 +11,69 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Same session, continued: after fixing lint (below), the state file's
+None. Same session, continued: user asked to pick a new area for suite #8,
+then build it.
+
+Surveyed the four remaining route files with no dedicated correctness suite
+(`customers.js`, `technicians.js`, `appliances.js`, `inventory.js`) and
+found two real, live bugs while scoping, not just after building:
+1. `technicians.js`'s `POST /` and `PUT /:id` were gated with
+   `requirePermission('technicians', 'r')` (read-only) instead of `'rw'` —
+   the exact same bug shape suite #6 found in `settings.js`. Confirmed
+   exploitable: the seeded `manager` role has exactly `technicians:'r'`, so
+   a manager could actually create/edit technicians despite the permission
+   model saying they shouldn't be able to (`requirePermission` only checks
+   that *some* permission value exists for a `'r'`-gated route, not that
+   it's specifically read-only).
+2. `inventory.js`'s `POST /:id/adjust` never verified a client-supplied
+   `work_order_id` belonged to the caller's company before storing it on
+   `inventory_movements` — the same "unverified FK from the request body"
+   shape CLAUDE.md's multi-tenancy rules already document for
+   `workOrders.js`/`invoices.js`, just never ported to this route, and not
+   caught by `tenant-isolation.test.js` (suite #1).
+
+Picked **technician + inventory management** as suite #8 over `customers.js`
+(the CLAUDE.md-designated reference-pattern file, lower risk) and
+`appliances.js` (thin, gated via the `customers` resource, tightly coupled
+to customer ownership already exercised elsewhere) — bundling the two
+smaller files into one suite, same pattern as suite #6 bundling
+`settings.js`/`reports.js`. Presented the two findings and the proposed
+scope before building; user confirmed.
+
+Fixed both bugs first: `technicians.js`'s `POST`/`PUT` gates changed to
+`'rw'`; `inventory.js`'s `/:id/adjust` now runs a company-scoped
+`work_orders` existence check (mirroring `workOrders.js`'s own
+appliance/technician FK checks) before using `work_order_id`, 404 if not
+owned.
+
+Built `backend/tests/technician-inventory-management.test.js` — 16 tests:
+creation/update validation for both resources; a direct regression test
+for the `technicians:'r'` permission-gate bug (a `manager`-role token gets
+`403` on `POST`/`PUT` now, not `200`/`201`); job-count aggregation
+(`total_jobs`/`completed_jobs`/`active_jobs`); inventory `search`/`low_stock`
+filtering and creation defaults; `/:id/adjust`'s `in`/`out`/`adjustment`
+math and `movement_type`/quantity validation; and a direct regression test
+for the `work_order_id` FK bug (a cross-company work order id is now
+rejected with `404` and doesn't mutate the item, while the caller's own
+company's work order id is accepted).
+
+First run: 2 failures — both turned out to be my own test's wrong
+assumptions, not new app bugs (same lesson as suites #3 and #7): (a)
+`specializations` is a native MySQL `JSON` column, and mysql2 auto-parses
+it back into a real array before the route even touches it — the test's
+extra `JSON.parse()` on an already-parsed array is what threw, not the
+app; fixed by asserting the array directly. (b) `commission_rate` is
+stored as a *fraction* (`0.15` for 15%, matching the frontend's `/100`
+conversion before it POSTs), not a raw percentage — the test's `15` blew
+past the column's `Decimal(5,4)` range; fixed by using `0.15`. After
+fixing the test, both regression tests for the real app bugs (the
+permission gate and the FK check) passed cleanly against the now-fixed
+route code. All 16 pass. Full suite: **135/135 across all eight suites**,
+no regressions. Reran `npm run lint`: still clean. Documented suite #8 in
+`CLAUDE.md`'s "Testing" section (same format as prior suites) and updated
+the "further coverage not currently scoped" line to "#1–8."
+
+Before that: after fixing lint (below), the state file's
 own "Next Recommended Action" item 21 flagged "picking a new area for suite
 #7 if more test-hardening is wanted." User asked to pick one, then build it.
 
@@ -2206,6 +2268,20 @@ user decision) a real, pre-existing, unrelated bug in
   `CLAUDE.md`'s "Testing" section. See "Current Task" for the full
   breakdown.
 
+- **Suite #8 built: `backend/tests/technician-inventory-management.test.js`,
+  same session, user-directed pick + build.** Bundles `technicians.js` and
+  `inventory.js` (the two remaining small route files with no dedicated
+  suite). Found and fixed two real, live bugs while scoping: (1)
+  `technicians.js`'s `POST`/`PUT` gated with `'r'` instead of `'rw'` — same
+  shape as suite #6's settings.js finding, exploitable by the seeded
+  `manager` role; (2) `inventory.js`'s `/:id/adjust` never verified a
+  client-supplied `work_order_id` belonged to the caller's company — same
+  "unverified FK" shape as `workOrders.js`/`invoices.js`. 16/16 passing
+  (after fixing two of my own test's wrong assumptions about
+  `specializations`/`commission_rate` on the first run, not app bugs — see
+  "Current Task"). Full suite: 135/135 across all eight suites. `npm run
+  lint` still clean. Documented in `CLAUDE.md`'s "Testing" section.
+
 ## Tests Run
 
 Live, against the real MySQL database, with the server actually running
@@ -3004,6 +3080,15 @@ the port, not the task status or log banner alone.
     Greek/Filipino/other languages, or picking a new area for suite #8 if
     more test-hardening is wanted (customers/technicians/appliances/
     inventory CRUD are the remaining untested-in-depth route files).
+23. ~~Pick a new area for suite #8~~ **Done this session** — picked and
+    built technician + inventory management tests, finding and fixing two
+    real live bugs along the way (a `technicians.js` `'r'`/`'rw'`
+    permission-gate bug and an unverified `work_order_id` FK in
+    `inventory.js`'s stock-adjustment route). 135/135 across all eight
+    suites. Remaining open items: Greek/Filipino/other languages, or
+    picking a new area for suite #9 if more test-hardening is wanted
+    (`customers.js` and `appliances.js` are the last two route files
+    without a dedicated correctness suite).
 
 ## Resume Keyword
 
@@ -3169,3 +3254,8 @@ left untracked/out of the commit, same as the prior session's choice.
 Same session, continued: `backend/tests/invoice-payment-lifecycle.test.js`
 (suite #7) and the `CLAUDE.md` Testing-section update were committed as
 `7261c3a` and pushed at the user's request.
+
+Same session, continued: the `technicians.js`/`inventory.js` bug fixes,
+`backend/tests/technician-inventory-management.test.js` (suite #8), and
+the `CLAUDE.md` Testing-section update were committed as `3c9dfaf` and
+pushed at the user's request.
