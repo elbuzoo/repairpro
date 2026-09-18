@@ -11,8 +11,64 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Same session, continued: user asked to pick a new area for suite #8,
+None. Same session, continued: user asked to pick a new area for suite #9,
 then build it.
+
+The state file's own item 23 had already narrowed this down: `customers.js`
+and `appliances.js` were the last two route files without a dedicated
+correctness suite. Reviewed both again before building (not just trusting
+the earlier note). Found a real, live bug in `customers.js` — notable
+because `CLAUDE.md` names this exact file as the reference pattern other
+routes are told to follow: `PUT /api/customers/:id` had zero validation and
+no `|| null` fallback for `first_name`/`last_name` (both `NOT NULL VARCHAR(80)`
+columns), unlike `POST /`, which does validate. A partial update omitting
+either field passed `undefined` straight into mysql2's bind parameters,
+which mysql2 rejects client-side before the query ever reaches the DB
+("Bind parameters must not contain undefined") — surfacing as a raw 500
+instead of a clean 400. Same failure family as suite #6's `settings.js`
+`tax_rate` finding (a `PUT` route not handling a partial payload), different
+trigger (undefined-bind crash vs. a `NOT NULL` DB constraint hit).
+
+Checked `appliances.js` too before committing to scope: confirmed its
+cross-tenant FK-ownership checks (`customer_id`/`category_id`) are already
+covered by `tenant-isolation.test.js` (suite #1), and confirmed there is
+genuinely no `PUT`/`DELETE` route for appliances at all (append-only by
+design in this app, not an oversight worth flagging as a gap).
+
+Presented the finding and proposed scope before building; user confirmed.
+Fixed `customers.js`'s `PUT /:id` first — added the same
+`if (!first_name || !last_name) return 400` guard `POST /` already has.
+
+Built `backend/tests/customer-appliance-management.test.js` — 16 tests,
+completing correctness coverage across all 11 backend route files:
+- Customers: creation validation; optional fields defaulting to `null`;
+  404 on a non-existent id; search filtering; pagination
+  (`total`/`page`/`limit` alongside `data`); the list endpoint's
+  `balance_due` aggregation (confirmed it sums only `sent`/`overdue`/
+  `partial` invoices, excluding `draft`/`paid`/`void` — a real business
+  rule, not just "any unpaid invoice"); a full `PUT` update; 404 on `PUT`
+  for a non-existent id; a direct regression test for the `PUT` bug above
+  (a partial update omitting name fields now 400s instead of 500ing, and
+  doesn't corrupt the existing row); soft delete (`DELETE` hides a
+  customer from the list but `GET /:id` can still fetch it directly —
+  confirmed this is the actual, deliberate behavior, not assumed); and
+  `GET /:id/history`'s work-order/invoice/appliance aggregation, both
+  populated and empty.
+- Appliances: creation validation (missing `customer_id`/`category_id`/
+  `brand`); a successful create returning the joined `category_name`;
+  listing by customer within the same company; and a test confirming
+  `PUT`/`DELETE` against an appliance id both 404 (no such route exists),
+  turning the "is this a gap?" question this session asked into a
+  permanent regression check instead of leaving it as a one-time note.
+
+All 16 pass on first run — no test-writing mistakes this time (unlike
+suites #3, #7, and #8, each of which had at least one wrong assumption on
+the first pass). Full suite: **151/151 across all nine suites**, no
+regressions. Reran `npm run lint`: still clean. Documented suite #9 in
+`CLAUDE.md`'s "Testing" section and updated the "further coverage not
+currently scoped" line to "#1–9."
+
+Before that: user asked to pick a new area for suite #8, then build it.
 
 Surveyed the four remaining route files with no dedicated correctness suite
 (`customers.js`, `technicians.js`, `appliances.js`, `inventory.js`) and
@@ -2282,6 +2338,22 @@ user decision) a real, pre-existing, unrelated bug in
   "Current Task"). Full suite: 135/135 across all eight suites. `npm run
   lint` still clean. Documented in `CLAUDE.md`'s "Testing" section.
 
+- **Suite #9 built: `backend/tests/customer-appliance-management.test.js`,
+  same session, user-directed pick + build. Completes correctness coverage
+  across all 11 backend route files.** Bundles `customers.js` and
+  `appliances.js` (the last two files without a dedicated suite). Found and
+  fixed a real, live bug in `customers.js` — notable since `CLAUDE.md` names
+  it as the reference pattern other routes follow: `PUT /:id` had no
+  validation/`|| null` fallback for `first_name`/`last_name` (`NOT NULL`
+  columns), so a partial update omitting either field 500'd on an
+  undefined-bind-parameter crash instead of cleanly 400ing. Fixed the same
+  way `POST /` already validates. Confirmed `appliances.js`'s cross-tenant
+  checks were already covered by suite #1 and that its lack of `PUT`/`DELETE`
+  is deliberate (append-only), not a gap — turned that into a permanent
+  regression test rather than just a one-time note. 16/16 passing on first
+  run. Full suite: 151/151 across all nine suites. `npm run lint` still
+  clean. Documented in `CLAUDE.md`'s "Testing" section.
+
 ## Tests Run
 
 Live, against the real MySQL database, with the server actually running
@@ -3089,6 +3161,18 @@ the port, not the task status or log banner alone.
     picking a new area for suite #9 if more test-hardening is wanted
     (`customers.js` and `appliances.js` are the last two route files
     without a dedicated correctness suite).
+24. ~~Pick a new area for suite #9~~ **Done this session** — picked and
+    built customer + appliance management tests, fixing a real live bug
+    along the way (`customers.js`'s `PUT /:id` crashed 500 on a partial
+    update missing name fields, instead of 400ing). This completes
+    correctness coverage across all 11 backend route files — no more
+    obvious "untested route file" gaps remain. 151/151 across all nine
+    suites. Remaining open items: Greek/Filipino/other languages, or a
+    fresh area if more test-hardening is wanted (e.g. auth.js's
+    signup/password-reset edge cases not already covered by
+    auth-permissions.test.js, or frontend component-level testing, which
+    would be new scope/tooling, not a gap in the existing backend-route
+    plan).
 
 ## Resume Keyword
 
@@ -3259,3 +3343,8 @@ Same session, continued: the `technicians.js`/`inventory.js` bug fixes,
 `backend/tests/technician-inventory-management.test.js` (suite #8), and
 the `CLAUDE.md` Testing-section update were committed as `3c9dfaf` and
 pushed at the user's request.
+
+Same session, continued: the `customers.js` `PUT /:id` bug fix,
+`backend/tests/customer-appliance-management.test.js` (suite #9), and the
+`CLAUDE.md` Testing-section update were committed as `e0a274b` and pushed
+at the user's request.
