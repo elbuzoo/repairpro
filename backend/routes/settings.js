@@ -14,11 +14,28 @@ router.get('/', requirePermission('settings', 'r'), async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-router.put('/company', requirePermission('settings', 'r'), async (req, res, next) => {
+router.put('/company', requirePermission('settings', 'rw'), async (req, res, next) => {
   try {
     const { name, address, city, state, zip, phone, email, website, tax_rate, language } = req.body;
+    if (!name) {
+      return res.status(400).json({ error: 'Company name is required.' });
+    }
+    const [existingRows] = await query('SELECT * FROM companies WHERE id=?', [req.user.company_id]);
+    const existing = existingRows[0];
+    if (!existing) return res.status(404).json({ error: 'Company not found.' });
+
     const ALLOWED_LANGUAGES = ['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko', 'ru', 'pl', 'nl', 'vi', 'tr', 'th', 'hi', 'id', 'uk', 'sv', 'ro', 'ar'];
-    const params = [name, address, city, state, zip, phone, email, website, tax_rate];
+    const params = [
+      name,
+      address !== undefined ? address : existing.address,
+      city !== undefined ? city : existing.city,
+      state !== undefined ? state : existing.state,
+      zip !== undefined ? zip : existing.zip,
+      phone !== undefined ? phone : existing.phone,
+      email !== undefined ? email : existing.email,
+      website !== undefined ? website : existing.website,
+      tax_rate !== undefined ? tax_rate : existing.tax_rate
+    ];
     let sql = `UPDATE companies SET name=?, address=?, city=?, state=?, zip=?, phone=?, email=?, website=?, tax_rate=?`;
     if (language !== undefined) {
       if (!ALLOWED_LANGUAGES.includes(language)) {
@@ -34,7 +51,7 @@ router.put('/company', requirePermission('settings', 'r'), async (req, res, next
   } catch (err) { next(err); }
 });
 
-router.put('/:key', requirePermission('settings', 'r'), async (req, res, next) => {
+router.put('/:key', requirePermission('settings', 'rw'), async (req, res, next) => {
   try {
     const { value } = req.body;
     await query(

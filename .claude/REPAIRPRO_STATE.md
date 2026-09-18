@@ -11,8 +11,67 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Same `REPAIRPRO-CONTINUE` #5 session, continued yet again: user
-asked to delete the root `schema.sql` — the item this session flagged
+None. `REPAIRPRO-CONTINUE` #6 session: started by finding **uncommitted,
+undocumented work already sitting in the working tree** — `git status`
+showed `backend/routes/settings.js` modified and a new untracked
+`backend/tests/settings-reports.test.js`, neither mentioned anywhere in
+this state file (last recorded task was the root-`schema.sql` deletion,
+commit `1047351`/`b529c6d`). Some prior session had clearly started
+**suite #6** (settings + reports tests, the exact gap `CLAUDE.md`'s
+Testing section named as "not currently scoped") and a real bug fix
+alongside it, but never finished, ran the suite, updated this file, or
+committed.
+
+Read the in-progress work rather than discarding it. The test suite
+(`backend/tests/settings-reports.test.js`) was substantially complete:
+settings read/write permission enforcement across roles, language
+validation, arbitrary-key storage, and reports.js dashboard KPI/monthly-
+sales/technician-performance aggregation correctness — all against real
+fixture data via real HTTP/DB, same pattern as suites #1–5. The
+in-progress `settings.js` diff had already found and fixed a real,
+live authorization bug: `PUT /settings/company` and `PUT /settings/:key`
+were gated with `requirePermission('settings', 'r')` (read-only) instead
+of `'rw'` like every other write route in the codebase, so the seeded
+`manager` role (`settings:'r'` only) could actually write company
+settings.
+
+Ran the suite as found: **9/10 passing, 1 failing** — `PUT
+/settings/company` 500'd when the request omitted `tax_rate`. Root
+cause: the in-progress fix had changed the old `undefined`-bind-param
+crash (mysql2 throws on `undefined` params) into `field || null` for
+every optional column, but `companies.tax_rate` is `NOT NULL` (no
+default `NULL` allowed) — a `null` bind hit the DB constraint instead of
+mysql2's own crash, same underlying gap, different failure mode. The
+real frontend (`settings.js` component) always sends `tax_rate` as a
+number so this never surfaced in manual/live use — only exposed by a
+test sending a genuinely partial payload.
+
+**Fixed**: `PUT /company` now does a fetch-then-merge — reads the
+existing company row first, then for `address`/`city`/`state`/`zip`/
+`phone`/`email`/`website`/`tax_rate` uses the request-body value if
+present (`!== undefined`) or falls back to the existing column value
+otherwise, instead of nulling out anything not sent. A partial payload
+no longer clobbers unspecified columns. Reran: **10/10 passing.** Full
+suite: **100/100 across all six suites**, no regressions.
+
+Documented suite #6 in `CLAUDE.md`'s "Testing" section (same format as
+suites #1–5), including the bug-fix explanation, and updated the
+"further coverage not currently scoped" closing line. Did not touch the
+also-untracked `.claude/settings.json` (Claude Code plugin config,
+unrelated to the app) — user chose to leave it alone rather than
+`.gitignore` it.
+
+No live-browser verification for this one: unlike the i18n/vertical
+work, this is a pure backend permission-gate + null-handling fix fully
+exercised by integration tests hitting the real HTTP server and real
+`repairpro_test` DB (the same bar `CLAUDE.md`'s Testing section itself
+sets), and the real frontend form was never actually broken by the
+tax_rate bug (it always sends a value) — nothing additional to observe
+in a browser that the test suite doesn't already assert. Committed and
+pushed at user's request — see "Version Control".
+
+Before that: same `REPAIRPRO-CONTINUE` #5 session, continued yet again:
+user asked to delete the root `schema.sql` — the item this session flagged
 rather than silently deleting during the `database/schema.sql` fix.
 
 Re-confirmed via a fresh repo-wide grep (excluding `database/schema.sql`
@@ -2776,6 +2835,16 @@ the port, not the task status or log banner alone.
     re-confirmed unreferenced, deleted (`git rm`), `CLAUDE.md` updated to
     match. Committed (`1047351`) and pushed. Remaining open items:
     Greek/Filipino/other languages — the backlog is otherwise empty.
+20. ~~Finish/land the settings+reports test suite (suite #6) found
+    uncommitted in the working tree~~ **Done this session**
+    (`REPAIRPRO-CONTINUE` #6) — fixed the one failing test (a `NOT NULL`
+    `tax_rate` column getting nulled by an incomplete prior fix; replaced
+    with a fetch-then-merge pattern in `PUT /settings/company`), confirmed
+    the already-present `settings:'r'`-vs-`'rw'` write-permission bug fix
+    is correct, documented the suite in `CLAUDE.md`. 100/100 across all
+    six suites. Committed and pushed — see "Version Control". Remaining
+    open items: Greek/Filipino/other languages, or picking a new area for
+    suite #7 if more test-hardening is wanted.
 
 ## Resume Keyword
 
