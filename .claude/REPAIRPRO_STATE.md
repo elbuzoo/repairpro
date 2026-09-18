@@ -11,7 +11,69 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. `REPAIRPRO-CONTINUE` #6 session: started by finding **uncommitted,
+None. This session (direct request, not triggered via `REPAIRPRO-CONTINUE`):
+user asked to fix lint errors.
+
+No linter was configured anywhere in the repo — no `.eslintrc`/
+`eslint.config.js`, no `lint` script in either `package.json`, `eslint` not
+present in `node_modules` (backend or root) and not available globally.
+Asked the user how to proceed (set up ESLint / just run `node --check` for
+syntax-only / something else); user chose **set up ESLint now**.
+
+Installed `eslint`, `@eslint/js`, and `globals` as **root** devDependencies
+(not `backend/`'s own `package.json`) — ESLint needs to cover both
+`backend/` (an npm workspace) and `frontend/` (a plain directory, not a
+workspace at all), so one root-level installation covers both rather than
+needing two separate setups. Added a flat-config `eslint.config.js` at the
+repo root:
+- `backend/**/*.js` and `backend/**/*.mjs` get Node globals.
+- `frontend/**/*.js` gets browser globals (confirmed frontend is ESM-only
+  first — `index.html` loads `app.js` via `<script type="module">`).
+- The stale root-level duplicate route/middleware files (`auth.js`,
+  `invoices.js`, `server.js`, etc. — see `CLAUDE.md`'s "Repo layout notes")
+  plus `mnt/` and `database/` are excluded via `ignores`, consistent with
+  the existing "never edit the root duplicates, they're dead weight
+  pending cleanup" convention, rather than spending effort cleaning lint
+  noise in code nothing imports.
+
+Added `"lint": "eslint backend frontend eslint.config.js"` to the root
+`package.json`.
+
+First run: **8 errors, 13 warnings.** Fixed all of them:
+- **Errors**: `backend/scripts/dump-schema.mjs` failed `no-undef` on
+  `process`/`console` — the config's Node-globals glob only matched
+  `backend/**/*.js`, not `.mjs`; widened the glob rather than touching the
+  script. `frontend/components/reports.js` had a `no-useless-assignment`:
+  `let [salesData, techData] = [null, null]` was always overwritten inside
+  the very next `try` block before ever being read — simplified to a plain
+  `let salesData, techData;` declaration (behavior-preserving, confirmed by
+  rerunning the test suite afterward).
+- **Warnings** (all `no-unused-vars`): renamed genuinely-required-but-unused
+  params to `_name` (`errorHandler.js`'s `next` — kept positionally since
+  Express detects error-handling middleware by function arity, not by
+  name, so it can't just be dropped) or dropped the binding entirely where
+  possible (a few frontend `catch (e)` blocks that never read `e`); dropped
+  unused destructured upsert results in `backend/prisma/seed.js` (`company`,
+  `adminUser` — only the side effect of the upsert was ever needed); removed
+  genuinely-unused imports (`transaction` from `workOrders.js`, `pool` from
+  `server.js`, and a few frontend components importing `formatCurrency`/
+  `toast`/`openModal`/`closeModal` from `app.js` without ever calling them).
+  One actual dead-code find, not just a cosmetic unused-var: the new-invoice
+  modal in `frontend/components/invoices.js` fetched `/inventory` into a
+  destructured `inventory` variable that was never referenced anywhere else
+  in the file — invoice line items are freeform text/number inputs, not
+  populated from a parts catalog. Removed the unused fetch entirely (not
+  just the destructuring) rather than keeping a network call whose result
+  is discarded just to silence the warning.
+
+Reran `npm run lint`: clean, 0 errors/0 warnings. Reran the backend test
+suite afterward as regression insurance (unrelated to this change, but
+cheap): **100/100 still passing**, confirming none of the renames/removals
+changed behavior. Committed (`df9da96`) and pushed at the user's request —
+see "Version Control". The untracked `.claude/settings.json` was left out
+of the commit again, same as the prior session's choice.
+
+Before that: `REPAIRPRO-CONTINUE` #6 session: started by finding **uncommitted,
 undocumented work already sitting in the working tree** — `git status`
 showed `backend/routes/settings.js` modified and a new untracked
 `backend/tests/settings-reports.test.js`, neither mentioned anywhere in
@@ -2062,6 +2124,21 @@ user decision) a real, pre-existing, unrelated bug in
   the user; a decision on whether/when to fix it is pending as of the end of
   this session.
 
+- **ESLint set up and all lint errors/warnings fixed (this session, direct
+  request).** No linter existed in the repo at all before this. Added a
+  root-level flat `eslint.config.js` (Node globals for `backend/**/*.{js,mjs}`,
+  browser globals for `frontend/**/*.js`, root-level stale duplicate route
+  files excluded per `CLAUDE.md`'s existing convention) plus `eslint`/
+  `@eslint/js`/`globals` as root devDependencies and a root `npm run lint`
+  script. Fixed all 8 errors (a missing-globals gap for `.mjs` files, and a
+  real `no-useless-assignment` in `reports.js`) and all 13 warnings
+  (`no-unused-vars` — unused imports/params/destructured results, plus one
+  actual dead-code fetch in `invoices.js`'s new-invoice modal that fetched
+  `/inventory` and never used the result). `npm run lint` is now clean; full
+  backend test suite still 100/100 after the fixes. See "Current Task" for
+  the full breakdown. Committed (`df9da96`) and pushed at the user's
+  request.
+
 ## Tests Run
 
 Live, against the real MySQL database, with the server actually running
@@ -2845,6 +2922,14 @@ the port, not the task status or log banner alone.
     six suites. Committed and pushed — see "Version Control". Remaining
     open items: Greek/Filipino/other languages, or picking a new area for
     suite #7 if more test-hardening is wanted.
+21. ~~Fix lint errors~~ **Done this session** (direct request, no linter
+    existed before) — set up ESLint (root-level flat config + `npm run
+    lint`) and fixed all 8 errors and 13 warnings it found on first run,
+    including one real dead-code fetch in `invoices.js`. 100/100 tests
+    still passing. Committed (`df9da96`) and pushed. Remaining open items
+    unchanged: Greek/Filipino/other languages, or picking a new area for
+    suite #7 if more test-hardening is wanted. `npm run lint` should be
+    kept clean going forward — run it after future changes.
 
 ## Resume Keyword
 
@@ -2996,3 +3081,13 @@ deletion and the `CLAUDE.md` update recording it were committed as
 `644fbb0` and pushed at the user's request. The untracked
 `.claude/settings.json` (Claude Code plugin config) was deliberately left
 out of the commit at the user's choice.
+
+**This session** (direct request, not `REPAIRPRO-CONTINUE`): the new root
+`eslint.config.js`, the `eslint`/`@eslint/js`/`globals` root
+devDependencies + `package-lock.json` update, the root `package.json`
+`lint` script, and all the lint-fix edits across `backend/middleware/
+errorHandler.js`, `backend/prisma/seed.js`, `backend/routes/workOrders.js`,
+`backend/server.js`, and `frontend/components/{inventory,invoices,payments,
+reports,technicians,workorders}.js` were committed as `df9da96` and pushed
+to `origin/master` at the user's request. `.claude/settings.json` was again
+left untracked/out of the commit, same as the prior session's choice.
