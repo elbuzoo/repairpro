@@ -11,10 +11,25 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Same session, continued (resumed via `REPAIRPRO-CONTINUE` mid-session
-— cross-checked git log/status against this file's claims first, both
-matched, no staleness found): user asked to scope the XSS observation
-flagged at the end of the suite #10 work.
+None. Same session, continued: user asked to implement the just-scoped XSS
+fix.
+
+Fixed both real bugs the earlier `customers.js`/`technicians.js`/etc. read
+pass had found, plus two more found only by reading every component file
+in full during implementation rather than trusting the scoping session's
+regex-based grep: `dashboard.js`'s `wo.customer` (recent-orders table) and
+`reports.js`'s `tc.technician` (technician-performance list) were both
+raw, unescaped concatenated names the grep's field-name patterns didn't
+match. Added `escapeHtml()` to `frontend/app.js`, applied it at every real
+hit across all 9 component files, then live-verified with real injected
+payloads via Claude-in-Chrome (customer name/notes, technician
+`specializations[]` via direct API, inventory name/SKU) — all rendered
+inert, zero console errors, zero regression on the real demo company.
+Test company (id 39) deleted afterward, user-confirmed first. Full detail
+in "Known Issues" below and `CLAUDE.md`'s "Security rules" section.
+
+Before that: user asked to scope the XSS observation flagged at the end of
+the suite #10 work.
 
 Investigated the real surface area rather than assuming it was small (same
 method as the Arabic-RTL scoping): grepped every `frontend/components/*.js`
@@ -2663,34 +2678,70 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
   `repair_statuses`/`company_id` columns or the `orderNumber`/`invoiceNumber`
   uniqueness fix. `CLAUDE.md` says not to overwrite it without explicit
   instruction — ask the user before touching it.
-- **SCOPED (this session), NOT YET FIXED:** stored-XSS surface across the
-  vanilla-JS frontend, first flagged (not investigated) while scoping suite
-  #10. This session did the actual investigation: confirmed real and
-  pervasive, not theoretical — no `escapeHtml()`/sanitizer exists anywhere
+- **RESOLVED (Phase 1), same session it was scoped:** stored-XSS surface
+  across the vanilla-JS frontend, first flagged (not investigated) while
+  scoping suite #10, then scoped in depth, then implemented and
+  live-verified all in this same session. Investigation confirmed real and
+  pervasive, not theoretical — no `escapeHtml()`/sanitizer existed anywhere
   in the frontend, no backend output sanitization either, and every
-  free-text field a user can set via the API is later rendered raw across
+  free-text field a user can set via the API was rendered raw across
   `customers.js`, `technicians.js` (including `specializations[]` —
   exploitable via a direct API call even though the UI's checkbox list
   can't normally produce arbitrary values), `inventory.js`, `workorders.js`,
   `invoices.js` (including one attribute-context case,
   `value="${item.description}"`), `payments.js`, and `settings.js`.
-  `dashboard.js`/`reports.js` confirmed clean (computed numbers only).
   Seeded `repair_statuses`/`appliance_categories` names have no write route
   at all — correctly out of scope, not attacker-reachable. Also noted
   `helmet` is mounted with `contentSecurityPolicy: false`
   (`backend/server.js`), so there's no CSP backstop either.
-  **Decided fix approach and Phase 1 scope, documented in `CLAUDE.md`'s
-  "Security rules" section** ("Frontend stored-XSS — scoped 2026-09, not
-  yet fixed"): escape on render (not sanitize on input) via one small
-  `escapeHtml()` utility added to `frontend/app.js`, applied at every real
-  hit found above; done bar includes a live check with an actual
-  `<script>`/`<img onerror>` payload through the real UI, not just a
-  code-review pass. Explicitly out of scope for Phase 1: enabling CSP
-  (separate audit-sized effort for a no-build-step app that may rely on
-  inline styles/handlers), escaping `err.message` (lower risk, worth a
-  Phase 2 pass), and any backend-side input sanitization (deliberately
-  not the chosen approach). **Not yet implemented** — scoping only, per
-  the user's explicit request this turn.
+
+  **Correction during implementation, not just scoping:** the initial
+  scoping pass had called `dashboard.js`/`reports.js` clean based on a
+  regex grep for known field-name shapes (`first_name`, `.notes`, etc.).
+  Reading both files in full during implementation (not trusting the
+  earlier grep) found two real hits the regex missed entirely — `wo.customer`
+  in `dashboard.js`'s recent-orders table and `tc.technician` in
+  `reports.js`'s technician-performance list — because the backend aliases
+  a concatenated name to a generic single-word field that doesn't match a
+  `first_name`/`last_name`-shaped pattern. Both fixed. Lesson recorded here
+  because it's a real gap in the scoping method, not just this one fix: a
+  targeted grep is a fast first pass, not a substitute for reading every
+  file before calling a security surface fully mapped.
+
+  **Fix implemented**: one small `escapeHtml()` utility added to
+  `frontend/app.js` (escapes `&<>"'`, safe for both text-node and
+  double-quoted-attribute contexts), applied at every real interpolation
+  site across all 9 `frontend/components/*.js` files (7 originally scoped
+  + the 2 found during implementation).
+
+  **Live-verified, not just code-reviewed** (the actual Phase 1 done-bar
+  from the scoping decision): signed up a real test company (id 39, "XSS
+  Verify Co"), injected `<img onerror>`/`<script>`/attribute-breakout
+  payloads via direct API calls into a customer (name + notes), a
+  technician (last name + a `specializations[]` array entry — the
+  API-only vector the UI can't normally reach), and an inventory item
+  (name + SKU with a `<b>` tag), then viewed each through the real UI via
+  Claude-in-Chrome. Every payload rendered as literal, inert text; the
+  `window` flags each payload tried to set were confirmed never set
+  (`undefined`/`null`); zero console errors; the customer Edit-form
+  pre-fill round-trip (escaped `data-*` attribute → re-escaped
+  `value="..."` attribute) rendered safely with no double-escaping
+  artifacts. Re-verified the real demo company (id 1) immediately after —
+  customer names render normally, zero double-escaping, zero console
+  errors, zero regression. Test company deleted afterward (cascaded
+  cleanly via `onDelete: Cascade` on `company_id`), user-confirmed first.
+  Full backend suite stayed at 162/162 and `npm run lint` stayed clean
+  throughout (regression insurance only — this is a frontend rendering fix
+  with no automated test coverage in this project, since suites #1–10 are
+  all backend-HTTP-only).
+
+  Documented the fix (and the dashboard/reports correction) in `CLAUDE.md`'s
+  "Security rules" section, updating the "scoped 2026-09, not yet fixed"
+  note to "scoped and Phase 1 fixed, 2026-09." Explicitly still out of
+  scope: enabling CSP (separate audit-sized effort), escaping `err.message`
+  (lower risk, worth a Phase 2 pass), and backend-side input sanitization
+  (deliberately not the chosen approach — escape on render is the single
+  enforcement point).
 
 ## Important Architectural Decisions
 
@@ -3302,12 +3353,18 @@ the port, not the task status or log banner alone.
     surface area (pervasive, seven of nine component files, one
     attribute-context case, CSP disabled), decided the fix approach
     (`escapeHtml()` on render) and Phase 1 done-bar, documented in
-    `CLAUDE.md`'s "Security rules" section. **Not yet implemented** —
-    next natural step is building it (add `escapeHtml()` to `app.js`,
-    apply it at every hit listed in `CLAUDE.md`, live-verify with a real
-    payload through the UI), but that's a separate ask. Remaining open
-    items: implement the now-scoped XSS fix, Greek/Filipino/other
-    languages, or a fresh backend test area if more hardening is wanted.
+    `CLAUDE.md`'s "Security rules" section.
+27. ~~Implement the now-scoped XSS fix~~ **Done this session, same
+    continuation** — `escapeHtml()` added to `app.js` and applied across
+    all 9 component files (found 2 more real hits in `dashboard.js`/
+    `reports.js` during implementation that the scoping grep had missed —
+    see "Known Issues"). Live-verified with real injected payloads via
+    Claude-in-Chrome: all rendered inert, zero console errors, zero
+    regression on the real demo company. This closes out the XSS item
+    completely (Phase 1 scope). Remaining open items: enabling CSP or
+    escaping `err.message` (both explicitly deferred, Phase 2 candidates
+    if ever wanted), Greek/Filipino/other languages, or a fresh backend
+    test area if more hardening is wanted.
 
 ## Resume Keyword
 
@@ -3489,3 +3546,13 @@ Same session, continued: `backend/tests/auth-signup-validation.test.js`
 `52ba082` and pushed at the user's request. The XSS observation was logged
 only in this state file's "Known Issues" (no app code changed for it, per
 the user's request to note it rather than fix it).
+
+Same session, continued: the XSS scoping decision (`CLAUDE.md`'s new
+"Security rules" note plus this state file's updated "Known Issues" entry,
+no app code) was committed as `191cc75` and pushed at the user's request.
+
+Same session, continued: the XSS Phase 1 fix — the new `escapeHtml()`
+utility in `frontend/app.js`, its application across all 9
+`frontend/components/*.js` files, and the `CLAUDE.md` update recording it
+as fixed and live-verified — was committed as `5909ca4` and pushed at the
+user's request.
