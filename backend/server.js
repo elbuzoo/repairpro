@@ -73,6 +73,11 @@ app.use('/api/reports',     reportRoutes);
 app.use('/api/settings',    settingsRoutes);
 app.use('/api/verticals',   verticalRoutes);
 
+// Any unmatched /api/* request is a real 404 -- must come before the SPA
+// catch-all below, which otherwise serves index.html (200) for any
+// unmatched GET, including a typo'd or removed API endpoint.
+app.use('/api', notFound);
+
 // ── Serve Frontend ─────────────────────────────────────────────────────────────
 const frontendBuild = path.join(__dirname, '../frontend');
 app.use(express.static(frontendBuild));
@@ -81,7 +86,6 @@ app.get('*', (req, res) => {
 });
 
 // ── Error Handling ─────────────────────────────────────────────────────────────
-app.use(notFound);
 app.use(errorHandler);
 
 // ── Start ──────────────────────────────────────────────────────────────────────

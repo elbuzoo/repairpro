@@ -21,7 +21,3 @@ export function errorHandler(err, req, res, _next) {
     ...(process.env.NODE_ENV !== 'production' && { stack: err.stack })
   });
 }
-
-export function notFound(req, res) {
-  res.status(404).json({ error: `Route not found: ${req.method} ${req.originalUrl}` });
-}
