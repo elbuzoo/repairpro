@@ -57,6 +57,17 @@ router.post('/', requirePermission('invoices', 'rw'), async (req, res, next) => 
       return res.status(400).json({ error: 'Customer and at least one line item are required.' });
     }
 
+    const subtotal = items.reduce((s, i) => s + (i.quantity * i.unit_price), 0);
+    if (Number(discount_value) < 0) {
+      return res.status(400).json({ error: 'Discount value cannot be negative.' });
+    }
+    if (discount_type === 'percent' && Number(discount_value) > 100) {
+      return res.status(400).json({ error: 'Percent discount cannot exceed 100%.' });
+    }
+    if (discount_type === 'fixed' && Number(discount_value) > subtotal) {
+      return res.status(400).json({ error: 'Fixed discount cannot exceed the subtotal.' });
+    }
+
     const [customerRows] = await query(
       'SELECT id FROM customers WHERE id = ? AND company_id = ?',
       [customer_id, req.user.company_id]
@@ -79,7 +90,6 @@ router.post('/', requirePermission('invoices', 'rw'), async (req, res, next) => 
     );
     const invoiceNumber = `INV-${year}-${String(cntRows[0].cnt + 1).padStart(4, '0')}`;
 
-    const subtotal = items.reduce((s, i) => s + (i.quantity * i.unit_price), 0);
     const discount_amount = discount_type === 'percent'
       ? subtotal * (discount_value / 100)
       : Number(discount_value);
