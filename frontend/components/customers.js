@@ -1,7 +1,7 @@
 /**
  * RepairPro - Customers View
  */
-import { api, formatCurrency, formatDate, toast, openModal, closeModal, pluralTerm, terms, enabledModules, t } from '../app.js';
+import { api, formatCurrency, formatDate, toast, openModal, closeModal, pluralTerm, terms, enabledModules, escapeHtml, t } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>${t('customers.loadingCustomers')}</p></div>`;
@@ -64,21 +64,21 @@ export async function render(container) {
                 : rows.map(c => `
                   <tr>
                     <td>
-                      <div class="td-primary">${c.first_name} ${c.last_name}</div>
+                      <div class="td-primary">${escapeHtml(c.first_name)} ${escapeHtml(c.last_name)}</div>
                     </td>
-                    <td style="color:var(--gray-600);">${c.phone || '—'}</td>
-                    <td style="color:var(--gray-600);">${c.email || '—'}</td>
-                    <td style="color:var(--gray-500);">${c.city || '—'}</td>
+                    <td style="color:var(--gray-600);">${escapeHtml(c.phone) || '—'}</td>
+                    <td style="color:var(--gray-600);">${escapeHtml(c.email) || '—'}</td>
+                    <td style="color:var(--gray-500);">${escapeHtml(c.city) || '—'}</td>
                     <td class="td-mono" style="text-align:center;">${c.total_orders || 0}</td>
                     <td class="td-mono ${c.balance_due > 0 ? 'priority-urgent' : ''}">${formatCurrency(c.balance_due)}</td>
                     <td>
                       <div style="display:flex;gap:6px;">
                         <button class="btn btn-secondary btn-xs view-customer-btn" data-id="${c.id}">${t('common.view')}</button>
                         <button class="btn btn-secondary btn-xs edit-customer-btn" data-id="${c.id}"
-                          data-first="${c.first_name}" data-last="${c.last_name}"
-                          data-email="${c.email || ''}" data-phone="${c.phone || ''}"
-                          data-address="${c.address || ''}" data-city="${c.city || ''}"
-                          data-state="${c.state || ''}" data-zip="${c.zip || ''}">
+                          data-first="${escapeHtml(c.first_name)}" data-last="${escapeHtml(c.last_name)}"
+                          data-email="${escapeHtml(c.email)}" data-phone="${escapeHtml(c.phone)}"
+                          data-address="${escapeHtml(c.address)}" data-city="${escapeHtml(c.city)}"
+                          data-state="${escapeHtml(c.state)}" data-zip="${escapeHtml(c.zip)}">
                           ${t('common.edit')}
                         </button>
                       </div>
@@ -116,37 +116,37 @@ export async function render(container) {
       <div class="form-grid-2">
         <div class="form-group">
           <label class="form-label">${t('common.firstNameReq')}</label>
-          <input class="form-input" id="cf-first" value="${data?.first || data?.['data-first'] || ''}" required>
+          <input class="form-input" id="cf-first" value="${escapeHtml(data?.first || data?.['data-first'])}" required>
         </div>
         <div class="form-group">
           <label class="form-label">${t('common.lastNameReq')}</label>
-          <input class="form-input" id="cf-last" value="${data?.last || data?.['data-last'] || ''}" required>
+          <input class="form-input" id="cf-last" value="${escapeHtml(data?.last || data?.['data-last'])}" required>
         </div>
         <div class="form-group">
           <label class="form-label">${t('common.phone')}</label>
-          <input class="form-input" id="cf-phone" value="${data?.phone || data?.['data-phone'] || ''}">
+          <input class="form-input" id="cf-phone" value="${escapeHtml(data?.phone || data?.['data-phone'])}">
         </div>
         <div class="form-group">
           <label class="form-label">${t('common.email')}</label>
-          <input class="form-input" type="email" id="cf-email" value="${data?.email || data?.['data-email'] || ''}">
+          <input class="form-input" type="email" id="cf-email" value="${escapeHtml(data?.email || data?.['data-email'])}">
         </div>
       </div>
       <div class="form-group">
         <label class="form-label">${t('common.address')}</label>
-        <input class="form-input" id="cf-address" value="${data?.address || data?.['data-address'] || ''}">
+        <input class="form-input" id="cf-address" value="${escapeHtml(data?.address || data?.['data-address'])}">
       </div>
       <div class="form-grid-3">
         <div class="form-group">
           <label class="form-label">${t('common.city')}</label>
-          <input class="form-input" id="cf-city" value="${data?.city || data?.['data-city'] || ''}">
+          <input class="form-input" id="cf-city" value="${escapeHtml(data?.city || data?.['data-city'])}">
         </div>
         <div class="form-group">
           <label class="form-label">${t('common.state')}</label>
-          <input class="form-input" id="cf-state" value="${data?.state || data?.['data-state'] || ''}">
+          <input class="form-input" id="cf-state" value="${escapeHtml(data?.state || data?.['data-state'])}">
         </div>
         <div class="form-group">
           <label class="form-label">${t('common.zip')}</label>
-          <input class="form-input" id="cf-zip" value="${data?.zip || data?.['data-zip'] || ''}">
+          <input class="form-input" id="cf-zip" value="${escapeHtml(data?.zip || data?.['data-zip'])}">
         </div>
       </div>
       <div class="form-group">
@@ -205,13 +205,13 @@ export async function render(container) {
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
           <div>
             <div class="form-label" style="margin-bottom:4px;">${t('customers.contactLabel')}</div>
-            <div style="font-size:13.5px;color:var(--gray-700);">${cust.phone || '—'}</div>
-            <div style="font-size:13.5px;color:var(--gray-700);">${cust.email || '—'}</div>
+            <div style="font-size:13.5px;color:var(--gray-700);">${escapeHtml(cust.phone) || '—'}</div>
+            <div style="font-size:13.5px;color:var(--gray-700);">${escapeHtml(cust.email) || '—'}</div>
           </div>
           <div>
             <div class="form-label" style="margin-bottom:4px;">${t('customers.addressLabel')}</div>
             <div style="font-size:13.5px;color:var(--gray-700);">
-              ${[cust.address, cust.city, cust.state, cust.zip].filter(Boolean).join(', ') || '—'}
+              ${[cust.address, cust.city, cust.state, cust.zip].filter(Boolean).map(escapeHtml).join(', ') || '—'}
             </div>
           </div>
         </div>
@@ -250,7 +250,7 @@ export async function render(container) {
     return `<table><thead><tr><th>${t('common.orderNumber')}</th><th>${t('customers.applianceHeader')}</th><th>${t('common.status')}</th><th>${t('common.date')}</th><th>${t('common.value')}</th></tr></thead>
     <tbody>${orders.map(o => `<tr>
       <td class="td-mono td-primary">${o.order_number}</td>
-      <td>${o.appliance || '—'}</td>
+      <td>${escapeHtml(o.appliance) || '—'}</td>
       <td><span class="badge badge-blue">${o.status}</span></td>
       <td style="color:var(--gray-500);">${formatDate(o.intake_date)}</td>
       <td class="td-mono">${formatCurrency(o.total_cost)}</td>
@@ -273,9 +273,9 @@ export async function render(container) {
     if (!appliances.length) return `<div class="empty-state"><p>${t('customers.noAppliancesYet')}</p></div>`;
     return `<table><thead><tr><th>${t('common.category')}</th><th>${t('customers.brandModelHeader')}</th><th>${t('customers.serialHeader')}</th><th>${t('customers.warrantyHeader')}</th></tr></thead>
     <tbody>${appliances.map(a => `<tr>
-      <td>${a.category_name}</td>
-      <td class="td-primary">${a.brand} ${a.model || ''}</td>
-      <td class="td-mono">${a.serial_number || '—'}</td>
+      <td>${escapeHtml(a.category_name)}</td>
+      <td class="td-primary">${escapeHtml(a.brand)} ${escapeHtml(a.model)}</td>
+      <td class="td-mono">${escapeHtml(a.serial_number) || '—'}</td>
       <td style="color:var(--gray-500);">${a.warranty_expires ? formatDate(a.warranty_expires) : '—'}</td>
     </tr>`).join('')}</tbody></table>`;
   }

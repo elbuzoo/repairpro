@@ -1,7 +1,7 @@
 /**
  * RepairPro - Inventory View
  */
-import { api, formatCurrency, toast, openModal, closeModal, terms, pluralTerm, t } from '../app.js';
+import { api, formatCurrency, toast, openModal, closeModal, terms, pluralTerm, escapeHtml, t } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -52,10 +52,10 @@ export async function render(container) {
                     const isLow = item.quantity_on_hand <= item.reorder_level;
                     return `
                       <tr>
-                        <td class="td-mono" style="color:var(--gray-500);">${item.sku || '—'}</td>
-                        <td class="td-primary">${item.name}</td>
-                        <td style="color:var(--gray-600);">${item.category || '—'}</td>
-                        <td style="color:var(--gray-600);">${item.brand || '—'}</td>
+                        <td class="td-mono" style="color:var(--gray-500);">${escapeHtml(item.sku) || '—'}</td>
+                        <td class="td-primary">${escapeHtml(item.name)}</td>
+                        <td style="color:var(--gray-600);">${escapeHtml(item.category) || '—'}</td>
+                        <td style="color:var(--gray-600);">${escapeHtml(item.brand) || '—'}</td>
                         <td class="td-mono">${formatCurrency(item.unit_cost)}</td>
                         <td class="td-mono">${formatCurrency(item.sell_price)}</td>
                         <td>
@@ -67,7 +67,7 @@ export async function render(container) {
                         <td>
                           <div style="display:flex;gap:6px;">
                             <button class="btn btn-secondary btn-xs edit-part-btn" data-id="${item.id}">${t('common.edit')}</button>
-                            <button class="btn btn-secondary btn-xs adjust-btn" data-id="${item.id}" data-name="${item.name}">${t('inventory.adjustBtn')}</button>
+                            <button class="btn btn-secondary btn-xs adjust-btn" data-id="${item.id}" data-name="${escapeHtml(item.name)}">${t('inventory.adjustBtn')}</button>
                           </div>
                         </td>
                       </tr>`;
@@ -98,17 +98,17 @@ export async function render(container) {
     const body = openModal(isEdit ? `${t('common.edit')} ${terms.inventoryItem}` : `${t('common.add')} ${terms.inventoryItem}`, `
       <div class="form-grid-2">
         <div class="form-group"><label class="form-label">${t('inventory.skuHeader')}</label>
-          <input class="form-input" id="pf-sku" value="${part?.sku || ''}"></div>
+          <input class="form-input" id="pf-sku" value="${escapeHtml(part?.sku)}"></div>
         <div class="form-group"><label class="form-label">${t('common.category')}</label>
-          <input class="form-input" id="pf-cat" value="${part?.category || ''}"></div>
+          <input class="form-input" id="pf-cat" value="${escapeHtml(part?.category)}"></div>
       </div>
       <div class="form-group"><label class="form-label">${t('inventory.nameHeader', { term: terms.inventoryItem })} *</label>
-        <input class="form-input" id="pf-name" value="${part?.name || ''}"></div>
+        <input class="form-input" id="pf-name" value="${escapeHtml(part?.name)}"></div>
       <div class="form-grid-2">
         <div class="form-group"><label class="form-label">${t('inventory.brandHeader')}</label>
-          <input class="form-input" id="pf-brand" value="${part?.brand || ''}"></div>
+          <input class="form-input" id="pf-brand" value="${escapeHtml(part?.brand)}"></div>
         <div class="form-group"><label class="form-label">${t('inventory.supplierLabel')}</label>
-          <input class="form-input" id="pf-supplier" value="${part?.supplier || ''}"></div>
+          <input class="form-input" id="pf-supplier" value="${escapeHtml(part?.supplier)}"></div>
         <div class="form-group"><label class="form-label">${t('inventory.unitCostLabel')}</label>
           <input class="form-input" type="number" id="pf-cost" value="${part?.unit_cost || 0}" step="0.01" min="0"></div>
         <div class="form-group"><label class="form-label">${t('inventory.sellPriceLabel')}</label>
@@ -119,7 +119,7 @@ export async function render(container) {
           <input class="form-input" type="number" id="pf-reorder" value="${part?.reorder_level || 5}" min="0"></div>
       </div>
       <div class="form-group"><label class="form-label">${t('inventory.storageLocation')}</label>
-        <input class="form-input" id="pf-location" value="${part?.location || ''}"></div>
+        <input class="form-input" id="pf-location" value="${escapeHtml(part?.location)}"></div>
       <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
         <button class="btn btn-secondary" id="pf-cancel">${t('common.cancel')}</button>
         <button class="btn btn-primary" id="pf-save">${isEdit ? t('common.save') : `${t('common.add')} ${terms.inventoryItem}`}</button>

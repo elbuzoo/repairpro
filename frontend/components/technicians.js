@@ -1,7 +1,7 @@
 /**
  * RepairPro - Technicians View
  */
-import { api, toast, openModal, closeModal, pluralTerm, terms, t } from '../app.js';
+import { api, toast, openModal, closeModal, pluralTerm, terms, escapeHtml, t } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -26,11 +26,11 @@ export async function render(container) {
                     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
                       <div style="display:flex;gap:10px;align-items:center;">
                         <div style="width:44px;height:44px;background:var(--blue-600);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:18px;font-weight:700;">
-                          ${tech.first_name[0]}${tech.last_name[0]}
+                          ${escapeHtml(tech.first_name[0])}${escapeHtml(tech.last_name[0])}
                         </div>
                         <div>
-                          <div style="font-weight:600;font-size:15px;">${tech.first_name} ${tech.last_name}</div>
-                          <div style="font-size:12px;color:var(--gray-500);">${tech.email || '—'}</div>
+                          <div style="font-weight:600;font-size:15px;">${escapeHtml(tech.first_name)} ${escapeHtml(tech.last_name)}</div>
+                          <div style="font-size:12px;color:var(--gray-500);">${escapeHtml(tech.email) || '—'}</div>
                         </div>
                       </div>
                       <button class="btn btn-secondary btn-xs edit-tech-btn" data-id="${tech.id}">${t('common.edit')}</button>
@@ -46,7 +46,7 @@ export async function render(container) {
                     </div>
 
                     <div style="display:flex;flex-wrap:wrap;gap:4px;">
-                      ${specs.map(s => `<span class="badge badge-blue">${s}</span>`).join('')}
+                      ${specs.map(s => `<span class="badge badge-blue">${escapeHtml(s)}</span>`).join('')}
                     </div>
                   </div>
                 </div>`;
@@ -69,13 +69,13 @@ export async function render(container) {
     const body = openModal(isEdit ? `${t('common.edit')} ${terms.technician}` : `${t('common.new')} ${terms.technician}`, `
       <div class="form-grid-2">
         <div class="form-group"><label class="form-label">${t('common.firstNameReq')}</label>
-          <input class="form-input" id="tf-first" value="${tech?.first_name || ''}"></div>
+          <input class="form-input" id="tf-first" value="${escapeHtml(tech?.first_name)}"></div>
         <div class="form-group"><label class="form-label">${t('common.lastNameReq')}</label>
-          <input class="form-input" id="tf-last" value="${tech?.last_name || ''}"></div>
+          <input class="form-input" id="tf-last" value="${escapeHtml(tech?.last_name)}"></div>
         <div class="form-group"><label class="form-label">${t('common.email')}</label>
-          <input class="form-input" type="email" id="tf-email" value="${tech?.email || ''}"></div>
+          <input class="form-input" type="email" id="tf-email" value="${escapeHtml(tech?.email)}"></div>
         <div class="form-group"><label class="form-label">${t('common.phone')}</label>
-          <input class="form-input" id="tf-phone" value="${tech?.phone || ''}"></div>
+          <input class="form-input" id="tf-phone" value="${escapeHtml(tech?.phone)}"></div>
         <div class="form-group"><label class="form-label">${t('technicians.commissionRate')}</label>
           <input class="form-input" type="number" id="tf-commission" value="${((tech?.commission_rate || 0)*100).toFixed(0)}" min="0" max="100"></div>
       </div>
@@ -89,7 +89,7 @@ export async function render(container) {
         </div>
       </div>
       <div class="form-group"><label class="form-label">${t('common.notes')}</label>
-        <textarea class="form-textarea" id="tf-notes">${tech?.notes || ''}</textarea></div>
+        <textarea class="form-textarea" id="tf-notes">${escapeHtml(tech?.notes)}</textarea></div>
       <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
         <button class="btn btn-secondary" id="tf-cancel">${t('common.cancel')}</button>
         <button class="btn btn-primary" id="tf-save">${isEdit ? t('common.save') : t('common.create')}</button>

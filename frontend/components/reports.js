@@ -1,7 +1,7 @@
 /**
  * RepairPro - Reports View
  */
-import { api, formatCurrency, t } from '../app.js';
+import { api, formatCurrency, escapeHtml, t } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>${t('reports.loadingReports')}</p></div>`;
@@ -100,7 +100,7 @@ export async function render(container) {
             : techs.map(tc => `
                 <div style="padding:12px 0;border-bottom:1px solid var(--gray-100);">
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                    <div style="font-weight:600;">${tc.technician}</div>
+                    <div style="font-weight:600;">${escapeHtml(tc.technician)}</div>
                     <span class="badge badge-green">${t('reports.doneBadge', { count: tc.completed || 0 })}</span>
                   </div>
                   <div style="display:flex;gap:16px;font-size:12px;color:var(--gray-500);">

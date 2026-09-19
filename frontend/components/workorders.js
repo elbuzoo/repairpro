@@ -1,7 +1,7 @@
 /**
  * RepairPro - Work Orders View
  */
-import { api, formatCurrency, formatDate, statusBadge, priorityBadge, toast, openModal, closeModal, pluralTerm, terms, enabledModules, t } from '../app.js';
+import { api, formatCurrency, formatDate, statusBadge, priorityBadge, toast, openModal, closeModal, pluralTerm, terms, enabledModules, escapeHtml, t } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -84,14 +84,14 @@ export async function render(container) {
                   <tr data-id="${wo.id}">
                     <td class="td-mono td-primary">${wo.order_number}</td>
                     <td>
-                      <div style="font-weight:500;">${wo.customer_name}</div>
-                      <div style="font-size:12px;color:var(--gray-400);">${wo.customer_phone || ''}</div>
+                      <div style="font-weight:500;">${escapeHtml(wo.customer_name)}</div>
+                      <div style="font-size:12px;color:var(--gray-400);">${escapeHtml(wo.customer_phone)}</div>
                     </td>
                     <td style="color:var(--gray-600);">
-                      ${wo.appliance_brand ? `${wo.appliance_brand} ${wo.appliance_model || ''}` : '—'}
-                      ${wo.appliance_category ? `<div style="font-size:11px;color:var(--gray-400);">${wo.appliance_category}</div>` : ''}
+                      ${wo.appliance_brand ? `${escapeHtml(wo.appliance_brand)} ${escapeHtml(wo.appliance_model)}` : '—'}
+                      ${wo.appliance_category ? `<div style="font-size:11px;color:var(--gray-400);">${escapeHtml(wo.appliance_category)}</div>` : ''}
                     </td>
-                    ${showTechnicians ? `<td style="color:var(--gray-600);">${wo.technician_name || '—'}</td>` : ''}
+                    ${showTechnicians ? `<td style="color:var(--gray-600);">${escapeHtml(wo.technician_name) || '—'}</td>` : ''}
                     <td>${priorityBadge(wo.priority)}</td>
                     <td>${statusBadge(wo.status_key)}</td>
                     <td style="color:var(--gray-500);">${formatDate(wo.intake_date)}</td>
@@ -142,7 +142,7 @@ export async function render(container) {
             <label class="form-label">${terms.customer} *</label>
             <select class="form-select" id="nw-customer" required>
               <option value="">${t('workOrders.selectCustomer')}</option>
-              ${customers.map(c => `<option value="${c.id}">${c.first_name} ${c.last_name}</option>`).join('')}
+              ${customers.map(c => `<option value="${c.id}">${escapeHtml(c.first_name)} ${escapeHtml(c.last_name)}</option>`).join('')}
             </select>
           </div>
           ${(!enabledModules || enabledModules.includes('appliances')) ? `
@@ -150,7 +150,7 @@ export async function render(container) {
             <label class="form-label">${terms.category}</label>
             <select class="form-select" id="nw-category">
               <option value="">${t('workOrders.selectCategory')}</option>
-              ${categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+              ${categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}
             </select>
           </div>` : ''}
           ${(!enabledModules || enabledModules.includes('technicians')) ? `
@@ -158,7 +158,7 @@ export async function render(container) {
             <label class="form-label">${terms.technician}</label>
             <select class="form-select" id="nw-tech">
               <option value="">${t('common.unassigned')}</option>
-              ${technicians.map(tc => `<option value="${tc.id}">${tc.first_name} ${tc.last_name}</option>`).join('')}
+              ${technicians.map(tc => `<option value="${tc.id}">${escapeHtml(tc.first_name)} ${escapeHtml(tc.last_name)}</option>`).join('')}
             </select>
           </div>` : ''}
           <div class="form-group">
@@ -268,13 +268,13 @@ export async function render(container) {
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--gray-200);">
           <div>
             <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">${terms.customer}</div>
-            <div style="font-weight:600;font-size:15px;">${wo.customer_name}</div>
-            <div style="font-size:13px;color:var(--gray-500);">${wo.customer_phone || ''} ${wo.customer_email ? '· '+wo.customer_email : ''}</div>
+            <div style="font-weight:600;font-size:15px;">${escapeHtml(wo.customer_name)}</div>
+            <div style="font-size:13px;color:var(--gray-500);">${escapeHtml(wo.customer_phone)} ${wo.customer_email ? '· '+escapeHtml(wo.customer_email) : ''}</div>
           </div>
           <div>
             <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">${terms.appliance}</div>
-            <div style="font-weight:600;">${wo.brand ? `${wo.brand} ${wo.model || ''}` : '—'}</div>
-            <div style="font-size:13px;color:var(--gray-500);">${wo.appliance_category || ''}</div>
+            <div style="font-weight:600;">${wo.brand ? `${escapeHtml(wo.brand)} ${escapeHtml(wo.model)}` : '—'}</div>
+            <div style="font-size:13px;color:var(--gray-500);">${escapeHtml(wo.appliance_category)}</div>
           </div>
           <div>
             <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">${t('common.status')}</div>
@@ -294,11 +294,11 @@ export async function render(container) {
         <div class="form-grid-2" style="margin-bottom:16px;">
           <div>
             <div class="form-label" style="margin-bottom:4px;">${t('workOrders.problemReported')}</div>
-            <div style="font-size:13.5px;color:var(--gray-700);line-height:1.5;">${wo.problem_description}</div>
+            <div style="font-size:13.5px;color:var(--gray-700);line-height:1.5;">${escapeHtml(wo.problem_description)}</div>
           </div>
           <div class="form-group">
             <label class="form-label">${t('workOrders.diagnosisLabel')}</label>
-            <textarea class="form-textarea" id="wo-diagnosis" rows="3">${wo.diagnosis || ''}</textarea>
+            <textarea class="form-textarea" id="wo-diagnosis" rows="3">${escapeHtml(wo.diagnosis)}</textarea>
           </div>
         </div>
 
@@ -309,7 +309,7 @@ export async function render(container) {
             <label class="form-label">${terms.technician}</label>
             <select class="form-select" id="wo-tech">
               <option value="">${t('common.unassigned')}</option>
-              ${technicians.map(tc => `<option value="${tc.id}" ${wo.technician_id==tc.id?'selected':''}>${tc.first_name} ${tc.last_name}</option>`).join('')}
+              ${technicians.map(tc => `<option value="${tc.id}" ${wo.technician_id==tc.id?'selected':''}>${escapeHtml(tc.first_name)} ${escapeHtml(tc.last_name)}</option>`).join('')}
             </select>
           </div>` : ''}
           <div class="form-group">
@@ -360,10 +360,10 @@ export async function render(container) {
           <div id="notes-list">
             ${(wo.notes || []).map(n => `
               <div class="note-item">
-                <div class="note-avatar">${(n.author || 'S').charAt(0)}</div>
+                <div class="note-avatar">${escapeHtml((n.author || 'S').charAt(0))}</div>
                 <div class="note-content">
-                  <div class="note-meta">${n.author || t('workOrders.systemAuthor')} · ${formatDate(n.created_at)}</div>
-                  <div class="note-text">${n.note}</div>
+                  <div class="note-meta">${n.author ? escapeHtml(n.author) : t('workOrders.systemAuthor')} · ${formatDate(n.created_at)}</div>
+                  <div class="note-text">${escapeHtml(n.note)}</div>
                 </div>
               </div>`).join('')}
           </div>
@@ -427,10 +427,10 @@ export async function render(container) {
           const fresh = await api(`/work-orders/${woId}`);
           body.querySelector('#notes-list').innerHTML = (fresh.notes || []).map(n => `
             <div class="note-item">
-              <div class="note-avatar">${(n.author || 'S').charAt(0)}</div>
+              <div class="note-avatar">${escapeHtml((n.author || 'S').charAt(0))}</div>
               <div class="note-content">
-                <div class="note-meta">${n.author || t('workOrders.systemAuthor')} · ${formatDate(n.created_at)}</div>
-                <div class="note-text">${n.note}</div>
+                <div class="note-meta">${n.author ? escapeHtml(n.author) : t('workOrders.systemAuthor')} · ${formatDate(n.created_at)}</div>
+                <div class="note-text">${escapeHtml(n.note)}</div>
               </div>
             </div>`).join('');
         } catch (err) { toast(err.message, 'error'); }

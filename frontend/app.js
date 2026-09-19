@@ -337,6 +337,11 @@ export function formatDate(d) {
   return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
+const HTML_ESCAPE_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => HTML_ESCAPE_MAP[ch]);
+}
+
 export function statusBadge(statusKey) {
   const classMap = {
     received: 'badge-blue', diagnosed: 'badge-purple', waiting_parts: 'badge-yellow',

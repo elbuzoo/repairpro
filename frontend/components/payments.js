@@ -1,7 +1,7 @@
 /**
  * RepairPro - Payments View
  */
-import { api, formatCurrency, formatDate, pluralTerm, t } from '../app.js';
+import { api, formatCurrency, formatDate, pluralTerm, escapeHtml, t } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -34,9 +34,9 @@ export async function render(container) {
                 <tr>
                   <td style="color:var(--gray-600);">${formatDate(p.payment_date)}</td>
                   <td class="td-mono td-primary">${p.invoice_number}</td>
-                  <td>${p.customer_name}</td>
+                  <td>${escapeHtml(p.customer_name)}</td>
                   <td><span class="badge badge-blue">${p.payment_method.replace('_',' ')}</span></td>
-                  <td class="td-mono" style="color:var(--gray-400);">${p.reference_number || '—'}</td>
+                  <td class="td-mono" style="color:var(--gray-400);">${escapeHtml(p.reference_number) || '—'}</td>
                   <td class="td-mono" style="color:var(--green-700);font-weight:700;">${formatCurrency(p.amount)}</td>
                 </tr>`).join('')
             }

@@ -1,7 +1,7 @@
 /**
  * RepairPro - Dashboard View
  */
-import { api, formatCurrency, formatDate, statusBadge, t } from '../app.js';
+import { api, formatCurrency, formatDate, statusBadge, escapeHtml, t } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>${t('dashboard.loadingDashboard')}</p></div>`;
@@ -119,7 +119,7 @@ export async function render(container) {
               : data.recentOrders.map(wo => `
                   <tr>
                     <td class="td-mono td-primary">${wo.order_number}</td>
-                    <td>${wo.customer}</td>
+                    <td>${escapeHtml(wo.customer)}</td>
                     <td style="color:var(--gray-500);">${formatDate(wo.intake_date)}</td>
                     <td>${statusBadge(wo.status.toLowerCase().replace(/ /g,'_'))}</td>
                     <td class="td-mono">${formatCurrency(wo.total_cost)}</td>

@@ -1,7 +1,7 @@
 /**
  * RepairPro - Settings View
  */
-import { api, toast, terms, t, locale, loadVerticalConfig, navigateTo } from '../app.js';
+import { api, toast, terms, escapeHtml, t, locale, loadVerticalConfig, navigateTo } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -32,32 +32,32 @@ export async function render(container) {
         <div class="form-grid-2">
           <div class="form-group">
             <label class="form-label">${t('settings.companyNameReq')}</label>
-            <input class="form-input" id="co-name" value="${co.name || ''}">
+            <input class="form-input" id="co-name" value="${escapeHtml(co.name)}">
           </div>
           <div class="form-group">
             <label class="form-label">${t('common.phone')}</label>
-            <input class="form-input" id="co-phone" value="${co.phone || ''}">
+            <input class="form-input" id="co-phone" value="${escapeHtml(co.phone)}">
           </div>
           <div class="form-group">
             <label class="form-label">${t('common.email')}</label>
-            <input class="form-input" type="email" id="co-email" value="${co.email || ''}">
+            <input class="form-input" type="email" id="co-email" value="${escapeHtml(co.email)}">
           </div>
           <div class="form-group">
             <label class="form-label">${t('settings.website')}</label>
-            <input class="form-input" id="co-website" value="${co.website || ''}">
+            <input class="form-input" id="co-website" value="${escapeHtml(co.website)}">
           </div>
         </div>
         <div class="form-group">
           <label class="form-label">${t('common.address')}</label>
-          <input class="form-input" id="co-address" value="${co.address || ''}">
+          <input class="form-input" id="co-address" value="${escapeHtml(co.address)}">
         </div>
         <div class="form-grid-3">
           <div class="form-group"><label class="form-label">${t('common.city')}</label>
-            <input class="form-input" id="co-city" value="${co.city || ''}"></div>
+            <input class="form-input" id="co-city" value="${escapeHtml(co.city)}"></div>
           <div class="form-group"><label class="form-label">${t('common.state')}</label>
-            <input class="form-input" id="co-state" value="${co.state || ''}"></div>
+            <input class="form-input" id="co-state" value="${escapeHtml(co.state)}"></div>
           <div class="form-group"><label class="form-label">${t('common.zip')}</label>
-            <input class="form-input" id="co-zip" value="${co.zip || ''}"></div>
+            <input class="form-input" id="co-zip" value="${escapeHtml(co.zip)}"></div>
         </div>
         <div class="form-grid-2">
           <div class="form-group">
@@ -67,7 +67,7 @@ export async function render(container) {
           </div>
           <div class="form-group">
             <label class="form-label">${t('settings.taxId')}</label>
-            <input class="form-input" id="co-taxid" value="${co.tax_id || ''}">
+            <input class="form-input" id="co-taxid" value="${escapeHtml(co.tax_id)}">
           </div>
         </div>
         <div class="form-group">
@@ -118,7 +118,7 @@ export async function render(container) {
           </div>
           <div class="form-group">
             <label class="form-label">${t('settings.defaultInvoiceNotes', { term: terms.invoice })}</label>
-            <textarea class="form-textarea" id="inv-notes" rows="2">${data.settings?.invoice_notes || t('settings.defaultInvoiceNotesValue')}</textarea>
+            <textarea class="form-textarea" id="inv-notes" rows="2">${data.settings?.invoice_notes ? escapeHtml(data.settings.invoice_notes) : t('settings.defaultInvoiceNotesValue')}</textarea>
           </div>
         </div>
         <div style="display:flex;justify-content:flex-end;">

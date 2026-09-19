@@ -1,7 +1,7 @@
 /**
  * RepairPro - Invoices View
  */
-import { api, formatCurrency, formatDate, statusBadge, toast, openModal, closeModal, pluralTerm, terms, t } from '../app.js';
+import { api, formatCurrency, formatDate, statusBadge, toast, openModal, closeModal, pluralTerm, terms, escapeHtml, t } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -77,7 +77,7 @@ export async function render(container) {
                 : invoices.map(inv => `
                     <tr>
                       <td class="td-mono td-primary">${inv.invoice_number}</td>
-                      <td>${inv.customer_name}</td>
+                      <td>${escapeHtml(inv.customer_name)}</td>
                       <td class="td-mono" style="color:var(--gray-500);">${inv.order_number || '—'}</td>
                       <td style="color:var(--gray-500);">${formatDate(inv.issue_date)}</td>
                       <td style="color:${new Date(inv.due_date) < new Date() && inv.status !== 'paid' ? 'var(--red-600)' : 'var(--gray-500)'};">${formatDate(inv.due_date)}</td>
@@ -133,7 +133,7 @@ export async function render(container) {
         const tax = sub * 0.08;
         body.querySelector('#inv-items-body').innerHTML = lineItems.map((item, idx) => `
           <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px;">
-            <input class="form-input" style="margin:0;" placeholder="${t('invoices.descriptionHeader')}" value="${item.description}"
+            <input class="form-input" style="margin:0;" placeholder="${t('invoices.descriptionHeader')}" value="${escapeHtml(item.description)}"
               data-idx="${idx}" data-field="description">
             <select class="form-select" style="margin:0;" data-idx="${idx}" data-field="item_type">
               ${['part','labor','service','other'].map(it => `<option value="${it}" ${item.item_type===it?'selected':''}>${t(`invoices.itemTypes.${it}`)}</option>`).join('')}
@@ -175,14 +175,14 @@ export async function render(container) {
             <label class="form-label">${t('invoices.customerLabel', { term: terms.customer })}</label>
             <select class="form-select" id="inv-customer" required>
               <option value="">${t('invoices.selectCustomer')}</option>
-              ${customers.map(c => `<option value="${c.id}">${c.first_name} ${c.last_name}</option>`).join('')}
+              ${customers.map(c => `<option value="${c.id}">${escapeHtml(c.first_name)} ${escapeHtml(c.last_name)}</option>`).join('')}
             </select>
           </div>
           <div class="form-group">
             <label class="form-label">${t('invoices.workOrderOptional', { term: terms.workOrder })}</label>
             <select class="form-select" id="inv-wo">
               <option value="">${t('invoices.none')}</option>
-              ${workOrders.map(w => `<option value="${w.id}">${w.order_number} — ${w.customer_name}</option>`).join('')}
+              ${workOrders.map(w => `<option value="${w.id}">${w.order_number} — ${escapeHtml(w.customer_name)}</option>`).join('')}
             </select>
           </div>
           <div class="form-group">
@@ -260,9 +260,9 @@ export async function render(container) {
         <div class="invoice-header">
           <div>
             <div style="font-size:13px;color:var(--gray-500);">${t('invoices.billTo')}</div>
-            <div style="font-weight:700;font-size:16px;">${inv.customer_name}</div>
-            <div style="font-size:13px;color:var(--gray-600);">${inv.customer_phone || ''}</div>
-            <div style="font-size:13px;color:var(--gray-600);">${inv.customer_email || ''}</div>
+            <div style="font-weight:700;font-size:16px;">${escapeHtml(inv.customer_name)}</div>
+            <div style="font-size:13px;color:var(--gray-600);">${escapeHtml(inv.customer_phone)}</div>
+            <div style="font-size:13px;color:var(--gray-600);">${escapeHtml(inv.customer_email)}</div>
           </div>
           <div style="text-align:right;">
             <div style="font-size:13px;color:var(--gray-500);">${t('invoices.invoiceNumberLabel')}</div>
@@ -278,7 +278,7 @@ export async function render(container) {
           <tbody>
             ${inv.items.map(item => `
               <tr>
-                <td>${item.description}</td>
+                <td>${escapeHtml(item.description)}</td>
                 <td><span class="badge badge-gray">${t(`invoices.itemTypes.${item.item_type}`)}</span></td>
                 <td>${item.quantity}</td>
                 <td class="td-mono" style="text-align:right;">${formatCurrency(item.unit_price)}</td>
