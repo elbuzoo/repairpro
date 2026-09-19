@@ -4,7 +4,11 @@
  */
 
 // ── API Base URL ───────────────────────────────────────────────────────────────
-const API_BASE = 'http://localhost:3001/api';
+// Relative, not hardcoded to a host/port: server.js serves this frontend and
+// the API from the same Express app/origin, in every environment (dev or
+// otherwise), so a same-origin relative path is always correct and needs no
+// per-environment configuration.
+const API_BASE = '/api';
 
 // ── i18n (language dictionary) ────────────────────────────────────────────────
 // English is loaded synchronously at module init (top-level await) so it's the
