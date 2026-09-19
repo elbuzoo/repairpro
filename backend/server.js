@@ -36,7 +36,28 @@ const app  = express();
 const PORT = process.env.PORT || 3001;
 
 // ── Security & Middleware ──────────────────────────────────────────────────────
-app.use(helmet({ contentSecurityPolicy: false }));
+// Scoped 2026-09 (see CLAUDE.md's "Security rules" section): style-src needs
+// 'unsafe-inline' because the frontend has ~170 inline style="..." attributes
+// (nonces/hashes only cover <style>/<script> elements, not the style
+// attribute) -- a deliberate, documented trade-off, not an oversight.
+// script-src needs neither 'unsafe-inline' nor 'unsafe-eval': the app has no
+// eval()/Function() usage and every event is wired via addEventListener.
+app.use(helmet({
+  contentSecurityPolicy: {
+    useDefaults: false,
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ['https://fonts.gstatic.com'],
+      imgSrc: ["'self'", 'data:'],
+      connectSrc: ["'self'"],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      formAction: ["'self'"]
+    }
+  }
+}));
 app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:3000',
   credentials: true

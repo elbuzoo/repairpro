@@ -317,11 +317,12 @@ export async function render(container) {
           </a>
           ${inv.status !== 'paid' && inv.status !== 'void' ? `
             <button class="btn btn-primary" id="inv-pay-btn">${t('invoices.recordPaymentBtn')}</button>` : ''}
-          <button class="btn btn-secondary" onclick="document.getElementById('modal-overlay').style.display='none'">${t('common.close')}</button>
+          <button class="btn btn-secondary" id="inv-detail-close">${t('common.close')}</button>
         </div>
       `;
 
       body.querySelector('#inv-pay-btn')?.addEventListener('click', () => { closeModal(); openPaymentModal(invId); });
+      body.querySelector('#inv-detail-close').addEventListener('click', closeModal);
     } catch (err) {
       document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
     }
