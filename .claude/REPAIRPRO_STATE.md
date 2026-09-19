@@ -11,7 +11,69 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Same session, continued: user asked to implement the just-scoped XSS
+None. Same session, continued: user asked to pick a new area for suite
+#11, then build it.
+
+With all 11 route files and the frontend XSS surface already covered,
+looked at what cross-cutting pieces had never gotten dedicated coverage:
+`middleware/errorHandler.js` and the 404-routing path in `server.js` — only
+ever exercised incidentally (e.g. `ER_DUP_ENTRY → 409` via suites #3/#7's
+concurrency tests). Before proposing it, empirically verified a suspicion
+from reading `server.js`: the SPA fallback (`app.get('*', ...)`) is
+registered *before* `app.use(notFound)`, and since it's GET-only and
+Express matches in registration order, confirmed via `curl` that
+`GET /api/totally-not-a-real-endpoint` returned `200` (the SPA shell)
+while `POST` to the same path correctly 404'd. A real, live, previously
+undiscovered bug — `middleware/notFound.js` was dead code for every GET
+request. Presented this finding plus the proposed suite #11 scope before
+building; user confirmed.
+
+Fixed the bug: moved `app.use('/api', notFound)` to right after the API
+route registrations, before the static/SPA-fallback section, so unmatched
+`/api/*` paths 404 correctly while real frontend deep-links still fall
+through to the SPA shell (verified both with `curl` against the running
+dev server before and after committing to code, not just via the test
+suite). Also removed a second, unrelated dead-code find while reading the
+file: `errorHandler.js` exported its own unused `notFound` function (a
+near-duplicate of the real one in `middleware/notFound.js`) that nothing
+ever imported.
+
+Built `backend/tests/error-handling.test.js` — 9 tests: `errorHandler`'s
+mapping logic tested directly with fake `req`/`res` objects (no HTTP/DB) —
+`ER_DUP_ENTRY → 409`, `err.status`/`err.statusCode` passthrough, the `500`
+default with the error's own message, the generic fallback message when
+the error has none, and stack-trace inclusion outside production vs.
+omission in production (toggled `process.env.NODE_ENV` around two calls,
+restored it in a `finally`) — same fake-req/res pattern suite #2 already
+established for `requireRole`. The 404-routing fix and malformed-JSON-body
+handling are tested via real HTTP instead, since those depend on Express's
+own routing/body-parsing behavior: unmatched `/api/*` GET and DELETE both
+404 correctly now; an unmatched non-API GET still falls through to the SPA
+shell; a malformed JSON body to a real endpoint returns a clean `400` (via
+`express.json()`'s own parse-error path, which already sets `err.status`),
+not a raw `500`.
+
+**Hit a real, Windows-specific test-infra flake while building this, not
+an app bug**: the suite's `after` hook (the same `setImmediate(() =>
+process.exit(0))` every prior suite uses, since `server.js` exports no
+closeable handle) crashed the process with a libuv
+`Assertion failed: !(handle->flags & UV_HANDLE_CLOSING)` immediately after
+the malformed-JSON test's raw `fetch()` call — reproduced consistently
+across two runs, always right after that specific test, always after the
+test's own assertions had already passed. Root cause: `setImmediate()`
+fired the exit before that fetch's socket had fully finished closing on
+Windows. Fixed by swapping to `setTimeout(() => process.exit(0), 100)`
+for this file only; confirmed stable across 4 consecutive runs afterward.
+Documented as a file-level note in `CLAUDE.md`'s "Testing" section so a
+future suite hitting the same crash shape knows the cause and fix rather
+than treating it as a flaky test to retry.
+
+All 9 pass; full suite: **171/171 across all eleven suites**, no
+regressions. Reran `npm run lint`: still clean. Documented suite #11 in
+`CLAUDE.md`'s "Testing" section and updated the "further coverage not
+currently scoped" line to "#1–11."
+
+Before that: user asked to implement the just-scoped XSS
 fix.
 
 Fixed both real bugs the earlier `customers.js`/`technicians.js`/etc. read
@@ -2454,6 +2516,35 @@ user decision) a real, pre-existing, unrelated bug in
   `innerHTML` usage — see "Known Issues", logged at the user's explicit
   request as a distinct, not-yet-scoped item.
 
+- **Frontend stored-XSS scoped, then fixed, same session (Phase 1
+  complete).** Investigated the real surface area (pervasive across 9 of 9
+  component files once `dashboard.js`/`reports.js` were re-checked by
+  reading them in full rather than trusting the scoping grep), decided the
+  fix approach (`escapeHtml()` on render), documented the scope in
+  `CLAUDE.md`, then implemented and live-verified it the same session:
+  added `escapeHtml()` to `app.js`, applied it at every real hit, and
+  confirmed via Claude-in-Chrome with real injected payloads (customer
+  name/notes, technician `specializations[]` via direct API, inventory
+  name/SKU) that everything renders inert with zero console errors and
+  zero regression on the real demo company. See "Known Issues" for the
+  full write-up.
+
+- **Suite #11 built: `backend/tests/error-handling.test.js`, same session,
+  user-directed pick + build.** Covers `middleware/errorHandler.js` and the
+  404-routing path in `server.js`. Found and fixed a real, live bug while
+  scoping: the SPA fallback in `server.js` was registered before
+  `app.use(notFound)`, so every unmatched GET under `/api/*` silently got
+  the SPA shell back with a `200` instead of a JSON `404` — confirmed with
+  `curl` before and after the fix. Also removed an unused duplicate
+  `notFound` export from `errorHandler.js`. `errorHandler`'s mapping logic
+  is tested directly with fake `req`/`res` (no HTTP/DB, same pattern as
+  suite #2's `requireRole` test); the 404 fix and malformed-JSON-body
+  handling are tested via real HTTP. Hit and fixed a Windows-specific
+  `after`-hook crash (libuv `UV_HANDLE_CLOSING`) along the way — see
+  "Current Task" for the full diagnosis. 9/9 passing, full suite 171/171
+  across all eleven suites. `npm run lint` still clean. Documented in
+  `CLAUDE.md`'s "Testing" section.
+
 ## Tests Run
 
 Live, against the real MySQL database, with the server actually running
@@ -3365,6 +3456,18 @@ the port, not the task status or log banner alone.
     escaping `err.message` (both explicitly deferred, Phase 2 candidates
     if ever wanted), Greek/Filipino/other languages, or a fresh backend
     test area if more hardening is wanted.
+28. ~~Pick a new area for suite #11~~ **Done this session** — picked and
+    built error-handling/middleware tests (`errorHandler.js` +
+    `server.js`'s 404 routing), finding and fixing a real live bug along
+    the way (unmatched `/api/*` GETs were silently served the SPA shell
+    with a `200` instead of a JSON `404`, because the SPA fallback was
+    registered before the `notFound` middleware). Also fixed a
+    Windows-specific test-runner crash in the new suite's own `after`
+    hook. 171/171 across all eleven suites. Remaining open items:
+    enabling CSP or escaping `err.message` (Phase 2 XSS candidates),
+    Greek/Filipino/other languages, or a fresh backend test area if more
+    hardening is wanted — no obvious untested route files or
+    cross-cutting middleware remain after suites #1–11.
 
 ## Resume Keyword
 
@@ -3556,3 +3659,8 @@ utility in `frontend/app.js`, its application across all 9
 `frontend/components/*.js` files, and the `CLAUDE.md` update recording it
 as fixed and live-verified — was committed as `5909ca4` and pushed at the
 user's request.
+
+Same session, continued: the `server.js` 404-routing fix, the
+`errorHandler.js` dead-code cleanup, `backend/tests/error-handling.test.js`
+(suite #11), and the `CLAUDE.md` Testing-section update were committed as
+`7c1ffba` and pushed at the user's request.
