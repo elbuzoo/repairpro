@@ -12,6 +12,52 @@ now that the mechanism is validated beyond appliance_repair alone.
 ## Current Task
 
 None. Same session, continued: user asked to pick a new area for suite
+#14, then build it.
+
+Followed the same method that found suite #13's bug: swept other
+already-covered routes for the same "unvalidated financial field with no
+sign check" shape. `payments.js`'s `POST /` was the clear next candidate
+— `!amount` only rejects `0`/missing (a negative number is truthy in JS),
+and the overpayment check (`amount > amount_due`) never fires for a
+negative amount against a positive balance. Verified empirically against
+the dev server before proposing anything: created a $108 invoice, paid it
+in full (`status: paid`, `amount_due: 0`), then recorded a payment of
+`-50` — accepted, silently reverting the invoice to `status: partial`,
+`amount_paid: 58`, `amount_due: 50`, with the fake negative "payment"
+sitting in the history indistinguishable from a real one. Arguably more
+serious than suite #13's finding, since it corrupts an already-settled
+financial record rather than just blocking a new one. Cleaned up the test
+invoice (voided) on the real demo company afterward. Presented the
+finding and proposed scope; user confirmed.
+
+Fixed `payments.js`'s `POST /`: added `if (Number(amount) <= 0) return
+res.status(400)...` right after the existing required-field check, before
+any DB work — same "validate before touching the DB" placement as suite
+#13's fix.
+
+Built `backend/tests/payment-amount-validation.test.js` — 4 tests: rejects
+a negative amount, rejects exactly zero (confirming the pre-existing
+falsy-check behavior is intentional, not accidental), accepts a normal
+positive payment, and a direct regression test reproducing the exact
+pay-in-full-then-un-pay scenario — pays an invoice to `status: paid`,
+attempts the same `-50` "payment," confirms it's now rejected with `400`,
+and confirms the invoice's `status`/`amount_paid`/`amount_due` and payment
+history are completely untouched by the rejected attempt. All 4 pass on
+first run.
+
+Full suite hit a one-off flake on the first run afterward (`ECONNREFUSED`
+on a per-process test port) — a known limitation already documented in
+`CLAUDE.md` (two test-file child processes' PIDs can still collide under
+the `3900 + pid % 100` port derivation); reran clean, **185/185 across all
+fourteen suites**, confirming it wasn't a real regression. Reran `npm run
+lint`: still clean. Live-verified the fix a second time directly against
+the dev server (the negative payment is now rejected and the invoice
+stays `paid`/`108`/`0`), not just via the test suite; cleaned up that
+verification invoice too. Documented suite #14 in `CLAUDE.md`'s "Testing"
+section and updated the "further coverage not currently scoped" line to
+"#1–14."
+
+Before that: user asked to pick a new area for suite
 #13, then build it.
 
 With every route file and every piece of shared middleware/infrastructure
@@ -2660,6 +2706,20 @@ user decision) a real, pre-existing, unrelated bug in
   tests. `npm run lint` still clean. Documented in `CLAUDE.md`'s "Testing"
   section.
 
+- **Suite #14 built: `backend/tests/payment-amount-validation.test.js`,
+  same session, user-directed pick + build.** Same bug shape as suite #13,
+  found by sweeping other routes for it: `payments.js`'s `POST /` had no
+  positivity check on `amount`. A negative "payment" (`-50`) against a
+  fully-paid invoice was accepted, silently un-paying it
+  (`status: paid` → `partial`, `amount_due: 0` → `50`) with a fake payment
+  row in the history. Confirmed empirically against the dev server before
+  and after fixing. Fixed by validating `amount > 0` before any DB work.
+  4/4 passing, including a direct regression test of the exact
+  pay-in-full-then-un-pay scenario. Full suite 185/185 across all fourteen
+  suites (one-off port-collision flake on first run, documented, reran
+  clean). `npm run lint` still clean. Documented in `CLAUDE.md`'s "Testing"
+  section.
+
 ## Tests Run
 
 Live, against the real MySQL database, with the server actually running
@@ -3605,6 +3665,18 @@ the port, not the task status or log banner alone.
     `err.message` (Phase 2 XSS candidates), Greek/Filipino/other
     languages, or another marginal edge-case sweep of an already-covered
     file if more hardening is wanted.
+31. ~~Pick a new area for suite #14~~ **Done this session** — swept other
+    routes for the same "unvalidated financial field with no sign check"
+    shape and found it again in `payments.js`: a negative payment amount
+    could silently un-pay a fully-paid invoice. Fixed and live-verified.
+    185/185 across all fourteen suites. Remaining open items: enabling CSP
+    or escaping `err.message` (Phase 2 XSS candidates), Greek/Filipino/
+    other languages, or another sweep of the remaining numeric fields
+    without sign/bounds checks if more hardening is wanted (e.g.
+    `workOrders.js`'s `labor_cost`/`parts_cost`, `inventory.js`'s
+    `unit_cost`/`sell_price` — lower-severity than the two found so far
+    since nothing derived from them can get "stuck" the way invoices/
+    payments could, but not yet checked).
 
 ## Resume Keyword
 
@@ -3809,4 +3881,9 @@ Same session, continued: `backend/tests/db-transaction-atomicity.test.js`
 Same session, continued: the `invoices.js` discount-validation fix,
 `backend/tests/invoice-discount-validation.test.js` (suite #13), and the
 `CLAUDE.md` Testing-section update were committed as `f1e5b6f` and pushed
+at the user's request.
+
+Same session, continued: the `payments.js` amount-validation fix,
+`backend/tests/payment-amount-validation.test.js` (suite #14), and the
+`CLAUDE.md` Testing-section update were committed as `bbed594` and pushed
 at the user's request.
