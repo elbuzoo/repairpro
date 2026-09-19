@@ -11,7 +11,34 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Same session, continued: user asked "what's the next step?" — with
+None. Same session, continued: user asked to scope the CSP audit — the
+one remaining piece of the XSS item, already flagged in `CLAUDE.md` as a
+"materially separate effort" needing its own investigation.
+
+Investigated the real surface area before deciding anything, same method
+as every prior scoping pass (Arabic-RTL, XSS Phase 1): counted 170 inline
+`style="..."` attributes across every component + `index.html` (the
+dominant blocker — confirmed CSP's `style-src` genuinely can't permit
+these except via `'unsafe-inline'`, since nonces/hashes only apply to
+`<style>`/`<script>` *elements*, not the `style=` attribute on arbitrary
+elements); grepped for inline event-handler attributes and found exactly
+**1** in the whole codebase (`invoices.js`'s modal-close button); grepped
+for `eval()`/`new Function()` and found none; checked `index.html` and
+`styles.css` for external resources and found only Google Fonts; checked
+both `<form>` elements and found neither has an `action` attribute (JS
+handles submission). Also noted, without fixing, that `app.js`'s
+`API_BASE` is hardcoded to `http://localhost:3001/api` — a related but
+separate, pre-existing fragility.
+
+Decided a concrete policy (documented in full in `CLAUDE.md`'s "Security
+rules" section) and an implementation done-bar, explicitly keeping the
+170-instance style refactor and the `API_BASE` fix out of scope rather
+than silently expanding this into a bigger effort than asked for. **This
+turn is scoping only — no app code changed**, per the user's phrasing
+("scope the CSP audit," not "implement it"), matching the pattern
+established for the original XSS scoping turn.
+
+Before that: user asked "what's the next step?" — with
 the numeric-validation sweep (suites #13–16) fully closed and nothing
 queued up, presented the open-backlog list (Phase 2 XSS hardening, more
 languages, a genuinely fresh test area, or something else) rather than
@@ -3241,6 +3268,52 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
   original scope still open, and still a materially bigger, separate
   effort if ever picked up.
 
+- **SCOPED (separate later session), NOT YET IMPLEMENTED:** CSP
+  enablement (`helmet`'s `contentSecurityPolicy: false`), the last
+  remaining piece of the XSS work. Investigated the real surface area
+  before deciding anything — same method as the Arabic-RTL and XSS
+  scoping passes (actual counts, not assumption). Findings: **170 inline
+  `style="..."` attributes** across every component + `index.html` — CSP's
+  `style-src` can only permit these via `'unsafe-inline'` (nonces/hashes
+  don't apply to the `style=` attribute on arbitrary elements, only to
+  `<style>`/`<script>` *elements* — a real spec constraint, confirmed
+  before relying on it, not assumed); **exactly 1 inline event-handler
+  attribute in the whole codebase** (`invoices.js`'s modal-close button's
+  `onclick=`) — everything else already uses `.addEventListener`,
+  confirmed by grep, so fixing this one spot means `script-src` needs
+  neither `'unsafe-inline'` nor a nonce; **no `eval()`/`new Function()`**
+  anywhere, so no `'unsafe-eval'` needed; external resources are limited
+  to Google Fonts (`fonts.googleapis.com` CSS + `fonts.gstatic.com`
+  files) — no external images, no `data:` URIs, no `javascript:` URLs;
+  both `<form>` elements have no `action` attribute (JS-handled
+  submission), so `form-action` isn't a live concern. Also noted, not
+  fixed, a related complication: `app.js`'s `API_BASE` is hardcoded to
+  `http://localhost:3001/api` — happens to be same-origin today so
+  `connect-src 'self'` works in dev, but this is a pre-existing,
+  unrelated fragility, explicitly kept out of scope.
+
+  **Decided policy** (documented in full, including the exact directive
+  string, in `CLAUDE.md`'s "Security rules" section): `default-src 'self'`,
+  `script-src 'self'`, `style-src 'self' 'unsafe-inline'
+  https://fonts.googleapis.com`, `font-src https://fonts.gstatic.com`,
+  `img-src 'self' data:`, `connect-src 'self'`, `object-src 'none'`,
+  `base-uri 'self'`, `form-action 'self'`. `style-src 'unsafe-inline'` is
+  a deliberate, documented trade-off (the only practical option short of
+  refactoring all 170 style attributes to CSS classes), not an oversight —
+  narrows the residual risk to CSS-only injection (can't execute JS
+  directly in modern browsers) rather than eliminating it entirely.
+
+  **Implementation done bar** (for whenever this gets picked up): fix the
+  one inline `onclick`; enable the policy above; live-verify by loading
+  every view + every modal/form through Claude-in-Chrome, confirming zero
+  CSP-violation console errors and that fonts/PDF links/all UI actions
+  still work — not just that the server starts without crashing.
+  **Explicitly out of scope even for a future implementation**: the
+  170-instance inline-style refactor (separate, large effort); fixing the
+  hardcoded `API_BASE`; CSP violation-reporting infrastructure (no
+  error-tracking service exists in this project to receive reports).
+  **Scoping only this turn — no app code changed.**
+
 ## Important Architectural Decisions
 
 - **DB platform conflict between this master prompt and the standing project
@@ -3941,6 +4014,17 @@ the port, not the task status or log banner alone.
     (the only piece of the XSS item still open, a materially bigger,
     separate audit effort), Greek/Filipino/other languages, or a
     genuinely new area if more hardening is wanted.
+35. ~~Scope the CSP audit~~ **Done, separate later session** — investigated
+    the real surface area (170 inline style attributes needing
+    `'unsafe-inline'` in `style-src`, exactly 1 inline event handler to
+    fix, no eval, Google Fonts as the only external dependency), decided
+    a concrete policy and implementation done-bar, documented in
+    `CLAUDE.md`'s "Security rules" section. **Not yet implemented** —
+    scoping only, per the user's explicit phrasing. Remaining open items:
+    implement the now-scoped CSP policy (fix the one `onclick`, enable
+    `helmet`'s `contentSecurityPolicy`, live-verify every view), or
+    Greek/Filipino/other languages, or a genuinely new area if more
+    hardening is wanted instead.
 
 ## Resume Keyword
 
