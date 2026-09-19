@@ -1,7 +1,22 @@
 /**
  * RepairPro - Invoices View
  */
-import { api, formatCurrency, formatDate, statusBadge, toast, openModal, closeModal, pluralTerm, terms, escapeHtml, t } from '../app.js';
+import { api, apiBlob, formatCurrency, formatDate, statusBadge, toast, openModal, closeModal, pluralTerm, terms, escapeHtml, t } from '../app.js';
+
+// The PDF endpoint requires the same Bearer-token auth as every other API
+// call, so it can't be a plain <a href> navigation (which never carries an
+// Authorization header) -- fetch it as an authenticated blob instead and
+// open that in a new tab.
+async function openInvoicePdf(invId) {
+  try {
+    const blob = await apiBlob(`/invoices/${invId}/pdf`);
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -88,7 +103,7 @@ export async function render(container) {
                         <div style="display:flex;gap:6px;">
                           <button class="btn btn-secondary btn-xs view-inv-btn" data-id="${inv.id}">${t('common.view')}</button>
                           ${inv.status !== 'paid' && inv.status !== 'void' ? `<button class="btn btn-success btn-xs pay-inv-btn" data-id="${inv.id}">${t('invoices.payBtn')}</button>` : ''}
-                          <a href="http://localhost:3001/api/invoices/${inv.id}/pdf" target="_blank" class="btn btn-secondary btn-xs">${t('invoices.pdfLink')}</a>
+                          <button class="btn btn-secondary btn-xs view-pdf-btn" data-id="${inv.id}">${t('invoices.pdfLink')}</button>
                         </div>
                       </td>
                     </tr>`).join('')
@@ -110,6 +125,7 @@ export async function render(container) {
     container.querySelector('#new-inv-btn').addEventListener('click', openNewInvoiceModal);
     container.querySelectorAll('.view-inv-btn').forEach(b => b.addEventListener('click', () => openInvoiceDetail(b.dataset.id)));
     container.querySelectorAll('.pay-inv-btn').forEach(b => b.addEventListener('click', () => openPaymentModal(b.dataset.id)));
+    container.querySelectorAll('.view-pdf-btn').forEach(b => b.addEventListener('click', () => openInvoicePdf(b.dataset.id)));
   }
 
   // ── New Invoice Modal ────────────────────────────────────────────────────────
@@ -312,9 +328,9 @@ export async function render(container) {
           </div>` : ''}
 
         <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
-          <a href="http://localhost:3001/api/invoices/${invId}/pdf" target="_blank" class="btn btn-secondary">
+          <button class="btn btn-secondary" id="inv-detail-pdf-btn">
             ${t('invoices.downloadPdf')}
-          </a>
+          </button>
           ${inv.status !== 'paid' && inv.status !== 'void' ? `
             <button class="btn btn-primary" id="inv-pay-btn">${t('invoices.recordPaymentBtn')}</button>` : ''}
           <button class="btn btn-secondary" id="inv-detail-close">${t('common.close')}</button>
@@ -323,6 +339,7 @@ export async function render(container) {
 
       body.querySelector('#inv-pay-btn')?.addEventListener('click', () => { closeModal(); openPaymentModal(invId); });
       body.querySelector('#inv-detail-close').addEventListener('click', closeModal);
+      body.querySelector('#inv-detail-pdf-btn').addEventListener('click', () => openInvoicePdf(invId));
     } catch (err) {
       document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
     }

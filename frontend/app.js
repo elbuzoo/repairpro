@@ -81,7 +81,7 @@ let accessToken  = localStorage.getItem('rp_access_token');
 let refreshToken = localStorage.getItem('rp_refresh_token');
 
 // ── API Client ─────────────────────────────────────────────────────────────────
-export async function api(path, options = {}) {
+async function authedFetch(path, options = {}) {
   const headers = { 'Content-Type': 'application/json', ...options.headers };
   if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
 
@@ -103,13 +103,20 @@ export async function api(path, options = {}) {
         res = await fetch(`${API_BASE}${path}`, { ...options, headers });
       } else {
         logout();
-        return;
+        return null;
       }
     } catch {
       logout();
-      return;
+      return null;
     }
   }
+
+  return res;
+}
+
+export async function api(path, options = {}) {
+  const res = await authedFetch(path, options);
+  if (!res) return null;
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: res.statusText }));
@@ -118,6 +125,20 @@ export async function api(path, options = {}) {
 
   if (res.status === 204) return null;
   return res.json();
+}
+
+// For binary responses (e.g. a PDF) that need the same auth/token-refresh
+// handling as api() but can't be parsed as JSON.
+export async function apiBlob(path) {
+  const res = await authedFetch(path);
+  if (!res) return null;
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: res.statusText }));
+    throw new Error(err.error || 'Request failed');
+  }
+
+  return res.blob();
 }
 
 // ── Toast Notifications ────────────────────────────────────────────────────────
