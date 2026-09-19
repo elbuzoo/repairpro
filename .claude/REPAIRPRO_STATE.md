@@ -11,8 +11,51 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Same session, continued: user asked to pick a new area for suite #9,
-then build it.
+None. Same session, continued: user asked to pick a new area for suite #10,
+then build it, then also to note a separately-surfaced XSS observation in
+this state file.
+
+With all 11 backend route files now covered (suite #9 closed that out),
+looked for the next real gap rather than assuming there wasn't one.
+`auth.js`'s `POST /signup` had several validation branches never directly
+tested: missing-field checks, the password-length boundary, `language`
+rejection (only `business_type`'s equivalent was tested, by suite #4), and
+— the most concrete gap — **duplicate-email rejection was never tested at
+all**, nor was email normalization (case-insensitivity) actually confirmed
+end-to-end (signup normalizes, but nothing proved a subsequent login with
+different casing/whitespace on the same address actually works).
+
+While scoping, also noticed (not part of suite #10's plan, flagged
+separately per the user's explicit ask) that several frontend components
+interpolate user-entered data into `innerHTML` without escaping — a
+potential stored-XSS surface. Recorded as a new "Known Issues" entry
+(found, not fixed, not yet scoped — needs browser/DOM test tooling this
+project doesn't have, so it's a distinct decision from "pick a new
+`node:test` suite").
+
+Presented the suite #10 scope before building; user confirmed both (build
+it, and log the XSS note).
+
+Built `backend/tests/auth-signup-validation.test.js` — 11 tests: rejects
+each of the five required fields individually when missing; rejects a
+password under 8 characters and accepts exactly 8 (boundary); rejects an
+unrecognized `language`; rejects a duplicate email, including a same-address
+signup attempt with different casing; confirms email normalization actually
+works end-to-end by logging in with different casing/whitespace on the
+same address after signup (not just asserting the stored row looks
+normalized); and confirms the successful-signup response shape (admin role
+assigned with `{all:true}` permissions, both tokens present, `password_hash`
+never appears anywhere in the response body, confirmed via a full
+`JSON.stringify` substring check, not just checking the field directly).
+
+All 11 pass on first run — **no new app bug found this time**; existing
+signup validation/normalization was already correct (not every suite finds
+a bug — #4, #5, and #9's appliances half didn't either). Full suite:
+**162/162 across all ten suites**, no regressions. Reran `npm run lint`:
+still clean. Documented suite #10 in `CLAUDE.md`'s "Testing" section and
+updated the "further coverage not currently scoped" line to "#1–10."
+
+Before that: user asked to pick a new area for suite #9, then build it.
 
 The state file's own item 23 had already narrowed this down: `customers.js`
 and `appliances.js` were the last two route files without a dedicated
@@ -2354,6 +2397,20 @@ user decision) a real, pre-existing, unrelated bug in
   run. Full suite: 151/151 across all nine suites. `npm run lint` still
   clean. Documented in `CLAUDE.md`'s "Testing" section.
 
+- **Suite #10 built: `backend/tests/auth-signup-validation.test.js`, same
+  session, user-directed pick + build.** Covers `POST /api/auth/signup`'s
+  own input validation, never directly tested before: missing-field checks,
+  password-length boundary, `language` rejection, duplicate-email rejection
+  (including case-insensitivity), end-to-end email-normalization
+  confirmation via a post-signup login, and the successful-response shape
+  (admin role/`{all:true}` permissions, tokens present, no `password_hash`
+  leak). 11/11 passing, no new app bug found this time — confirms existing
+  behavior is correct. Full suite: 162/162 across all ten suites. `npm run
+  lint` still clean. Documented in `CLAUDE.md`'s "Testing" section. Also
+  flagged (not fixed) a separate stored-XSS observation in the frontend's
+  `innerHTML` usage — see "Known Issues", logged at the user's explicit
+  request as a distinct, not-yet-scoped item.
+
 ## Tests Run
 
 Live, against the real MySQL database, with the server actually running
@@ -2578,6 +2635,29 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
   `repair_statuses`/`company_id` columns or the `orderNumber`/`invoiceNumber`
   uniqueness fix. `CLAUDE.md` says not to overwrite it without explicit
   instruction — ask the user before touching it.
+- **FOUND, NOT YET FIXED (flagged this session while scoping suite #10, not
+  investigated further — user asked to note it, not to fix it yet):**
+  potential stored-XSS surface across the vanilla-JS frontend. Several
+  `frontend/components/*.js` files (at minimum `customers.js`, confirmed via
+  a targeted grep for `innerHTML`; likely others given every component
+  follows the same "rebuild markup fresh via template literals" pattern
+  documented in `CLAUDE.md`'s Localization section) interpolate
+  user-entered data (customer names, notes, etc.) directly into
+  `container.innerHTML`/`body.innerHTML` template strings with no HTML
+  escaping. If a customer/technician/inventory/etc. name or note field ever
+  contains markup (e.g. `<img src=x onerror=...>`), it would execute in
+  whichever authenticated user's browser later views that record — a real
+  stored-XSS risk, not just a theoretical one, since these are ordinary
+  user-editable text fields with no server-side sanitization either
+  (`customers.js`/etc. accept and store `first_name`/`notes`/etc. verbatim).
+  **Not yet scoped or fixed.** Testing this properly needs browser/DOM
+  tooling (jsdom, Puppeteer, or Claude-in-Chrome) this project's test suite
+  doesn't have — `node:test` against the real HTTP API (suites #1–10) can't
+  exercise frontend rendering at all, so this is a distinct decision from
+  "pick a new suite" and should be scoped explicitly (fix approach: escape
+  on render via a small `escapeHtml()` helper wrapped around interpolated
+  user data, or a systematic audit of every `innerHTML` assignment across
+  `frontend/components/*.js`) before being picked up as its own session.
 
 ## Important Architectural Decisions
 
@@ -3173,6 +3253,18 @@ the port, not the task status or log banner alone.
     auth-permissions.test.js, or frontend component-level testing, which
     would be new scope/tooling, not a gap in the existing backend-route
     plan).
+25. ~~Pick a new area for suite #10~~ **Done this session** — picked and
+    built `auth.js` signup-validation tests. No new bug found (confirms
+    existing signup validation/normalization was already correct). 162/162
+    across all ten suites. Also flagged, not fixed: a stored-XSS
+    observation in the frontend's unescaped `innerHTML` usage — see "Known
+    Issues" for the full write-up; needs its own scoping decision (fix
+    approach + browser/DOM test tooling this project doesn't have yet)
+    before being picked up as a session, not just another `node:test`
+    suite. Remaining open items: Greek/Filipino/other languages, the XSS
+    fix (needs scoping first), or a fresh backend test area if more
+    `node:test`-style hardening is wanted (no obvious route-file gaps
+    remain after suites #1–10).
 
 ## Resume Keyword
 
@@ -3348,3 +3440,9 @@ Same session, continued: the `customers.js` `PUT /:id` bug fix,
 `backend/tests/customer-appliance-management.test.js` (suite #9), and the
 `CLAUDE.md` Testing-section update were committed as `e0a274b` and pushed
 at the user's request.
+
+Same session, continued: `backend/tests/auth-signup-validation.test.js`
+(suite #10) and the `CLAUDE.md` Testing-section update were committed as
+`52ba082` and pushed at the user's request. The XSS observation was logged
+only in this state file's "Known Issues" (no app code changed for it, per
+the user's request to note it rather than fix it).
