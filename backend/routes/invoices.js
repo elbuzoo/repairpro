@@ -68,6 +68,11 @@ router.post('/', requirePermission('invoices', 'rw'), async (req, res, next) => 
       return res.status(400).json({ error: 'Fixed discount cannot exceed the subtotal.' });
     }
 
+    const today = new Date().toISOString().split('T')[0];
+    if (new Date(due_date || today) < new Date(issue_date || today)) {
+      return res.status(400).json({ error: 'Due date cannot be before the issue date.' });
+    }
+
     const [customerRows] = await query(
       'SELECT id FROM customers WHERE id = ? AND company_id = ?',
       [customer_id, req.user.company_id]
@@ -95,7 +100,6 @@ router.post('/', requirePermission('invoices', 'rw'), async (req, res, next) => 
       : Number(discount_value);
     const tax_amount  = (subtotal - discount_amount) * tax_rate;
     const total       = subtotal - discount_amount + tax_amount;
-    const today       = new Date().toISOString().split('T')[0];
 
     const invoiceId = await transaction(async (conn) => {
       const [res1] = await conn.execute(

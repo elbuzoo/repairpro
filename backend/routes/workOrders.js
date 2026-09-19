@@ -177,6 +177,10 @@ router.put('/:id', requirePermission('work_orders', 'rw'), async (req, res, next
       estimated_completion, completed_date, priority, internal_notes, customer_notes
     } = req.body;
 
+    if (Number(labor_cost) < 0 || Number(parts_cost) < 0) {
+      return res.status(400).json({ error: 'Labor cost and parts cost cannot be negative.' });
+    }
+
     const [statusRows] = await query(
       'SELECT id FROM repair_statuses WHERE id = ? AND company_id = ?',
       [status_id, req.user.company_id]
