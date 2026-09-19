@@ -11,7 +11,57 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Same session, continued: user asked to pick a new area for suite
+None. Same session, continued: user asked "what's the next step?" — with
+the numeric-validation sweep (suites #13–16) fully closed and nothing
+queued up, presented the open-backlog list (Phase 2 XSS hardening, more
+languages, a genuinely fresh test area, or something else) rather than
+picking one unprompted. User picked Phase 2 XSS hardening, then — since
+that item covers two pieces of very different size (a small, mechanical
+`err.message`-escaping fix vs. a materially bigger CSP audit) — was asked
+which one specifically; chose `err.message` first.
+
+Grepped the whole frontend for `err.message`/`e.message` and found 25
+occurrences: 13 were genuinely unescaped `innerHTML` interpolations
+(`app.js` ×1, `customers.js` ×2, `dashboard.js` ×1, `invoices.js` ×3,
+`reports.js` ×1, `settings.js` ×1, `workorders.js` ×4), and the other 12
+(`toast(err.message, 'error')` calls, plus `app.js`'s login/signup inline
+error spans) were already safe since both render via `.textContent`, not
+`innerHTML` — confirmed this before touching anything, so the fix didn't
+blanket-wrap every reference, only the ones that actually needed it.
+`app.js`'s view-load-failure alert routes `err.message` through `t()`'s
+`{{message}}` interpolation first — checked `t()`'s implementation and
+confirmed it does a raw `replaceAll` with no escaping of its own, so the
+fix escapes the value *before* passing it into `t()`'s `vars`.
+
+Before fixing, checked whether this was actually exploitable today (not
+just assumed low-risk, same rigor as every prior finding this session):
+grepped the backend for any route that echoes raw user input back into a
+thrown error message — found none. Every error string this app produces
+is either static app-authored text or a generic MySQL error naming a
+column, never the submitted value. Documented this honestly as hardening
+against a currently-unreachable path, not an active exploit.
+
+Applied `escapeHtml()` (same Phase 1 utility, no new code needed) at all
+13 sites. Ran `npm run lint` (clean) and the full backend suite (197/197,
+regression insurance only — frontend-only change).
+
+**Live-verified via a realistic exercised path, not a synthetic check**:
+logged into the real demo company via Claude-in-Chrome, monkey-patched
+`window.fetch` in the live page to return a crafted payload
+(`<img onerror>` + an attribute-breakout attempt + `<svg onload>`) for the
+`/api/customers` list call, then triggered a real reload through the
+actual UI (typed in the search box) rather than calling any function
+directly. The payload rendered as literal, inert text; confirmed via the
+page's own `window` flags that neither injected handler fired; zero
+console errors. Restored `fetch` and confirmed the customer list and
+dashboard both render normally afterward — zero regression. No real
+backend calls were made with the payload, so no test data needed cleanup.
+
+Updated `CLAUDE.md`'s "Security rules" section with a new "Phase 2
+(`err.message`) fixed" note. This closes the XSS item down to CSP — the
+only piece of the original scope still open.
+
+Before that: user asked to pick a new area for suite
 #16, then build it.
 
 Checked the last remaining candidate from the numeric-validation sweep
@@ -2838,6 +2888,21 @@ user decision) a real, pre-existing, unrelated bug in
   Live-verified both fixes against the dev server. Documented in
   `CLAUDE.md`'s "Testing" section.
 
+- **XSS Phase 2 (`err.message` escaping) fixed, separate later session.**
+  User picked this off the open-backlog list, then chose it over the
+  bigger CSP-audit alternative when offered the choice explicitly. Found
+  13 genuinely unescaped `innerHTML` interpolations of `err.message`
+  across `app.js` and 6 components (confirmed the ~12 `toast()`/inline
+  `.textContent` uses were already safe, so didn't touch those). Checked
+  the backend first and confirmed no route echoes raw user input into an
+  error message today — documented as hardening a currently-unreachable
+  path, not an active exploit. Fixed all 13 sites with the existing
+  `escapeHtml()`. Live-verified by monkey-patching `window.fetch` in the
+  real demo company via Claude-in-Chrome to inject a payload through a
+  real UI-triggered reload — rendered inert, zero execution, zero
+  regression. See "Known Issues" for the full write-up. This closes the
+  XSS item down to CSP, the only piece still open.
+
 ## Tests Run
 
 Live, against the real MySQL database, with the server actually running
@@ -3126,6 +3191,55 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
   (lower risk, worth a Phase 2 pass), and backend-side input sanitization
   (deliberately not the chosen approach — escape on render is the single
   enforcement point).
+
+- **RESOLVED (Phase 2 — `err.message`), separate later session.** User
+  picked "Phase 2 XSS hardening" off the open-items list, then was asked
+  to choose between the two Phase 2 pieces specifically (they're very
+  different sizes) — chose escaping `err.message` over the much bigger CSP
+  audit. Found `err.message` interpolated unescaped into `innerHTML` at 13
+  sites across `app.js` and 6 component files (`customers.js`,
+  `dashboard.js`, `invoices.js` ×3, `reports.js`, `settings.js`,
+  `workorders.js` ×4). `app.js`'s view-load-failure alert routes
+  `err.message` through `t()`'s `{{message}}` interpolation first —
+  confirmed `t()` does a raw `replaceAll` with no escaping of its own, so
+  the fix had to escape the value *before* passing it into `t()`'s `vars`,
+  not after. Also confirmed the ~11 `toast(err.message, 'error')` calls
+  and `app.js`'s login/signup inline error spans were **already safe**
+  (both use `.textContent`), so only the 13 direct-interpolation sites
+  actually needed fixing — not a blanket find-and-wrap of every
+  `err.message` reference.
+
+  **Checked whether this was actually exploitable before fixing, not just
+  assumed low-risk**: grepped the backend for any route that echoes raw
+  user input back into a thrown error message (`new Error(\`...\`)` with
+  interpolation) — found none. Every error string this app produces today
+  is either a static app-authored message or a generic MySQL error naming
+  a column, never the offending value. So this was confirmed hardening
+  against a currently-unreachable path, described that way rather than
+  oversold as an active exploit (same honesty standard as suite #16's
+  "explicitly lower severity" framing).
+
+  Fixed all 13 sites with the same `escapeHtml()` from Phase 1 (no new
+  utility needed). **Live-verified via a realistic exercised path**: in
+  the real demo company via Claude-in-Chrome, monkey-patched
+  `window.fetch` on the live page to return a crafted
+  `{error: "<img src=x onerror=...>\"><svg onload=...>"}` payload for the
+  `/api/customers` list endpoint, then triggered a real reload through the
+  actual UI (typing in the search box) rather than calling any function
+  directly from the console. The payload rendered as literal, inert text
+  in the alert; confirmed via the page's own `window` flags that neither
+  the `onerror` nor the `onload` handler fired; zero console errors.
+  Restored `fetch` and confirmed the customer list and dashboard both
+  render normally afterward — zero regression. No test data touched the
+  real backend this time (the patched fetch intercepted the call before
+  it reached the server), so there was nothing to clean up.
+
+  Full backend suite (197/197) and `npm run lint` stayed clean throughout
+  (regression insurance only, same caveat as Phase 1). Updated `CLAUDE.md`'s
+  "Security rules" section with a new "Phase 2 (`err.message`) fixed"
+  note. **This closes the XSS item down to CSP** — the only piece of the
+  original scope still open, and still a materially bigger, separate
+  effort if ever picked up.
 
 ## Important Architectural Decisions
 
@@ -3818,6 +3932,15 @@ the port, not the task status or log banner alone.
     languages, or a genuinely new area if more hardening is wanted (no
     obvious candidate is queued up right now — the next suite would need
     fresh investigation, not a follow-up on an already-flagged item).
+34. ~~Escape `err.message` (Phase 2 XSS)~~ **Done, separate later session**
+    — presented the open-backlog list when asked "what's next," user
+    picked Phase 2 XSS, then picked `err.message` over the bigger CSP
+    audit when offered the explicit choice. Fixed all 13 unescaped
+    interpolation sites, live-verified via a monkey-patched-fetch
+    injection through the real UI. Remaining open items: enabling CSP
+    (the only piece of the XSS item still open, a materially bigger,
+    separate audit effort), Greek/Filipino/other languages, or a
+    genuinely new area if more hardening is wanted.
 
 ## Resume Keyword
 
@@ -4040,3 +4163,7 @@ Same session, continued: the `workOrders.js` cost-validation fix, the
 `backend/tests/work-order-invoice-date-validation.test.js` (suite #16),
 and the `CLAUDE.md` Testing-section update were committed as `f4a4a2e`
 and pushed at the user's request.
+
+Separate later session: the XSS Phase 2 fix (`err.message` escaping
+across `app.js` and 6 component files) and the `CLAUDE.md` Security-rules
+update were committed as `6cd0be6` and pushed at the user's request.
