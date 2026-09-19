@@ -12,6 +12,52 @@ now that the mechanism is validated beyond appliance_repair alone.
 ## Current Task
 
 None. Same session, continued: user asked to pick a new area for suite
+#12, then build it.
+
+With every route file and the errorHandler/404-routing middleware now
+covered, looked for the next genuinely untested piece rather than casting
+around aimlessly: `services/db.js`'s `transaction()` wrapper (begin →
+callback → commit, or rollback + rethrow on error, always `release()`)
+backs every multi-statement write in the app (invoice + line items,
+payment + invoice balance update, signup's company/user/seed rows) but
+had never been directly tested — every prior suite only exercised the
+happy path where the transaction always commits.
+
+Verified empirically before proposing it, not just reasoned about it:
+started the dev server, logged in as the real demo admin, and POSTed an
+invoice with two line items where the second had an `item_type` not in
+the DB's `ENUM`. Confirmed via `curl` that the request failed (`Data
+truncated for column 'item_type'`) and that the invoice count on the
+company was unchanged afterward — rollback already works correctly. This
+made the pick **regression-hardening, not a bug hunt with a known
+target** — said so explicitly rather than implying a bug was expected,
+same category as suites #4, #5, and #9's appliances half. Presented the
+finding and proposed scope; user confirmed.
+
+Built `backend/tests/db-transaction-atomicity.test.js` — 4 tests, using
+`invoices.js`'s invoice-row-then-line-items-loop transaction as the
+vehicle (the one transactional write where an ordinary request body can
+make a *later* statement fail after an *earlier* one in the same
+transaction already succeeded — exactly the shape that would leak a
+partial row if rollback were broken): an invalid `item_type` rolls back
+cleanly (checked via direct DB queries against `invoices`/`invoice_items`,
+not the API, so the assertion doesn't depend on the API's own read path
+also being correct); an over-length `description` (`VARCHAR(255)`)
+triggers the same property through a different column, confirming it's
+general and not a fluke of one failure mode; a rolled-back attempt doesn't
+consume/skip an invoice number (the next successful create still gets the
+correct sequential number); and the connection pool stays healthy
+afterward (a subsequent request still succeeds, meaning `conn.release()`
+in the `finally` block isn't leaking connections).
+
+All 4 pass on first run, confirmed stable across 2 additional reruns — no
+app bug found, as predicted from the manual check. Full suite:
+**175/175 across all twelve suites**, no regressions. Reran `npm run
+lint`: still clean. Documented suite #12 in `CLAUDE.md`'s "Testing"
+section and updated the "further coverage not currently scoped" line to
+"#1–12."
+
+Before that: user asked to pick a new area for suite
 #11, then build it.
 
 With all 11 route files and the frontend XSS surface already covered,
@@ -2545,6 +2591,20 @@ user decision) a real, pre-existing, unrelated bug in
   across all eleven suites. `npm run lint` still clean. Documented in
   `CLAUDE.md`'s "Testing" section.
 
+- **Suite #12 built: `backend/tests/db-transaction-atomicity.test.js`, same
+  session, user-directed pick + build.** Directly tests `services/db.js`'s
+  `transaction()` wrapper — backs every multi-statement write in the app,
+  never directly tested before. Empirically verified via a manual request
+  against the dev server first that rollback already works correctly, so
+  this suite is regression-hardening, not a bug hunt (said so explicitly).
+  Uses `invoices.js`'s invoice-then-items transaction as the vehicle: an
+  invalid `item_type` and an over-length `description` each roll back
+  cleanly (checked via direct DB queries), a rolled-back attempt doesn't
+  consume an invoice number, and the connection pool stays healthy
+  afterward. 4/4 passing, stable across reruns, no app bug found. Full
+  suite: 175/175 across all twelve suites. `npm run lint` still clean.
+  Documented in `CLAUDE.md`'s "Testing" section.
+
 ## Tests Run
 
 Live, against the real MySQL database, with the server actually running
@@ -3468,6 +3528,18 @@ the port, not the task status or log banner alone.
     Greek/Filipino/other languages, or a fresh backend test area if more
     hardening is wanted — no obvious untested route files or
     cross-cutting middleware remain after suites #1–11.
+29. ~~Pick a new area for suite #12~~ **Done this session** — picked and
+    built `services/db.js`'s `transaction()` wrapper (atomicity/rollback),
+    the last genuinely untested piece of shared infrastructure. Verified
+    empirically first that rollback already worked, so this was
+    regression-hardening, not a bug hunt — none found, as expected. 175/175
+    across all twelve suites. Remaining open items: enabling CSP or
+    escaping `err.message` (Phase 2 XSS candidates), Greek/Filipino/other
+    languages, or a fresh area if more hardening is wanted — coverage is
+    now genuinely comprehensive across every route file and every piece of
+    shared middleware/infrastructure; a future suite #13 would likely need
+    to look at something more marginal (e.g. specific edge cases within an
+    already-covered file) rather than a whole untested subsystem.
 
 ## Resume Keyword
 
@@ -3664,3 +3736,7 @@ Same session, continued: the `server.js` 404-routing fix, the
 `errorHandler.js` dead-code cleanup, `backend/tests/error-handling.test.js`
 (suite #11), and the `CLAUDE.md` Testing-section update were committed as
 `7c1ffba` and pushed at the user's request.
+
+Same session, continued: `backend/tests/db-transaction-atomicity.test.js`
+(suite #12) and the `CLAUDE.md` Testing-section update were committed as
+`7d833c9` and pushed at the user's request.
