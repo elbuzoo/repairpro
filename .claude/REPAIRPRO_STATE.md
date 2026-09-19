@@ -11,7 +11,35 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Same session, continued: user asked to pick a new area for suite #10,
+None. Same session, continued (resumed via `REPAIRPRO-CONTINUE` mid-session
+— cross-checked git log/status against this file's claims first, both
+matched, no staleness found): user asked to scope the XSS observation
+flagged at the end of the suite #10 work.
+
+Investigated the real surface area rather than assuming it was small (same
+method as the Arabic-RTL scoping): grepped every `frontend/components/*.js`
+file for every user-editable free-text field (customer/technician/
+inventory/appliance/work-order/invoice/payment/company fields) interpolated
+into a template literal. Confirmed real, pervasive hits across seven of
+nine component files (`customers.js`, `technicians.js`, `inventory.js`,
+`workorders.js`, `invoices.js`, `payments.js`, `settings.js`); confirmed
+`dashboard.js`/`reports.js` are clean (computed numbers only); confirmed
+seeded reference data (statuses/categories) has no write route so it's
+correctly out of scope; found one attribute-context injection case
+(`invoices.js`'s `value="${item.description}"`) in addition to the more
+common text-node case; and noted `helmet`'s CSP is explicitly disabled
+(`contentSecurityPolicy: false`), so there's no defense-in-depth backstop.
+
+Decided the fix approach (escape on render via one small `escapeHtml()`
+utility in `app.js`, not input sanitization) and the Phase 1 scope
+(every real hit found, plus a live payload-through-the-UI check before
+calling it done), documented in full in `CLAUDE.md`'s "Security rules"
+section (new "Frontend stored-XSS — scoped 2026-09, not yet fixed" note,
+same format as the Arabic-RTL scoping note) and in this file's "Known
+Issues" entry. **Scoping only, per the user's explicit request — no app
+code changed this turn.**
+
+Before that: user asked to pick a new area for suite #10,
 then build it, then also to note a separately-surfaced XSS observation in
 this state file.
 
@@ -2635,29 +2663,34 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
   `repair_statuses`/`company_id` columns or the `orderNumber`/`invoiceNumber`
   uniqueness fix. `CLAUDE.md` says not to overwrite it without explicit
   instruction — ask the user before touching it.
-- **FOUND, NOT YET FIXED (flagged this session while scoping suite #10, not
-  investigated further — user asked to note it, not to fix it yet):**
-  potential stored-XSS surface across the vanilla-JS frontend. Several
-  `frontend/components/*.js` files (at minimum `customers.js`, confirmed via
-  a targeted grep for `innerHTML`; likely others given every component
-  follows the same "rebuild markup fresh via template literals" pattern
-  documented in `CLAUDE.md`'s Localization section) interpolate
-  user-entered data (customer names, notes, etc.) directly into
-  `container.innerHTML`/`body.innerHTML` template strings with no HTML
-  escaping. If a customer/technician/inventory/etc. name or note field ever
-  contains markup (e.g. `<img src=x onerror=...>`), it would execute in
-  whichever authenticated user's browser later views that record — a real
-  stored-XSS risk, not just a theoretical one, since these are ordinary
-  user-editable text fields with no server-side sanitization either
-  (`customers.js`/etc. accept and store `first_name`/`notes`/etc. verbatim).
-  **Not yet scoped or fixed.** Testing this properly needs browser/DOM
-  tooling (jsdom, Puppeteer, or Claude-in-Chrome) this project's test suite
-  doesn't have — `node:test` against the real HTTP API (suites #1–10) can't
-  exercise frontend rendering at all, so this is a distinct decision from
-  "pick a new suite" and should be scoped explicitly (fix approach: escape
-  on render via a small `escapeHtml()` helper wrapped around interpolated
-  user data, or a systematic audit of every `innerHTML` assignment across
-  `frontend/components/*.js`) before being picked up as its own session.
+- **SCOPED (this session), NOT YET FIXED:** stored-XSS surface across the
+  vanilla-JS frontend, first flagged (not investigated) while scoping suite
+  #10. This session did the actual investigation: confirmed real and
+  pervasive, not theoretical — no `escapeHtml()`/sanitizer exists anywhere
+  in the frontend, no backend output sanitization either, and every
+  free-text field a user can set via the API is later rendered raw across
+  `customers.js`, `technicians.js` (including `specializations[]` —
+  exploitable via a direct API call even though the UI's checkbox list
+  can't normally produce arbitrary values), `inventory.js`, `workorders.js`,
+  `invoices.js` (including one attribute-context case,
+  `value="${item.description}"`), `payments.js`, and `settings.js`.
+  `dashboard.js`/`reports.js` confirmed clean (computed numbers only).
+  Seeded `repair_statuses`/`appliance_categories` names have no write route
+  at all — correctly out of scope, not attacker-reachable. Also noted
+  `helmet` is mounted with `contentSecurityPolicy: false`
+  (`backend/server.js`), so there's no CSP backstop either.
+  **Decided fix approach and Phase 1 scope, documented in `CLAUDE.md`'s
+  "Security rules" section** ("Frontend stored-XSS — scoped 2026-09, not
+  yet fixed"): escape on render (not sanitize on input) via one small
+  `escapeHtml()` utility added to `frontend/app.js`, applied at every real
+  hit found above; done bar includes a live check with an actual
+  `<script>`/`<img onerror>` payload through the real UI, not just a
+  code-review pass. Explicitly out of scope for Phase 1: enabling CSP
+  (separate audit-sized effort for a no-build-step app that may rely on
+  inline styles/handlers), escaping `err.message` (lower risk, worth a
+  Phase 2 pass), and any backend-side input sanitization (deliberately
+  not the chosen approach). **Not yet implemented** — scoping only, per
+  the user's explicit request this turn.
 
 ## Important Architectural Decisions
 
@@ -3265,6 +3298,16 @@ the port, not the task status or log banner alone.
     fix (needs scoping first), or a fresh backend test area if more
     `node:test`-style hardening is wanted (no obvious route-file gaps
     remain after suites #1–10).
+26. ~~Scope the XSS fix~~ **Done this session** — investigated the real
+    surface area (pervasive, seven of nine component files, one
+    attribute-context case, CSP disabled), decided the fix approach
+    (`escapeHtml()` on render) and Phase 1 done-bar, documented in
+    `CLAUDE.md`'s "Security rules" section. **Not yet implemented** —
+    next natural step is building it (add `escapeHtml()` to `app.js`,
+    apply it at every hit listed in `CLAUDE.md`, live-verify with a real
+    payload through the UI), but that's a separate ask. Remaining open
+    items: implement the now-scoped XSS fix, Greek/Filipino/other
+    languages, or a fresh backend test area if more hardening is wanted.
 
 ## Resume Keyword
 
