@@ -11,7 +11,43 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Same session, continued: user asked to scope the CSP audit — the
+None. Same session, continued: user asked to implement the just-scoped
+CSP policy.
+
+Fixed the one inline `onclick` (`invoices.js`'s modal-close button →
+`addEventListener('click', closeModal)`), enabled the documented policy
+in `helmet` with `useDefaults: false` (so the live policy is exactly what
+was scoped, not merged with helmet's own defaults). `npm run lint` and
+the full backend suite (197/197) stayed clean.
+
+Live-verified thoroughly via Claude-in-Chrome against the real demo
+company: confirmed the response header via `curl -I` matches the
+documented policy string exactly; loaded every view (dashboard,
+customers, work orders, technicians, inventory, invoices, payments,
+reports, settings); opened a modal on each of the three heaviest
+inline-style users (customers, work orders, invoices) and clicked the
+just-fixed Close button on the invoices modal to confirm the
+`addEventListener` rewiring genuinely works, not just that the page
+didn't crash; checked the pre-auth login and signup screens too. Zero
+CSP-violation console messages anywhere.
+
+**Found a real, separate, pre-existing bug while doing this verification,
+correctly left out of scope**: clicking an invoice's PDF link 401'd
+(`{"error":"No token provided."}`). Confirmed it's unrelated to CSP — the
+link is a plain `<a href target="_blank">` navigation that never carried
+the app's Bearer token (only `api()`'s `fetch()` calls do), so it would
+401 regardless of CSP, on any setting, past or present. No CSP violation
+was reported for the request — it reached the server and failed auth
+exactly as it always would have. Flagged in `CLAUDE.md`'s Security rules
+section and here, not fixed — distinct issue from what this turn covered.
+
+Updated `CLAUDE.md`'s "Security rules" section from "scoped, not yet
+implemented" to "scoped and implemented," documenting the exact
+verification performed and the newly-found PDF-link bug. **This closes
+the entire XSS/CSP item completely** — nothing from the original
+Phase 1/Phase 2/CSP scope remains open.
+
+Before that: user asked to scope the CSP audit — the
 one remaining piece of the XSS item, already flagged in `CLAUDE.md` as a
 "materially separate effort" needing its own investigation.
 
@@ -2930,6 +2966,21 @@ user decision) a real, pre-existing, unrelated bug in
   regression. See "Known Issues" for the full write-up. This closes the
   XSS item down to CSP, the only piece still open.
 
+- **CSP scoped, then implemented, both separate later sessions (same
+  session for the implementation turn).** Investigated the real surface
+  area (170 inline styles needing `'unsafe-inline'`, exactly 1 inline
+  event handler, no eval, Google Fonts as the only external dependency),
+  decided and documented a concrete policy. Then, when asked to implement:
+  fixed the one inline `onclick`, enabled the policy in `helmet` with
+  `useDefaults: false`, and live-verified thoroughly via Claude-in-Chrome
+  — every view, modals on the three heaviest inline-style users, the
+  fixed Close button actually working, both pre-auth screens, zero CSP
+  violations anywhere. Found and flagged (not fixed) a separate,
+  pre-existing bug along the way: the invoice PDF link 401s because it
+  never carried an auth token, unrelated to CSP. 197/197 backend tests and
+  `npm run lint` stayed clean throughout. See "Known Issues" for the full
+  write-up. **This closes the entire XSS/CSP item completely.**
+
 ## Tests Run
 
 Live, against the real MySQL database, with the server actually running
@@ -3268,9 +3319,9 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
   original scope still open, and still a materially bigger, separate
   effort if ever picked up.
 
-- **SCOPED (separate later session), NOT YET IMPLEMENTED:** CSP
-  enablement (`helmet`'s `contentSecurityPolicy: false`), the last
-  remaining piece of the XSS work. Investigated the real surface area
+- **RESOLVED (separate later session, same session it was scoped):** CSP
+  enablement (`helmet`'s `contentSecurityPolicy: false` → a real policy),
+  the last remaining piece of the XSS work — now fully closed. Investigated the real surface area
   before deciding anything — same method as the Arabic-RTL and XSS
   scoping passes (actual counts, not assumption). Findings: **170 inline
   `style="..."` attributes** across every component + `index.html` — CSP's
@@ -3303,16 +3354,44 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
   narrows the residual risk to CSS-only injection (can't execute JS
   directly in modern browsers) rather than eliminating it entirely.
 
-  **Implementation done bar** (for whenever this gets picked up): fix the
-  one inline `onclick`; enable the policy above; live-verify by loading
-  every view + every modal/form through Claude-in-Chrome, confirming zero
-  CSP-violation console errors and that fonts/PDF links/all UI actions
-  still work — not just that the server starts without crashing.
-  **Explicitly out of scope even for a future implementation**: the
-  170-instance inline-style refactor (separate, large effort); fixing the
-  hardcoded `API_BASE`; CSP violation-reporting infrastructure (no
-  error-tracking service exists in this project to receive reports).
-  **Scoping only this turn — no app code changed.**
+  **Implemented, same turn the user said "implement it"**: converted the
+  one inline `onclick` in `invoices.js`'s modal-close button to
+  `addEventListener('click', closeModal)` (matching every other Cancel/
+  Close button's existing pattern); enabled the policy above in
+  `backend/server.js` with `useDefaults: false` so the deployed policy is
+  exactly what was documented, not helmet's defaults merged with it.
+  `npm run lint` and the full backend suite (197/197) stayed clean
+  (regression insurance only, not direct coverage — CSP is a
+  browser-enforced header, not something backend HTTP tests exercise).
+
+  **Live-verified thoroughly, not just enabled and assumed correct**:
+  confirmed via `curl -I` that the response header matches the documented
+  policy string exactly, then loaded every view (dashboard, customers,
+  work orders, technicians, inventory, invoices, payments, reports,
+  settings) through Claude-in-Chrome against the real demo company,
+  opening a modal on each of the three heaviest inline-style users
+  (customers' New Customer form, work orders' detail modal, invoices'
+  detail modal) and clicking the just-fixed Close button on the invoices
+  modal to confirm the `addEventListener` rewiring actually works, not
+  just that nothing crashed. Also checked the pre-auth login and signup
+  screens. Zero CSP-violation console messages anywhere, on any page.
+
+  **Found a real, separate, pre-existing bug while verifying, not fixed
+  (correctly out of scope)**: clicking an invoice's PDF link 401'd with
+  `{"error":"No token provided."}`. Confirmed this is unrelated to CSP —
+  the link has always been a plain `<a href target="_blank">` navigation,
+  which never carried the app's Bearer token (only `fetch()` calls via
+  `api()` do), so this would 401 on any CSP setting, past or present. No
+  CSP violation was reported for it — the request was made and reached
+  the server, it just failed auth as it always would have. Flagged, not
+  fixed, since it's a distinct issue from what this turn was scoped to do.
+
+  **Explicitly out of scope**: the 170-instance inline-style refactor
+  (separate, large effort, would allow dropping `style-src
+  'unsafe-inline'`); fixing the hardcoded `API_BASE`; the
+  just-discovered invoice-PDF-link auth bug; CSP violation-reporting
+  infrastructure (no error-tracking service exists in this project to
+  receive reports). **This closes the entire XSS/CSP item completely.**
 
 ## Important Architectural Decisions
 
@@ -4025,6 +4104,18 @@ the port, not the task status or log banner alone.
     `helmet`'s `contentSecurityPolicy`, live-verify every view), or
     Greek/Filipino/other languages, or a genuinely new area if more
     hardening is wanted instead.
+36. ~~Implement the now-scoped CSP policy~~ **Done, separate later
+    session** — fixed the one inline `onclick`, enabled the policy in
+    `helmet`, live-verified thoroughly across every view/modal/pre-auth
+    screen via Claude-in-Chrome, zero CSP violations anywhere. Found and
+    flagged (not fixed) a separate, pre-existing, unrelated bug along the
+    way: the invoice PDF link 401s since it never carried an auth token.
+    **This closes the entire XSS/CSP item completely** — Phase 1, Phase 2,
+    and CSP are all done. Remaining open items: the newly-found invoice
+    PDF-link auth bug (if wanted), the 170-instance inline-style refactor
+    (would allow dropping `style-src 'unsafe-inline'`, separate large
+    effort), the hardcoded `API_BASE` fix, Greek/Filipino/other languages,
+    or a genuinely new area if more hardening is wanted.
 
 ## Resume Keyword
 
@@ -4251,3 +4342,10 @@ and pushed at the user's request.
 Separate later session: the XSS Phase 2 fix (`err.message` escaping
 across `app.js` and 6 component files) and the `CLAUDE.md` Security-rules
 update were committed as `6cd0be6` and pushed at the user's request.
+
+Separate later session: the CSP scoping decision (`CLAUDE.md` only, no app
+code) was committed as `3b1689c` and pushed. Then, same session, the CSP
+implementation — the `helmet` policy in `server.js`, the `invoices.js`
+inline-`onclick`-to-`addEventListener` fix, and the `CLAUDE.md` update
+recording it as implemented and live-verified — was committed as
+`b0b244b` and pushed at the user's request.
