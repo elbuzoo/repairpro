@@ -10,7 +10,7 @@ export async function render(container) {
   try {
     data = await api('/settings');
   } catch (err) {
-    container.innerHTML = `<div class="alert alert-danger">${err.message}</div>`; return;
+    container.innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`; return;
   }
 
   const co = data.company || {};

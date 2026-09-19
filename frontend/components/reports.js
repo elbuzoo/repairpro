@@ -13,7 +13,7 @@ export async function render(container) {
       api('/reports/technicians')
     ]);
   } catch (err) {
-    container.innerHTML = `<div class="alert alert-danger">${err.message}</div>`; return;
+    container.innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`; return;
   }
 
   const sales = salesData.data || [];

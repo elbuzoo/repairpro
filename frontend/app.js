@@ -319,7 +319,7 @@ export async function navigateTo(viewName) {
     content.innerHTML = `
       <div class="card">
         <div class="card-body">
-          <div class="alert alert-danger">${t('common.failedToLoadView', { message: err.message })}</div>
+          <div class="alert alert-danger">${t('common.failedToLoadView', { message: escapeHtml(err.message) })}</div>
         </div>
       </div>`;
   }

@@ -13,7 +13,7 @@ export async function render(container) {
     try {
       data = await api(`/customers?search=${encodeURIComponent(search)}&limit=50`);
     } catch (err) {
-      container.innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+      container.innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
       return;
     }
 
@@ -241,7 +241,7 @@ export async function render(container) {
         });
       });
     } catch (err) {
-      document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+      document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
     }
   }
 

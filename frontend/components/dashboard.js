@@ -10,7 +10,7 @@ export async function render(container) {
   try {
     data = await api('/reports/dashboard');
   } catch (err) {
-    container.innerHTML = `<div class="alert alert-danger">${t('dashboard.failedToLoad', { message: err.message })}</div>`;
+    container.innerHTML = `<div class="alert alert-danger">${t('dashboard.failedToLoad', { message: escapeHtml(err.message) })}</div>`;
     return;
   }
 

@@ -12,7 +12,7 @@ export async function render(container) {
   try {
     ({ data: STATUSES } = await api('/work-orders/statuses'));
   } catch (err) {
-    container.innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+    container.innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
     return;
   }
 
@@ -24,7 +24,7 @@ export async function render(container) {
       if (search)       params.append('search', search);
       data = await api(`/work-orders?${params}`);
     } catch (err) {
-      container.innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+      container.innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
       return;
     }
 
@@ -247,7 +247,7 @@ export async function render(container) {
         } catch (err) { toast(err.message, 'error'); }
       });
     } catch (err) {
-      document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+      document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
     }
   }
 
@@ -437,7 +437,7 @@ export async function render(container) {
       });
 
     } catch (err) {
-      document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+      document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
     }
   }
 

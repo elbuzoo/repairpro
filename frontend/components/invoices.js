@@ -17,7 +17,7 @@ export async function render(container) {
       if (search)       params.append('search', search);
       data = await api(`/invoices?${params}`);
     } catch (err) {
-      container.innerHTML = `<div class="alert alert-danger">${err.message}</div>`; return;
+      container.innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`; return;
     }
 
     const invoices = data.data || [];
@@ -244,7 +244,7 @@ export async function render(container) {
       });
 
     } catch (err) {
-      document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+      document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
     }
   }
 
@@ -323,7 +323,7 @@ export async function render(container) {
 
       body.querySelector('#inv-pay-btn')?.addEventListener('click', () => { closeModal(); openPaymentModal(invId); });
     } catch (err) {
-      document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+      document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
     }
   }
 
