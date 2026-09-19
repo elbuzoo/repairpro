@@ -11,8 +11,53 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Same session, continued: user asked to implement the just-scoped
-CSP policy.
+None. Same session, continued: user asked to fix the invoice-PDF-link
+auth bug found while live-verifying CSP.
+
+Both PDF entry points in `invoices.js` (the list-row "PDF" button and the
+detail modal's "Download PDF" button) were plain `<a href
+target="_blank">` navigations to `http://localhost:3001/api/invoices/:id/pdf`
+— a link click never carries a custom `Authorization` header, so these
+always 401'd, on any CSP setting, since the feature was first built.
+
+Deliberately ruled out the "put the token in the URL as a query param"
+fix even though it's the more common quick fix for this exact problem —
+that's a known anti-pattern (a bearer token in a URL leaks via browser
+history, `Referer` headers on any outbound link from that page, and
+server access logs). Chose the standard, secure pattern instead: fetch
+the PDF as an authenticated blob via JS, then open that blob locally.
+
+Refactored `app.js`'s `api()`: extracted the shared
+fetch/auth-header/401-refresh-retry logic into a new internal
+`authedFetch()` helper, kept `api()` as a thin wrapper that parses JSON
+from it (identical behavior to before, including the error-throwing and
+204 handling), and added a new exported sibling `apiBlob(path)` that
+calls the same `authedFetch()` but returns `res.blob()` instead — so the
+PDF endpoint gets the exact same auth/refresh handling as every other API
+call, no duplicated logic.
+
+In `invoices.js`: replaced both `<a href>` PDF links with `<button>`
+elements, added a shared `openInvoicePdf(invId)` helper that calls
+`apiBlob()`, creates an object URL via `URL.createObjectURL()`, opens it
+with `window.open(url, '_blank')`, and revokes the object URL after 60
+seconds (long enough for the new tab to actually load the PDF); wired
+both buttons to it, with errors surfaced via the existing `toast()`
+pattern.
+
+Ran `npm run lint` (clean) and the full backend suite (197/197,
+regression insurance — frontend-only change). **Live-verified both call
+sites**, not just the code: via Claude-in-Chrome against the real demo
+company, clicked both PDF buttons and confirmed each opened a new tab at
+a `blob:http://localhost:3001/...` URL that Chrome's native PDF viewer
+actually rendered — this is itself proof the fetch succeeded and
+returned genuine `application/pdf` content (Chrome only auto-renders a
+blob URL that way for a real PDF, not for a 401 JSON error), not just
+that no console error appeared. Zero console errors on either click.
+
+Documented the fix in `CLAUDE.md`'s "Security rules" section, right after
+the CSP note where the bug was originally flagged.
+
+Before that: user asked to implement the just-scoped CSP policy.
 
 Fixed the one inline `onclick` (`invoices.js`'s modal-close button →
 `addEventListener('click', closeModal)`), enabled the documented policy
@@ -2981,6 +3026,18 @@ user decision) a real, pre-existing, unrelated bug in
   `npm run lint` stayed clean throughout. See "Known Issues" for the full
   write-up. **This closes the entire XSS/CSP item completely.**
 
+- **Invoice PDF link auth bug fixed, separate follow-up turn.** Both PDF
+  entry points were plain `<a href target="_blank">` navigations that
+  never carried the app's auth token, always 401ing. Deliberately avoided
+  the "token in a query string" anti-pattern; instead refactored `app.js`
+  to expose `apiBlob()` (sharing `api()`'s auth/refresh logic via a new
+  `authedFetch()` helper) and rewired both PDF buttons in `invoices.js` to
+  fetch an authenticated blob and open it via `URL.createObjectURL()`.
+  Live-verified both call sites via Claude-in-Chrome — each click opened a
+  `blob:` URL that Chrome's native PDF viewer actually rendered, proof the
+  authenticated fetch succeeded. 197/197 backend tests and `npm run lint`
+  stayed clean. Documented in `CLAUDE.md`'s "Security rules" section.
+
 ## Tests Run
 
 Live, against the real MySQL database, with the server actually running
@@ -3388,10 +3445,32 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
 
   **Explicitly out of scope**: the 170-instance inline-style refactor
   (separate, large effort, would allow dropping `style-src
-  'unsafe-inline'`); fixing the hardcoded `API_BASE`; the
-  just-discovered invoice-PDF-link auth bug; CSP violation-reporting
-  infrastructure (no error-tracking service exists in this project to
-  receive reports). **This closes the entire XSS/CSP item completely.**
+  'unsafe-inline'`); fixing the hardcoded `API_BASE`; CSP
+  violation-reporting infrastructure (no error-tracking service exists in
+  this project to receive reports). **This closes the entire XSS/CSP item
+  completely.**
+
+- **RESOLVED (separate follow-up turn):** the invoice-PDF-link auth bug
+  found while live-verifying CSP (above). Both PDF entry points
+  (`invoices.js`'s list-row button and the detail modal's "Download PDF"
+  button) were plain `<a href target="_blank">` navigations, which never
+  carry the app's Bearer token — always 401'd, on any CSP setting, since
+  day one. Deliberately did **not** fix this by putting the token in a
+  query string (a known anti-pattern — leaks via browser history/Referer/
+  server logs). Instead factored `app.js`'s `api()` into a shared
+  `authedFetch()` helper plus a new sibling `apiBlob()` (same auth/
+  token-refresh logic, returns `res.blob()` instead of parsing JSON), and
+  replaced both anchors in `invoices.js` with buttons wired to a new
+  `openInvoicePdf(invId)` helper: fetches the PDF as an authenticated
+  blob, opens it via `URL.createObjectURL()` + `window.open()`, revokes
+  the object URL after 60s. Live-verified both call sites via
+  Claude-in-Chrome against the real demo company — each click opened a
+  `blob:` URL that Chrome's native PDF viewer actually rendered (proof
+  the authenticated fetch succeeded, since Chrome only does this for
+  genuine `application/pdf` content), zero console errors. 197/197
+  backend tests and `npm run lint` stayed clean (regression insurance
+  only — frontend-only fix). Documented in `CLAUDE.md`'s "Security rules"
+  section, right after the CSP note it was found alongside.
 
 ## Important Architectural Decisions
 
@@ -4116,6 +4195,16 @@ the port, not the task status or log banner alone.
     (would allow dropping `style-src 'unsafe-inline'`, separate large
     effort), the hardcoded `API_BASE` fix, Greek/Filipino/other languages,
     or a genuinely new area if more hardening is wanted.
+37. ~~Fix the invoice PDF link auth bug~~ **Done, separate follow-up
+    turn** — replaced both plain `<a href>` PDF links with buttons that
+    fetch an authenticated blob (new `apiBlob()` in `app.js`) and open it
+    via `URL.createObjectURL()`, deliberately avoiding the token-in-URL
+    anti-pattern. Live-verified both call sites via Claude-in-Chrome.
+    Remaining open items: the 170-instance inline-style refactor (would
+    allow dropping `style-src 'unsafe-inline'`, separate large effort),
+    the hardcoded `API_BASE` fix, Greek/Filipino/other languages, or a
+    genuinely new area if more hardening is wanted — no known bugs remain
+    flagged anywhere in this backlog.
 
 ## Resume Keyword
 
@@ -4349,3 +4438,8 @@ implementation — the `helmet` policy in `server.js`, the `invoices.js`
 inline-`onclick`-to-`addEventListener` fix, and the `CLAUDE.md` update
 recording it as implemented and live-verified — was committed as
 `b0b244b` and pushed at the user's request.
+
+Separate follow-up turn: the invoice-PDF-link auth fix (`apiBlob()` +
+`authedFetch()` in `app.js`, the `openInvoicePdf()` rewiring in
+`invoices.js`) and the `CLAUDE.md` update recording it were committed as
+`15cf420` and pushed at the user's request.
