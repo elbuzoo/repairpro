@@ -12,6 +12,47 @@ now that the mechanism is validated beyond appliance_repair alone.
 ## Current Task
 
 None. Same session, continued: user asked to pick a new area for suite
+#13, then build it.
+
+With every route file and every piece of shared middleware/infrastructure
+now covered (predicted last turn that #13 would need to target something
+more marginal within an already-covered file, not a whole subsystem) —
+reviewed `invoices.js` again specifically because suite #7 only ever
+exercised valid discount values, never bounds. Found `discount_value` had
+zero validation. Verified empirically against the dev server before
+proposing anything: a 150% `percent` discount on a $100 item produced
+`total: -54`/`amount_due: -54`, and confirmed that invoice was then
+**permanently stuck** — `payments.js`'s overpayment check rejects any
+positive payment against a negative balance. Also confirmed a negative
+`discount_value` (`-50` fixed) silently acted as a surcharge, producing
+`total: 162` instead of being rejected. Cleaned up both test invoices
+(voided via the app's own DELETE endpoint) on the real demo company
+afterward. Presented both findings and the proposed scope; user confirmed.
+
+Fixed `invoices.js`'s `POST /`: moved the `subtotal` computation earlier
+(it's pure JS over the request body, no DB dependency, so it can run
+before the customer/work-order existence checks) and added three
+validations before any DB work or total computation — `discount_value`
+must be non-negative, a `percent` discount can't exceed 100%, a `fixed`
+discount can't exceed the subtotal — each returning a clean 400.
+
+Built `backend/tests/invoice-discount-validation.test.js` — 6 tests:
+rejects an over-100% percent discount, a fixed discount exceeding the
+subtotal, and a negative `discount_value` for either type; accepts the
+exact boundary values (100% percent, fixed equal to the subtotal) to
+confirm the fix isn't overly strict; and a direct regression test
+reproducing the original -$54 scenario, now rejected outright. All 6 pass
+on first run. Full suite: **181/181 across all thirteen suites** — no
+regressions in suite #7's own valid-discount test cases, confirming the
+fix didn't tighten things too far. Reran `npm run lint`: still clean.
+Live-verified the fix a second time directly against the dev server
+(both bugs now return clean 400s, a normal invoice still creates
+correctly with the expected total), not just via the test suite. Cleaned
+up the verification invoice afterward. Documented suite #13 in
+`CLAUDE.md`'s "Testing" section and updated the "further coverage not
+currently scoped" line to "#1–13."
+
+Before that: user asked to pick a new area for suite
 #12, then build it.
 
 With every route file and the errorHandler/404-routing middleware now
@@ -2605,6 +2646,20 @@ user decision) a real, pre-existing, unrelated bug in
   suite: 175/175 across all twelve suites. `npm run lint` still clean.
   Documented in `CLAUDE.md`'s "Testing" section.
 
+- **Suite #13 built: `backend/tests/invoice-discount-validation.test.js`,
+  same session, user-directed pick + build.** Found and fixed two real,
+  live bugs in `invoices.js`'s discount handling (an already-covered file
+  — suite #7 only tested valid discount values): an oversized discount
+  (over 100% percent, or fixed exceeding the subtotal) produced a
+  negative total that then permanently bricked the invoice (no payment
+  could ever be recorded against a negative balance), and a negative
+  `discount_value` silently acted as a hidden surcharge. Both confirmed
+  empirically against the dev server before and after fixing. Fixed with
+  three validations before any DB work. 6/6 passing, full suite 181/181
+  across all thirteen suites, no regressions in suite #7's own valid-case
+  tests. `npm run lint` still clean. Documented in `CLAUDE.md`'s "Testing"
+  section.
+
 ## Tests Run
 
 Live, against the real MySQL database, with the server actually running
@@ -3540,6 +3595,16 @@ the port, not the task status or log banner alone.
     shared middleware/infrastructure; a future suite #13 would likely need
     to look at something more marginal (e.g. specific edge cases within an
     already-covered file) rather than a whole untested subsystem.
+30. ~~Pick a new area for suite #13~~ **Done this session** — exactly the
+    "marginal, within an already-covered file" shape predicted above:
+    reviewed `invoices.js`'s discount handling and found two real, live
+    bugs (an oversized discount produces a negative, permanently-stuck
+    invoice; a negative discount_value acts as a hidden surcharge), fixed
+    with bounds validation, both live-verified. 181/181 across all
+    thirteen suites. Remaining open items: enabling CSP or escaping
+    `err.message` (Phase 2 XSS candidates), Greek/Filipino/other
+    languages, or another marginal edge-case sweep of an already-covered
+    file if more hardening is wanted.
 
 ## Resume Keyword
 
@@ -3740,3 +3805,8 @@ Same session, continued: the `server.js` 404-routing fix, the
 Same session, continued: `backend/tests/db-transaction-atomicity.test.js`
 (suite #12) and the `CLAUDE.md` Testing-section update were committed as
 `7d833c9` and pushed at the user's request.
+
+Same session, continued: the `invoices.js` discount-validation fix,
+`backend/tests/invoice-discount-validation.test.js` (suite #13), and the
+`CLAUDE.md` Testing-section update were committed as `f1e5b6f` and pushed
+at the user's request.
