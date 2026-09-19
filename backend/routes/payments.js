@@ -38,6 +38,9 @@ router.post('/', requirePermission('payments', 'rw'), async (req, res, next) => 
     if (!invoice_id || !payment_method || !amount) {
       return res.status(400).json({ error: 'Invoice, payment method, and amount are required.' });
     }
+    if (Number(amount) <= 0) {
+      return res.status(400).json({ error: 'Payment amount must be greater than zero.' });
+    }
 
     const [invRows] = await query(
       'SELECT * FROM invoices WHERE id = ? AND company_id = ?',
