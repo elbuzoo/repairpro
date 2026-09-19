@@ -12,6 +12,49 @@ now that the mechanism is validated beyond appliance_repair alone.
 ## Current Task
 
 None. Same session, continued: user asked to pick a new area for suite
+#16, then build it.
+
+Checked the last remaining candidate from the numeric-validation sweep
+(`workOrders.js`'s `labor_cost`/`parts_cost`) plus one more found while
+looking: `invoices.js` had no ordering check between `issue_date` and
+`due_date`. Verified both empirically against the dev server: a negative
+`labor_cost` on `PUT /work-orders/:id` produced `total_cost: -500`; an
+invoice with `due_date: 2020-01-01` and `issue_date: 2026-09-19` was
+accepted outright. **Explicitly told the user upfront that both findings
+were lower severity than suites #13/#14/#15** — cosmetic bad data, no
+stuck state, no fraud vector — and offered a real choice: build it anyway
+(closing out the sweep) or pick a different kind of area entirely. User
+chose to build it anyway. Cleaned up the two test records created during
+this verification pass (voided the test invoice, reset the test work
+order's costs back to 0) before proposing anything.
+
+Fixed both: `workOrders.js`'s `PUT /:id` now rejects a negative
+`labor_cost` or `parts_cost`; `invoices.js`'s `POST /` now computes the
+*effective* `issue_date`/`due_date` (applying the same `|| today` default
+the insert itself uses) before comparing them, so the check covers the
+case where either date is omitted from the request, not just when both
+are explicitly provided.
+
+Built `backend/tests/work-order-invoice-date-validation.test.js` — 6
+tests: rejects a negative `labor_cost` or `parts_cost` individually,
+accepts exactly `0` for both (boundary); rejects a `due_date` before an
+explicit `issue_date`, rejects a `due_date` before today when
+`issue_date` is left to default, accepts a `due_date` equal to
+`issue_date` (boundary), and confirms a normal invoice with no dates
+specified still works (both default to today, `today <= today` passes).
+All 6 pass on first run.
+
+Full suite: **197/197 across all sixteen suites**, no regressions in
+suite #3's or suite #7's existing tests. Reran `npm run lint`: still
+clean. Live-verified both fixes a second time directly against the dev
+server (both attempts now cleanly rejected) — this time nothing needed
+cleanup afterward, since both verification attempts were correctly
+rejected rather than actually writing bad data. Documented suite #16 in
+`CLAUDE.md`'s "Testing" section and updated the "further coverage not
+currently scoped" line to "#1–16." This closes out the entire
+numeric/business-rule validation sweep started by suite #13.
+
+Before that: user asked to pick a new area for suite
 #15, then build it.
 
 Followed up on the exact candidate flagged at the end of suite #14:
@@ -2782,6 +2825,19 @@ user decision) a real, pre-existing, unrelated bug in
   demo company afterward (user-confirmed). Documented in `CLAUDE.md`'s
   "Testing" section.
 
+- **Suite #16 built: `backend/tests/work-order-invoice-date-validation.test.js`,
+  same session, user-directed pick + build. Closes out the entire
+  numeric/business-rule validation sweep started by suite #13.** Covers
+  `workOrders.js`'s negative `labor_cost`/`parts_cost` and `invoices.js`'s
+  missing `due_date`-before-`issue_date` check. Explicitly told the user
+  both findings were lower severity than #13/#14/#15 (cosmetic bad data,
+  no stuck state) before building — user chose to build it anyway. Fixed
+  both, including comparing the *effective* (default-applied) invoice
+  dates, not just the raw request fields. 6/6 passing, full suite 197/197
+  across all sixteen suites, no regressions. `npm run lint` still clean.
+  Live-verified both fixes against the dev server. Documented in
+  `CLAUDE.md`'s "Testing" section.
+
 ## Tests Run
 
 Live, against the real MySQL database, with the server actually running
@@ -3750,6 +3806,18 @@ the port, not the task status or log banner alone.
     state) if more of this specific hardening is wanted; otherwise
     enabling CSP or escaping `err.message` (Phase 2 XSS candidates), or
     Greek/Filipino/other languages.
+33. ~~Pick a new area for suite #16~~ **Done this session** — closed out
+    the numeric/business-rule validation sweep entirely: fixed
+    `workOrders.js`'s negative `labor_cost`/`parts_cost` and
+    `invoices.js`'s missing date-ordering check. Explicitly flagged both
+    as lower severity before building; user chose to proceed anyway.
+    197/197 across all sixteen suites. **The numeric-validation sweep
+    (suites #13–16) is now fully closed** — no more flagged candidates
+    remain in that vein. Remaining open items: enabling CSP or escaping
+    `err.message` (Phase 2 XSS candidates), Greek/Filipino/other
+    languages, or a genuinely new area if more hardening is wanted (no
+    obvious candidate is queued up right now — the next suite would need
+    fresh investigation, not a follow-up on an already-flagged item).
 
 ## Resume Keyword
 
@@ -3966,3 +4034,9 @@ validation plus the `reorder_level` falsy-zero fix),
 `backend/tests/inventory-quantity-validation.test.js` (suite #15), and the
 `CLAUDE.md` Testing-section update were committed as `86dfb83` and pushed
 at the user's request.
+
+Same session, continued: the `workOrders.js` cost-validation fix, the
+`invoices.js` date-ordering fix,
+`backend/tests/work-order-invoice-date-validation.test.js` (suite #16),
+and the `CLAUDE.md` Testing-section update were committed as `f4a4a2e`
+and pushed at the user's request.
