@@ -12,6 +12,51 @@ now that the mechanism is validated beyond appliance_repair alone.
 ## Current Task
 
 None. Same session, continued: user asked to pick a new area for suite
+#15, then build it.
+
+Followed up on the exact candidate flagged at the end of suite #14:
+`inventory.js`'s numeric fields had never been checked for the same
+"unvalidated financial/numeric field" gap. Verified empirically against
+the dev server before proposing anything: an `'out'` adjustment of 20
+against an item with 5 in stock succeeded, producing
+`quantity_on_hand: -15`; creating or updating an item with a negative
+`quantity_on_hand`/`unit_cost`/`sell_price`/`reorder_level` was accepted
+outright on both `POST` and `PUT`. Explicitly framed this as lower
+severity than suites #13/#14's findings when presenting it — nothing gets
+permanently stuck here, it's physically nonsensical data (negative stock,
+negative prices), not a broken financial state — rather than overselling
+it as equally serious. Presented the finding and proposed scope; user
+confirmed.
+
+Fixed `inventory.js`: `POST /` and `PUT /:id` now reject a negative
+`unit_cost`/`sell_price`/`quantity_on_hand`/`reorder_level`; `POST
+/:id/adjust` now rejects a negative `quantity` in the request body, and
+rejects any adjustment (chiefly `'out'`) that would drive
+`quantity_on_hand` below zero.
+
+Built `backend/tests/inventory-quantity-validation.test.js`. First run
+caught a **second, unrelated real bug** via one of my own boundary tests
+(confirming exactly `0` is accepted, not just rejecting negatives):
+`reorder_level || 5`'s falsy-zero fallback was silently overriding an
+explicit `reorder_level: 0` back to `5` — the third occurrence of this
+exact bug shape in this codebase (suite #6's `tax_rate`, suite #8's
+`commission_rate`, now this). Fixed with the same `!== undefined` ternary
+style suite #6 established, rather than introducing a new pattern.
+Reran: 6/6 passing.
+
+Full suite: **191/191 across all fifteen suites**, no regressions in
+suite #8's existing inventory tests. Reran `npm run lint`: still clean.
+Live-verified both fixes a second time directly against the dev server
+(the over-withdrawal and negative-create attempts are now cleanly
+rejected). Cleaned up the three test inventory rows created on the real
+demo company during investigation (ids 11–13) — required deleting their
+`inventory_movements` rows first due to the `ON DELETE RESTRICT` FK
+(same dependency-order lesson as prior sessions' customer/company
+cleanups) — user-confirmed before deleting. Documented suite #15 in
+`CLAUDE.md`'s "Testing" section and updated the "further coverage not
+currently scoped" line to "#1–15."
+
+Before that: user asked to pick a new area for suite
 #14, then build it.
 
 Followed the same method that found suite #13's bug: swept other
@@ -2720,6 +2765,23 @@ user decision) a real, pre-existing, unrelated bug in
   clean). `npm run lint` still clean. Documented in `CLAUDE.md`'s "Testing"
   section.
 
+- **Suite #15 built: `backend/tests/inventory-quantity-validation.test.js`,
+  same session, user-directed pick + build.** Last flagged candidate in
+  the numeric-validation sweep: `inventory.js` had no floor check
+  anywhere — an `'out'` adjustment could drive `quantity_on_hand` negative,
+  and negative `unit_cost`/`sell_price`/`quantity_on_hand`/`reorder_level`
+  were all accepted on create/update. Confirmed and fixed, explicitly
+  framed as lower severity than #13/#14 (data-integrity, not a stuck
+  financial state). While writing the boundary tests, also found and
+  fixed a second, unrelated bug: `reorder_level || 5`'s falsy-zero
+  fallback silently overrode an explicit `0` back to `5` — the third
+  occurrence of this exact shape in this codebase (suite #6's `tax_rate`,
+  suite #8's `commission_rate`). 6/6 passing, full suite 191/191 across
+  all fifteen suites. `npm run lint` still clean. Live-verified both
+  fixes against the dev server. Cleaned up 3 test inventory rows from the
+  demo company afterward (user-confirmed). Documented in `CLAUDE.md`'s
+  "Testing" section.
+
 ## Tests Run
 
 Live, against the real MySQL database, with the server actually running
@@ -3677,6 +3739,17 @@ the port, not the task status or log banner alone.
     `unit_cost`/`sell_price` — lower-severity than the two found so far
     since nothing derived from them can get "stuck" the way invoices/
     payments could, but not yet checked).
+32. ~~Pick a new area for suite #15~~ **Done this session** — covered
+    `inventory.js`'s numeric fields (the last flagged candidate), finding
+    the same negative-value gap plus an unrelated falsy-zero
+    `reorder_level` bug (third occurrence of that shape in this codebase).
+    Fixed, live-verified, test data cleaned up. 191/191 across all fifteen
+    suites. Remaining open items: `workOrders.js`'s `labor_cost`/
+    `parts_cost` are the last unchecked numeric fields from the original
+    sweep (lower severity, cosmetic negative totals only, not a stuck
+    state) if more of this specific hardening is wanted; otherwise
+    enabling CSP or escaping `err.message` (Phase 2 XSS candidates), or
+    Greek/Filipino/other languages.
 
 ## Resume Keyword
 
@@ -3886,4 +3959,10 @@ at the user's request.
 Same session, continued: the `payments.js` amount-validation fix,
 `backend/tests/payment-amount-validation.test.js` (suite #14), and the
 `CLAUDE.md` Testing-section update were committed as `bbed594` and pushed
+at the user's request.
+
+Same session, continued: the `inventory.js` fixes (negative-value
+validation plus the `reorder_level` falsy-zero fix),
+`backend/tests/inventory-quantity-validation.test.js` (suite #15), and the
+`CLAUDE.md` Testing-section update were committed as `86dfb83` and pushed
 at the user's request.
