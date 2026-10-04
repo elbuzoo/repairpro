@@ -11,7 +11,39 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Same session, continued: user asked to fix the invoice-PDF-link
+None. Same session, continued: user asked "what's next," then, from the
+presented list, picked fixing the hardcoded `API_BASE` — the last
+remaining flagged item after the PDF-link fix closed everything else out.
+
+Changed `frontend/app.js`'s `API_BASE` from `'http://localhost:3001/api'`
+to `'/api'` — a same-origin relative path. This is the objectively
+correct fix given the actual architecture, not just a pragmatic
+workaround: `server.js` serves the frontend and the API from the same
+single Express app on the same origin, always, in every environment
+(there's no separate frontend dev server or build step in this app), so
+a relative path resolves correctly against whatever host/port/protocol
+the app is actually deployed on, with zero configuration needed. Grepped
+the rest of the frontend first and confirmed this was the only remaining
+hardcoded `localhost:3001` reference — the two that used to live in
+`invoices.js`'s PDF links were already removed by the earlier PDF-link
+auth fix.
+
+Ran `npm run lint` (clean) and the full backend suite (197/197,
+regression insurance — frontend-only change). **Live-verified**, not just
+reasoned about it: via Claude-in-Chrome against the real demo company,
+loaded the dashboard and the customers list on a fresh page load, and
+used `read_network_requests` to directly confirm every API call actually
+resolved to `http://localhost:3001/api/...` and returned real `200`s —
+proof the browser correctly resolved the relative path against the
+page's own origin, not just that the page didn't visibly break. Zero
+console errors throughout.
+
+Documented the fix in `CLAUDE.md`'s "Security rules" section, right after
+the PDF-link fix note. **No known bugs or flagged issues remain anywhere
+in this backlog** — everything from the numeric-validation sweep through
+the entire XSS/CSP/PDF-link/API_BASE line of work is now closed.
+
+Before that: user asked to fix the invoice-PDF-link
 auth bug found while live-verifying CSP.
 
 Both PDF entry points in `invoices.js` (the list-row "PDF" button and the
@@ -3038,6 +3070,17 @@ user decision) a real, pre-existing, unrelated bug in
   authenticated fetch succeeded. 197/197 backend tests and `npm run lint`
   stayed clean. Documented in `CLAUDE.md`'s "Security rules" section.
 
+- **Hardcoded `API_BASE` fixed, separate follow-up turn.** Changed
+  `app.js`'s `API_BASE` from `'http://localhost:3001/api'` to a
+  same-origin relative path, `'/api'` — correct in every environment
+  since the frontend and API are always served from the same Express
+  app/origin, not just a local-dev workaround. Confirmed via grep it was
+  the last hardcoded `localhost:3001` reference left. Live-verified via
+  Claude-in-Chrome, directly confirming via `read_network_requests` that
+  API calls resolve correctly and return real `200`s. 197/197 backend
+  tests and `npm run lint` stayed clean. **This closes out every known
+  bug or flagged issue in the backlog.**
+
 ## Tests Run
 
 Live, against the real MySQL database, with the server actually running
@@ -3471,6 +3514,28 @@ DB-verified, and proven against a real second vertical (Contractor)** — see
   backend tests and `npm run lint` stayed clean (regression insurance
   only — frontend-only fix). Documented in `CLAUDE.md`'s "Security rules"
   section, right after the CSP note it was found alongside.
+
+- **RESOLVED (separate follow-up turn):** the hardcoded `API_BASE` in
+  `frontend/app.js` — `'http://localhost:3001/api'`, a literal host:port
+  that would break in any deployment other than local dev on that exact
+  port. Fixed to a same-origin relative path, `'/api'`. This is correct
+  in every environment, not just a workaround: `server.js` always serves
+  the frontend and the API from the same Express app/origin (no separate
+  frontend dev server exists in this no-build-step app), so a relative
+  path resolves correctly against whatever host/port/protocol the app
+  actually runs on with zero environment-specific configuration needed.
+  Grepped the rest of the frontend first and confirmed this was the only
+  remaining hardcoded `localhost:3001` reference (the two in
+  `invoices.js`'s PDF links were already eliminated by the PDF-link-auth
+  fix above). Live-verified via Claude-in-Chrome: loaded the dashboard
+  and customers list on a fresh page load, confirmed via
+  `read_network_requests` that every API call resolved to
+  `http://localhost:3001/api/...` and returned real `200`s (the browser
+  correctly resolving the relative path against the page's own origin),
+  zero console errors. 197/197 backend tests and `npm run lint` stayed
+  clean (regression insurance only — frontend-only change). Documented in
+  `CLAUDE.md`'s "Security rules" section, right after the PDF-link fix.
+  **No known bugs or flagged issues remain anywhere in this backlog.**
 
 ## Important Architectural Decisions
 
@@ -4205,6 +4270,18 @@ the port, not the task status or log banner alone.
     the hardcoded `API_BASE` fix, Greek/Filipino/other languages, or a
     genuinely new area if more hardening is wanted — no known bugs remain
     flagged anywhere in this backlog.
+38. ~~Fix the hardcoded `API_BASE`~~ **Done, separate follow-up turn** —
+    changed it to a same-origin relative path (`'/api'`), the objectively
+    correct fix given this app's single-Express-app-serves-everything
+    architecture, not just a local-dev patch. Live-verified via
+    `read_network_requests` in Claude-in-Chrome that real API calls
+    resolve and return `200`s. **No known bugs or flagged issues remain
+    anywhere in this backlog.** Remaining open items are all
+    optional/exploratory, not fixes: the 170-instance inline-style
+    refactor (would allow dropping `style-src 'unsafe-inline'`, a large
+    separate effort), Greek/Filipino/other languages, or a genuinely new
+    area if more hardening is wanted (would need fresh investigation, no
+    candidate is queued up).
 
 ## Resume Keyword
 
