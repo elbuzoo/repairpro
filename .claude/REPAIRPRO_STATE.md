@@ -69,7 +69,8 @@ set and remain open.
   connected this session. No frontend code changed; the expected effect is
   that any browser holding pre-fix tokens gets bounced to the login screen
   once (401 → refresh 401 → `logout()`).
-- Not committed yet — awaiting the user's go-ahead.
+- Committed as `2ff262e` and pushed to `origin/master` at the user's
+  request.
 
 Before that: user asked "what's next," then, from the
 presented list, picked fixing the hardcoded `API_BASE` — the last
