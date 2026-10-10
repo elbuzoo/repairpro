@@ -26,7 +26,7 @@ dictionaries, suites #18 and #19. Details are in CLAUDE.md's
 selection (collisions on every full run — see CLAUDE.md "Port note
 superseded"). 238/238 on repeated runs, lint clean, live-verified in Chrome.
 
-Committed and pushed at the user's request (hash recorded in the follow-up
+Committed as `5d1a62d` and pushed at the user's request (state-file note in the follow-up
 commit, see `git log`). The throwaway dev-DB company used for the browser
 check (id 40, "QA Team Test") was deleted with the user's confirmation.
 Next step in the launch order is deployment — not started, needs the user's
