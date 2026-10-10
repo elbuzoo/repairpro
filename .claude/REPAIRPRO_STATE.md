@@ -38,8 +38,8 @@ items"):** demo credentials removed from the login form and Settings;
 (production settings check, `TRUST_PROXY` → `trust proxy`); suite #20.
 251/251 twice, lint clean, live-verified in Chrome on the demo company
 (password changed and restored). Details in CLAUDE.md "Launch-readiness
-features". Uncommitted at the time of writing — awaiting the user's
-go-ahead. Still to decide with the user before deploying: host + managed
+features". Committed as `97c8cd9` and pushed at the user's request.
+Still to decide with the user before deploying: host + managed
 MySQL, email provider, domain.
 
 Earlier the same day:
