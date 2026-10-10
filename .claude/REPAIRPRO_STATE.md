@@ -47,7 +47,9 @@ DigitalOcean". 256/256 twice, lint clean, init-db verified on a scratch DB
 (dropped afterwards). Nothing is deployed — the user has to create the
 accounts and buy the domain; follow the README steps with them and do the
 post-deploy checks (reset email arrives, rate-limit header assumption).
-Uncommitted at the time of writing — awaiting the user's go-ahead.
+Committed as `37d38e6` and pushed at the user's request. Waiting on the
+user for: the domain name (to set `EMAIL_FROM` in `.do/app.yaml`), the
+DigitalOcean database `repairpro-db`, and a Brevo SMTP key.
 
 Earlier the same day:
 
