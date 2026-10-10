@@ -387,21 +387,27 @@ export function priorityBadge(p) {
 }
 
 // ── Screens ────────────────────────────────────────────────────────────────────
+const SCREENS = ['login-screen', 'signup-screen', 'forgot-screen', 'reset-screen', 'app-shell'];
+
+function showScreen(id) {
+  for (const screen of SCREENS) {
+    document.getElementById(screen).style.display = screen === id ? 'flex' : 'none';
+  }
+}
+
 function showLoginScreen() {
-  document.getElementById('login-screen').style.display  = 'flex';
-  document.getElementById('signup-screen').style.display = 'none';
-  document.getElementById('app-shell').style.display     = 'none';
+  showScreen('login-screen');
 }
 
 function showSignupScreen() {
-  document.getElementById('login-screen').style.display  = 'none';
-  document.getElementById('signup-screen').style.display = 'flex';
-  document.getElementById('app-shell').style.display     = 'none';
+  showScreen('signup-screen');
 }
 
+// Token from an emailed reset link (#reset=<token>), held in memory only.
+let pendingResetToken = null;
+
 function showAppShell(user) {
-  document.getElementById('login-screen').style.display  = 'none';
-  document.getElementById('app-shell').style.display     = 'flex';
+  showScreen('app-shell');
 
   // Populate user info in sidebar
   const initials = `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase();
@@ -443,6 +449,7 @@ onDomReady(async () => {
     const btn = document.getElementById('login-btn');
     const err = document.getElementById('login-error');
     err.style.display = 'none';
+    document.getElementById('login-info').style.display = 'none';
     btn.textContent = t('auth.signingIn');
     btn.disabled = true;
     try {
@@ -497,6 +504,77 @@ onDomReady(async () => {
     e.preventDefault();
     showLoginScreen();
   });
+  document.getElementById('show-forgot-link').addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('forgot-email').value = document.getElementById('login-email').value;
+    document.getElementById('forgot-info').style.display  = 'none';
+    document.getElementById('forgot-error').style.display = 'none';
+    showScreen('forgot-screen');
+  });
+  document.querySelectorAll('.back-to-login-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      pendingResetToken = null;
+      showLoginScreen();
+    });
+  });
+
+  // ── Forgot password form ─────────────────────────────────────────────────────
+  document.getElementById('forgot-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn  = document.getElementById('forgot-btn');
+    const info = document.getElementById('forgot-info');
+    const err  = document.getElementById('forgot-error');
+    info.style.display = 'none';
+    err.style.display  = 'none';
+    btn.disabled = true;
+    try {
+      await api('/auth/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({ email: document.getElementById('forgot-email').value })
+      });
+      info.textContent   = t('auth.resetLinkSent');
+      info.style.display = 'block';
+    } catch (e) {
+      err.textContent   = e.message;
+      err.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ── Reset password form ──────────────────────────────────────────────────────
+  document.getElementById('reset-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('reset-btn');
+    const err = document.getElementById('reset-error');
+    const password = document.getElementById('reset-password').value;
+    err.style.display = 'none';
+    if (password !== document.getElementById('reset-password-confirm').value) {
+      err.textContent   = t('auth.passwordsDontMatch');
+      err.style.display = 'block';
+      return;
+    }
+    btn.disabled = true;
+    try {
+      await api('/auth/reset-password', {
+        method: 'POST',
+        body: JSON.stringify({ token: pendingResetToken, password })
+      });
+      pendingResetToken = null;
+      e.target.reset();
+      document.getElementById('login-password').value = '';
+      const info = document.getElementById('login-info');
+      info.textContent   = t('auth.passwordUpdated');
+      info.style.display = 'block';
+      showLoginScreen();
+    } catch (e) {
+      err.textContent   = e.message;
+      err.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   // ── Logout ───────────────────────────────────────────────────────────────────
   document.getElementById('logout-btn').addEventListener('click', () => {
@@ -527,6 +605,22 @@ onDomReady(async () => {
   document.getElementById('modal-overlay').addEventListener('click', (e) => {
     if (e.target === document.getElementById('modal-overlay')) closeModal();
   });
+
+  // ── Emailed reset link ────────────────────────────────────────────────────────
+  // Takes priority over any existing session. The token is lifted out of the
+  // URL straight away so it doesn't linger in the address bar or history.
+  function openResetLink() {
+    const resetMatch = location.hash.match(/^#reset=(.+)$/);
+    if (!resetMatch) return false;
+    pendingResetToken = resetMatch[1];
+    history.replaceState(null, '', location.pathname + location.search);
+    showScreen('reset-screen');
+    return true;
+  }
+  // Opening the link in a tab that already has the app loaded only changes
+  // the fragment -- no page load, so the bootstrap check below never runs.
+  window.addEventListener('hashchange', openResetLink);
+  if (openResetLink()) return;
 
   // ── Check existing session ────────────────────────────────────────────────────
   if (accessToken) {

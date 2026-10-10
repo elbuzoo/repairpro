@@ -11,6 +11,29 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
+**2026-10-10, later session — direction change: the user's goal is now to
+launch and earn from the product.** Asked "what's next to finish this
+project and start making money"; agreed order is (1) staff user management
+and password reset, (2) deploy, (3) get 2-3 real shops using it free, (4)
+billing, plus invoice emailing. Deployment/Stripe/paid email remain
+off-limits until the user explicitly asks (CLAUDE.md rule) — step 1 is the
+only one requested so far.
+
+Step 1 is built: `routes/users.js` + Settings "Team" card, forgot/reset
+password endpoints + screens, `services/mailer.js`, 25 i18n keys in all 21
+dictionaries, suites #18 and #19. Details are in CLAUDE.md's
+"Launch-readiness features" section. Also fixed the test helper's port
+selection (collisions on every full run — see CLAUDE.md "Port note
+superseded"). 238/238 on repeated runs, lint clean, live-verified in Chrome.
+
+Committed and pushed at the user's request (hash recorded in the follow-up
+commit, see `git log`). The throwaway dev-DB company used for the browser
+check (id 40, "QA Team Test") was deleted with the user's confirmation.
+Next step in the launch order is deployment — not started, needs the user's
+explicit go-ahead.
+
+Earlier the same day:
+
 None in progress. `REPAIRPRO-CONTINUE` session of 2026-10-10: user picked
 "scope a new hardening area" from the short list. **Scoping only — no app
 code changed.** Investigated the auth layer (`routes/auth.js`,

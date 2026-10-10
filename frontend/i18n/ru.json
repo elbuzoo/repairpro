@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "Забыли пароль?",
+    "resetTitle": "Сброс пароля",
+    "resetIntro": "Введите адрес электронной почты, и мы отправим ссылку для сброса пароля.",
+    "sendResetLink": "Отправить ссылку",
+    "resetLinkSent": "Если учётная запись с таким адресом существует, ссылка для сброса отправлена.",
+    "newPasswordTitle": "Задайте новый пароль",
+    "newPassword": "Новый пароль",
+    "confirmPassword": "Подтвердите пароль",
+    "updatePassword": "Обновить пароль",
+    "passwordsDontMatch": "Пароли не совпадают.",
+    "passwordUpdated": "Пароль обновлён. Теперь вы можете войти.",
+    "backToSignIn": "Вернуться ко входу"
   },
   "nav": {
     "dashboard": "Панель",
@@ -371,7 +383,20 @@
     "api": "API",
     "defaultDemoLogin": "Демо-вход по Умолчанию",
     "databaseValue": "MySQL (подключено)",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "Команда",
+    "addUser": "Добавить пользователя",
+    "editUser": "Изменить пользователя",
+    "role": "Роль",
+    "tempPassword": "Временный пароль",
+    "lastLogin": "Последний вход",
+    "never": "Никогда",
+    "active": "Активен",
+    "inactive": "Неактивен",
+    "you": "Вы",
+    "userRequired": "Требуются имя, адрес электронной почты, роль и пароль не короче 8 символов.",
+    "userCreatedToast": "Пользователь добавлен.",
+    "userUpdatedToast": "Пользователь обновлён."
   },
   "status": {
     "received": "Принято",

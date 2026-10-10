@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "Password dimenticata?",
+    "resetTitle": "Reimposta la password",
+    "resetIntro": "Inserisci la tua email e ti invieremo un link per reimpostare la password.",
+    "sendResetLink": "Invia link",
+    "resetLinkSent": "Se esiste un account con questa email, è stato inviato un link di reimpostazione.",
+    "newPasswordTitle": "Scegli una nuova password",
+    "newPassword": "Nuova password",
+    "confirmPassword": "Conferma password",
+    "updatePassword": "Aggiorna password",
+    "passwordsDontMatch": "Le password non corrispondono.",
+    "passwordUpdated": "Password aggiornata. Ora puoi accedere.",
+    "backToSignIn": "Torna all'accesso"
   },
   "nav": {
     "dashboard": "Pannello",
@@ -371,7 +383,20 @@
     "api": "API",
     "defaultDemoLogin": "Accesso Demo Predefinito",
     "databaseValue": "MySQL (connesso)",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "Team",
+    "addUser": "Aggiungi utente",
+    "editUser": "Modifica utente",
+    "role": "Ruolo",
+    "tempPassword": "Password temporanea",
+    "lastLogin": "Ultimo accesso",
+    "never": "Mai",
+    "active": "Attivo",
+    "inactive": "Inattivo",
+    "you": "Tu",
+    "userRequired": "Nome, email, ruolo e una password di almeno 8 caratteri sono obbligatori.",
+    "userCreatedToast": "Utente aggiunto.",
+    "userUpdatedToast": "Utente aggiornato."
   },
   "status": {
     "received": "Ricevuto",

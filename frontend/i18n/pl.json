@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "Nie pamiętasz hasła?",
+    "resetTitle": "Zresetuj hasło",
+    "resetIntro": "Podaj swój e-mail, a wyślemy Ci link do zresetowania hasła.",
+    "sendResetLink": "Wyślij link",
+    "resetLinkSent": "Jeśli istnieje konto z tym adresem e-mail, wysłano link do zresetowania hasła.",
+    "newPasswordTitle": "Ustaw nowe hasło",
+    "newPassword": "Nowe hasło",
+    "confirmPassword": "Potwierdź hasło",
+    "updatePassword": "Zmień hasło",
+    "passwordsDontMatch": "Hasła nie są takie same.",
+    "passwordUpdated": "Hasło zostało zmienione. Możesz się teraz zalogować.",
+    "backToSignIn": "Wróć do logowania"
   },
   "nav": {
     "dashboard": "Panel",
@@ -371,7 +383,20 @@
     "api": "API",
     "defaultDemoLogin": "Domyślne Logowanie Demo",
     "databaseValue": "MySQL (połączono)",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "Zespół",
+    "addUser": "Dodaj użytkownika",
+    "editUser": "Edytuj użytkownika",
+    "role": "Rola",
+    "tempPassword": "Hasło tymczasowe",
+    "lastLogin": "Ostatnie logowanie",
+    "never": "Nigdy",
+    "active": "Aktywny",
+    "inactive": "Nieaktywny",
+    "you": "Ty",
+    "userRequired": "Wymagane są imię i nazwisko, e-mail, rola oraz hasło o długości co najmniej 8 znaków.",
+    "userCreatedToast": "Dodano użytkownika.",
+    "userUpdatedToast": "Zaktualizowano użytkownika."
   },
   "status": {
     "received": "Przyjęte",

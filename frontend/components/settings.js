@@ -1,7 +1,7 @@
 /**
  * RepairPro - Settings View
  */
-import { api, toast, terms, escapeHtml, t, locale, loadVerticalConfig, navigateTo } from '../app.js';
+import { api, toast, terms, escapeHtml, t, locale, loadVerticalConfig, navigateTo, getCurrentUser, openModal, closeModal, formatDate } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -14,6 +14,8 @@ export async function render(container) {
   }
 
   const co = data.company || {};
+  const me = getCurrentUser();
+  const isAdmin = me?.role === 'admin';
 
   container.innerHTML = `
     <div class="page-header">
@@ -127,6 +129,9 @@ export async function render(container) {
       </div>
     </div>
 
+    <!-- Team (the users API is admin-only) -->
+    ${isAdmin ? `<div class="card" id="team-card" style="margin-bottom:20px;"></div>` : ''}
+
     <!-- System Info -->
     <div class="card">
       <div class="card-header">
@@ -194,4 +199,112 @@ export async function render(container) {
       toast(t('settings.invoiceSavedToast'));
     } catch (err) { toast(err.message, 'error'); }
   });
+
+  if (isAdmin) await loadTeam();
+
+  async function loadTeam() {
+    const card = container.querySelector('#team-card');
+    let users, roles;
+    try {
+      [{ data: users }, { data: roles }] = await Promise.all([api('/users'), api('/users/roles')]);
+    } catch (err) {
+      card.innerHTML = `<div class="card-body"><div class="alert alert-danger">${escapeHtml(err.message)}</div></div>`;
+      return;
+    }
+
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          ${t('settings.team')}
+        </div>
+        <button class="btn btn-primary btn-sm" id="add-user-btn">+ ${t('settings.addUser')}</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr>
+            <th>${t('common.name')}</th><th>${t('common.email')}</th><th>${t('settings.role')}</th>
+            <th>${t('common.status')}</th><th>${t('settings.lastLogin')}</th><th></th>
+          </tr></thead>
+          <tbody>
+            ${users.map(u => `
+              <tr>
+                <td>${escapeHtml(u.first_name)} ${escapeHtml(u.last_name)}${u.id === me.id ? ` <span class="badge badge-blue">${t('settings.you')}</span>` : ''}</td>
+                <td>${escapeHtml(u.email)}</td>
+                <td>${escapeHtml(u.role_display_name)}</td>
+                <td><span class="badge ${u.is_active ? 'badge-green' : 'badge-gray'}">${u.is_active ? t('settings.active') : t('settings.inactive')}</span></td>
+                <td>${u.last_login_at ? formatDate(u.last_login_at) : t('settings.never')}</td>
+                <td style="text-align:end;"><button class="btn btn-secondary btn-sm edit-user-btn" data-id="${u.id}">${t('common.edit')}</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    card.querySelector('#add-user-btn').addEventListener('click', () => openUserForm(roles));
+    card.querySelectorAll('.edit-user-btn').forEach(b => {
+      b.addEventListener('click', () => openUserForm(roles, users.find(u => u.id == b.dataset.id)));
+    });
+  }
+
+  function openUserForm(roles, user = null) {
+    const isEdit = !!user;
+    const isSelf = isEdit && user.id === me.id;
+    const defaultRole = roles.find(r => r.name === 'technician')?.id;
+
+    const body = openModal(isEdit ? t('settings.editUser') : t('settings.addUser'), `
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">${t('common.firstNameReq')}</label>
+          <input class="form-input" id="uf-first" value="${escapeHtml(user?.first_name)}"></div>
+        <div class="form-group"><label class="form-label">${t('common.lastNameReq')}</label>
+          <input class="form-input" id="uf-last" value="${escapeHtml(user?.last_name)}"></div>
+        <div class="form-group"><label class="form-label">${t('common.email')}</label>
+          <input class="form-input" type="email" id="uf-email" value="${escapeHtml(user?.email)}" ${isEdit ? 'disabled' : ''}></div>
+        <div class="form-group"><label class="form-label">${t('settings.role')}</label>
+          <select class="form-select" id="uf-role" ${isSelf ? 'disabled' : ''}>
+            ${roles.map(r => `<option value="${r.id}" ${(isEdit ? user.role_id : defaultRole) === r.id ? 'selected' : ''}>${escapeHtml(r.display_name)}</option>`).join('')}
+          </select></div>
+        ${isEdit ? `
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="uf-active" ${user.is_active ? 'checked' : ''} ${isSelf ? 'disabled' : ''}> ${t('settings.active')}
+          </label>
+        </div>` : `
+        <div class="form-group"><label class="form-label">${t('settings.tempPassword')}</label>
+          <input class="form-input" type="password" id="uf-password" autocomplete="new-password">
+          <div class="form-hint">${t('auth.passwordHint')}</div></div>`}
+      </div>
+      <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
+        <button class="btn btn-secondary" id="uf-cancel">${t('common.cancel')}</button>
+        <button class="btn btn-primary" id="uf-save">${isEdit ? t('common.save') : t('common.create')}</button>
+      </div>
+    `);
+
+    body.querySelector('#uf-cancel').addEventListener('click', closeModal);
+    body.querySelector('#uf-save').addEventListener('click', async () => {
+      const payload = {
+        first_name: body.querySelector('#uf-first').value.trim(),
+        last_name:  body.querySelector('#uf-last').value.trim(),
+      };
+      if (!isSelf) payload.role_id = Number(body.querySelector('#uf-role').value);
+
+      if (isEdit) {
+        if (!isSelf) payload.is_active = body.querySelector('#uf-active').checked;
+      } else {
+        payload.email    = body.querySelector('#uf-email').value.trim();
+        payload.password = body.querySelector('#uf-password').value;
+      }
+
+      const invalid = !payload.first_name || !payload.last_name ||
+        (!isEdit && (!payload.email || payload.password.length < 8));
+      if (invalid) { toast(t('settings.userRequired'), 'error'); return; }
+
+      try {
+        if (isEdit) await api(`/users/${user.id}`, { method: 'PUT', body: JSON.stringify(payload) });
+        else        await api('/users', { method: 'POST', body: JSON.stringify(payload) });
+        toast(isEdit ? t('settings.userUpdatedToast') : t('settings.userCreatedToast'));
+        closeModal(); loadTeam();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  }
 }

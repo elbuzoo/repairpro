@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "Forgot password?",
+    "resetTitle": "Reset your password",
+    "resetIntro": "Enter your email and we'll send you a link to reset your password.",
+    "sendResetLink": "Send Reset Link",
+    "resetLinkSent": "If an account exists for that email, a reset link has been sent.",
+    "newPasswordTitle": "Choose a new password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "updatePassword": "Update Password",
+    "passwordsDontMatch": "Passwords do not match.",
+    "passwordUpdated": "Password updated. You can now sign in.",
+    "backToSignIn": "Back to sign in"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -371,7 +383,20 @@
     "api": "API",
     "defaultDemoLogin": "Default Demo Login",
     "databaseValue": "MySQL (connected)",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "Team",
+    "addUser": "Add User",
+    "editUser": "Edit User",
+    "role": "Role",
+    "tempPassword": "Temporary password",
+    "lastLogin": "Last login",
+    "never": "Never",
+    "active": "Active",
+    "inactive": "Inactive",
+    "you": "You",
+    "userRequired": "Name, email, role and a password of at least 8 characters are required.",
+    "userCreatedToast": "User added.",
+    "userUpdatedToast": "User updated."
   },
   "status": {
     "received": "Received",

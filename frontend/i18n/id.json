@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "Lupa kata sandi?",
+    "resetTitle": "Atur ulang kata sandi",
+    "resetIntro": "Masukkan email Anda dan kami akan mengirim tautan untuk mengatur ulang kata sandi.",
+    "sendResetLink": "Kirim tautan",
+    "resetLinkSent": "Jika ada akun dengan email tersebut, tautan atur ulang telah dikirim.",
+    "newPasswordTitle": "Pilih kata sandi baru",
+    "newPassword": "Kata sandi baru",
+    "confirmPassword": "Konfirmasi kata sandi",
+    "updatePassword": "Perbarui kata sandi",
+    "passwordsDontMatch": "Kata sandi tidak cocok.",
+    "passwordUpdated": "Kata sandi diperbarui. Anda sekarang dapat masuk.",
+    "backToSignIn": "Kembali ke halaman masuk"
   },
   "nav": {
     "dashboard": "Dasbor",
@@ -371,7 +383,20 @@
     "api": "API",
     "defaultDemoLogin": "Login Demo Default",
     "databaseValue": "MySQL (terhubung)",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "Tim",
+    "addUser": "Tambah pengguna",
+    "editUser": "Edit pengguna",
+    "role": "Peran",
+    "tempPassword": "Kata sandi sementara",
+    "lastLogin": "Login terakhir",
+    "never": "Belum pernah",
+    "active": "Aktif",
+    "inactive": "Nonaktif",
+    "you": "Anda",
+    "userRequired": "Nama, email, peran, dan kata sandi minimal 8 karakter wajib diisi.",
+    "userCreatedToast": "Pengguna ditambahkan.",
+    "userUpdatedToast": "Pengguna diperbarui."
   },
   "status": {
     "received": "Diterima",

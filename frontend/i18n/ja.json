@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "パスワードをお忘れですか？",
+    "resetTitle": "パスワードの再設定",
+    "resetIntro": "メールアドレスを入力すると、パスワード再設定用のリンクをお送りします。",
+    "sendResetLink": "再設定リンクを送信",
+    "resetLinkSent": "そのメールアドレスのアカウントが存在する場合、再設定リンクを送信しました。",
+    "newPasswordTitle": "新しいパスワードを設定",
+    "newPassword": "新しいパスワード",
+    "confirmPassword": "パスワードの確認",
+    "updatePassword": "パスワードを更新",
+    "passwordsDontMatch": "パスワードが一致しません。",
+    "passwordUpdated": "パスワードを更新しました。ログインできます。",
+    "backToSignIn": "ログインに戻る"
   },
   "nav": {
     "dashboard": "ダッシュボード",
@@ -371,7 +383,20 @@
     "api": "API",
     "defaultDemoLogin": "デフォルトのデモログイン",
     "databaseValue": "MySQL（接続済み）",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "チーム",
+    "addUser": "ユーザーを追加",
+    "editUser": "ユーザーを編集",
+    "role": "役割",
+    "tempPassword": "仮パスワード",
+    "lastLogin": "最終ログイン",
+    "never": "なし",
+    "active": "有効",
+    "inactive": "無効",
+    "you": "自分",
+    "userRequired": "氏名、メールアドレス、役割、8文字以上のパスワードは必須です。",
+    "userCreatedToast": "ユーザーを追加しました。",
+    "userUpdatedToast": "ユーザーを更新しました。"
   },
   "status": {
     "received": "受付済み",

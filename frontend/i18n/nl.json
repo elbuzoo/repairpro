@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "Wachtwoord vergeten?",
+    "resetTitle": "Wachtwoord opnieuw instellen",
+    "resetIntro": "Vul je e-mailadres in en we sturen je een link om je wachtwoord opnieuw in te stellen.",
+    "sendResetLink": "Link versturen",
+    "resetLinkSent": "Als er een account met dit e-mailadres bestaat, is er een herstellink verstuurd.",
+    "newPasswordTitle": "Kies een nieuw wachtwoord",
+    "newPassword": "Nieuw wachtwoord",
+    "confirmPassword": "Wachtwoord bevestigen",
+    "updatePassword": "Wachtwoord bijwerken",
+    "passwordsDontMatch": "De wachtwoorden komen niet overeen.",
+    "passwordUpdated": "Wachtwoord bijgewerkt. Je kunt nu inloggen.",
+    "backToSignIn": "Terug naar inloggen"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -371,7 +383,20 @@
     "api": "API",
     "defaultDemoLogin": "Standaard Demo-inlog",
     "databaseValue": "MySQL (verbonden)",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "Team",
+    "addUser": "Gebruiker toevoegen",
+    "editUser": "Gebruiker bewerken",
+    "role": "Rol",
+    "tempPassword": "Tijdelijk wachtwoord",
+    "lastLogin": "Laatste login",
+    "never": "Nooit",
+    "active": "Actief",
+    "inactive": "Inactief",
+    "you": "Jij",
+    "userRequired": "Naam, e-mail, rol en een wachtwoord van minimaal 8 tekens zijn verplicht.",
+    "userCreatedToast": "Gebruiker toegevoegd.",
+    "userUpdatedToast": "Gebruiker bijgewerkt."
   },
   "status": {
     "received": "Ontvangen",

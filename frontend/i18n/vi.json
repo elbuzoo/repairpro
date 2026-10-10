@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "Quên mật khẩu?",
+    "resetTitle": "Đặt lại mật khẩu",
+    "resetIntro": "Nhập email của bạn, chúng tôi sẽ gửi liên kết để đặt lại mật khẩu.",
+    "sendResetLink": "Gửi liên kết",
+    "resetLinkSent": "Nếu có tài khoản với email đó, liên kết đặt lại đã được gửi.",
+    "newPasswordTitle": "Chọn mật khẩu mới",
+    "newPassword": "Mật khẩu mới",
+    "confirmPassword": "Xác nhận mật khẩu",
+    "updatePassword": "Cập nhật mật khẩu",
+    "passwordsDontMatch": "Mật khẩu không khớp.",
+    "passwordUpdated": "Đã cập nhật mật khẩu. Bạn có thể đăng nhập ngay.",
+    "backToSignIn": "Quay lại đăng nhập"
   },
   "nav": {
     "dashboard": "Bảng Điều Khiển",
@@ -371,7 +383,20 @@
     "api": "API",
     "defaultDemoLogin": "Đăng Nhập Demo Mặc Định",
     "databaseValue": "MySQL (đã kết nối)",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "Nhóm",
+    "addUser": "Thêm người dùng",
+    "editUser": "Sửa người dùng",
+    "role": "Vai trò",
+    "tempPassword": "Mật khẩu tạm thời",
+    "lastLogin": "Đăng nhập lần cuối",
+    "never": "Chưa từng",
+    "active": "Hoạt động",
+    "inactive": "Ngừng hoạt động",
+    "you": "Bạn",
+    "userRequired": "Cần có họ tên, email, vai trò và mật khẩu ít nhất 8 ký tự.",
+    "userCreatedToast": "Đã thêm người dùng.",
+    "userUpdatedToast": "Đã cập nhật người dùng."
   },
   "status": {
     "received": "Đã Tiếp Nhận",

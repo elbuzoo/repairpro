@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "Glömt lösenordet?",
+    "resetTitle": "Återställ ditt lösenord",
+    "resetIntro": "Ange din e-postadress så skickar vi en länk för att återställa lösenordet.",
+    "sendResetLink": "Skicka länk",
+    "resetLinkSent": "Om det finns ett konto med den e-postadressen har en återställningslänk skickats.",
+    "newPasswordTitle": "Välj ett nytt lösenord",
+    "newPassword": "Nytt lösenord",
+    "confirmPassword": "Bekräfta lösenord",
+    "updatePassword": "Uppdatera lösenord",
+    "passwordsDontMatch": "Lösenorden matchar inte.",
+    "passwordUpdated": "Lösenordet har uppdaterats. Du kan nu logga in.",
+    "backToSignIn": "Tillbaka till inloggning"
   },
   "nav": {
     "dashboard": "Översikt",
@@ -371,7 +383,20 @@
     "api": "API",
     "defaultDemoLogin": "Standard demoinloggning",
     "databaseValue": "MySQL (ansluten)",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "Team",
+    "addUser": "Lägg till användare",
+    "editUser": "Redigera användare",
+    "role": "Roll",
+    "tempPassword": "Tillfälligt lösenord",
+    "lastLogin": "Senaste inloggning",
+    "never": "Aldrig",
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "you": "Du",
+    "userRequired": "Namn, e-post, roll och ett lösenord på minst 8 tecken krävs.",
+    "userCreatedToast": "Användare tillagd.",
+    "userUpdatedToast": "Användare uppdaterad."
   },
   "status": {
     "received": "Mottagen",

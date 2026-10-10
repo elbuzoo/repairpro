@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "هل نسيت كلمة المرور؟",
+    "resetTitle": "إعادة تعيين كلمة المرور",
+    "resetIntro": "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لإعادة تعيين كلمة المرور.",
+    "sendResetLink": "إرسال الرابط",
+    "resetLinkSent": "إذا كان هناك حساب بهذا البريد الإلكتروني، فقد تم إرسال رابط إعادة التعيين.",
+    "newPasswordTitle": "اختر كلمة مرور جديدة",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirmPassword": "تأكيد كلمة المرور",
+    "updatePassword": "تحديث كلمة المرور",
+    "passwordsDontMatch": "كلمتا المرور غير متطابقتين.",
+    "passwordUpdated": "تم تحديث كلمة المرور. يمكنك الآن تسجيل الدخول.",
+    "backToSignIn": "العودة إلى تسجيل الدخول"
   },
   "nav": {
     "dashboard": "لوحة التحكم",
@@ -371,7 +383,20 @@
     "api": "واجهة برمجة التطبيقات",
     "defaultDemoLogin": "بيانات الدخول التجريبية الافتراضية",
     "databaseValue": "MySQL (متصل)",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "الفريق",
+    "addUser": "إضافة مستخدم",
+    "editUser": "تعديل المستخدم",
+    "role": "الدور",
+    "tempPassword": "كلمة مرور مؤقتة",
+    "lastLogin": "آخر تسجيل دخول",
+    "never": "أبدًا",
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "you": "أنت",
+    "userRequired": "الاسم والبريد الإلكتروني والدور وكلمة مرور من 8 أحرف على الأقل مطلوبة.",
+    "userCreatedToast": "تمت إضافة المستخدم.",
+    "userUpdatedToast": "تم تحديث المستخدم."
   },
   "status": {
     "received": "مستلَم",

@@ -4,6 +4,7 @@
  * (no supertest dependency -- the project avoids adding new deps where the
  * existing stack, or here plain fetch, already covers it).
  */
+import net from 'net';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -14,11 +15,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.join(__dirname, '../../.env') });
 process.env.DB_NAME = 'repairpro_test';
 process.env.NODE_ENV = 'test';
-// PORT is deliberately NOT set here: `node --test` with multiple test files
-// runs each file in its own child process, and setting a single fixed port
-// at module-eval time caused real EADDRINUSE/ECONNREFUSED collisions when
-// two suites ran concurrently. boot() below derives a per-process port
-// instead (still overridable via TEST_PORT for a single manual run).
+// PORT is deliberately NOT set here: `node --test` runs each test file in
+// its own child process, so every file needs its own port. boot() below asks
+// the OS for a free one (still overridable via TEST_PORT for a single manual
+// run). The earlier `3900 + pid % 100` scheme collided on nearly every full
+// run -- Windows pids are multiples of 4, so only 25 ports were in play --
+// and a collision is silent: the second file's server fails to bind and its
+// requests land on the first file's server, sharing that server's
+// login/signup rate limiter until the two files together exceed it.
 
 // Imported after the env overrides above (but before server.js is ever
 // imported by boot()) so services/db.js's pool picks up DB_NAME=repairpro_test.
@@ -30,8 +34,19 @@ export { JWT_SECRET, jwt };
 
 let baseUrlPromise;
 
+function findFreePort() {
+  return new Promise((resolve, reject) => {
+    const probe = net.createServer();
+    probe.once('error', reject);
+    probe.listen(0, () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+}
+
 async function boot() {
-  process.env.PORT = process.env.TEST_PORT || String(3900 + (process.pid % 100));
+  process.env.PORT = process.env.TEST_PORT || String(await findFreePort());
   await import('../../server.js');
   const baseUrl = `http://localhost:${process.env.PORT}`;
 

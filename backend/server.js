@@ -24,6 +24,7 @@ import paymentRoutes     from './routes/payments.js';
 import reportRoutes      from './routes/reports.js';
 import settingsRoutes    from './routes/settings.js';
 import verticalRoutes    from './routes/verticals.js';
+import userRoutes        from './routes/users.js';
 import { errorHandler }  from './middleware/errorHandler.js';
 import { notFound }      from './middleware/notFound.js';
 
@@ -80,6 +81,8 @@ const authLimiter = rateLimit({
 app.use('/api/', limiter);
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/signup', authLimiter);
+app.use('/api/auth/forgot-password', authLimiter);
+app.use('/api/auth/reset-password',  authLimiter);
 
 // ── API Routes ─────────────────────────────────────────────────────────────────
 app.use('/api/auth',        authRoutes);
@@ -93,6 +96,7 @@ app.use('/api/payments',    paymentRoutes);
 app.use('/api/reports',     reportRoutes);
 app.use('/api/settings',    settingsRoutes);
 app.use('/api/verticals',   verticalRoutes);
+app.use('/api/users',       userRoutes);
 
 // Any unmatched /api/* request is a real 404 -- must come before the SPA
 // catch-all below, which otherwise serves index.html (200) for any

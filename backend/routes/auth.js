@@ -4,6 +4,8 @@
  * POST /api/auth/refresh
  * GET  /api/auth/me
  * POST /api/auth/logout
+ * POST /api/auth/forgot-password
+ * POST /api/auth/reset-password
  */
 
 import crypto from 'node:crypto';
@@ -12,6 +14,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { query, transaction } from '../services/db.js';
 import { authenticate, JWT_SECRET } from '../middleware/auth.js';
+import { sendMail } from '../services/mailer.js';
 import { TARGET_BUSINESS_TYPES, getVerticalConfig } from '../config/verticals/index.js';
 
 const router = Router();
@@ -226,6 +229,93 @@ router.post('/refresh', async (req, res, next) => {
     }
     next(err);
   }
+});
+
+// ── Password reset ─────────────────────────────────────────────────────────────
+// The reset token is a JWT signed with JWT_SECRET + the user's current
+// password hash, so it stops verifying the moment the password changes
+// (single use) without needing a token column on `users`.
+const resetSecret = (user) => JWT_SECRET + user.password_hash;
+
+const RESET_INVALID = 'This reset link is invalid or has expired.';
+
+router.post('/forgot-password', async (req, res, next) => {
+  try {
+    const { email } = req.body;
+    if (!email || !isString(email)) {
+      return res.status(400).json({ error: 'Email is required.' });
+    }
+
+    const [rows] = await query(
+      'SELECT id, email, password_hash FROM users WHERE email = ? AND is_active = 1',
+      [email.toLowerCase().trim()]
+    );
+    const user = rows[0];
+
+    if (user) {
+      const token = jwt.sign({ userId: user.id, type: 'reset' }, resetSecret(user), { expiresIn: '1h' });
+      // In the URL fragment, not the query string: a fragment is never sent
+      // to the server, so the token stays out of access logs and Referer.
+      const appUrl = process.env.APP_URL || `http://localhost:${process.env.PORT || 3001}`;
+      const link = `${appUrl}/#reset=${token}`;
+
+      if (process.env.NODE_ENV === 'development') {
+        console.log(`[auth] Password reset link for ${user.email}: ${link}`);
+      }
+      // Not awaited: the response must not take longer for a real account.
+      sendMail({
+        to: user.email,
+        subject: 'Reset your RepairPro password',
+        text: `We received a request to reset the password for your RepairPro account.\n\n` +
+              `Open this link to choose a new password (valid for 1 hour):\n${link}\n\n` +
+              `If you did not request this, you can ignore this email.`
+      }).catch(err => console.error('[auth] Failed to send reset email:', err.message));
+    }
+
+    // Same response whether or not the account exists.
+    res.json({ message: 'If an account exists for that email, a reset link has been sent.' });
+  } catch (err) { next(err); }
+});
+
+router.post('/reset-password', async (req, res, next) => {
+  try {
+    const { token, password } = req.body;
+    if (!token || !isString(token) || !isString(password)) {
+      return res.status(400).json({ error: 'Token and password are required.' });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+    }
+
+    const claims = jwt.decode(token);
+    if (!claims || !Number.isInteger(claims.userId)) {
+      return res.status(400).json({ error: RESET_INVALID });
+    }
+
+    const [rows] = await query(
+      'SELECT id, password_hash FROM users WHERE id = ? AND is_active = 1',
+      [claims.userId]
+    );
+    const user = rows[0];
+    if (!user) return res.status(400).json({ error: RESET_INVALID });
+
+    let verified;
+    try {
+      verified = jwt.verify(token, resetSecret(user));
+    } catch {
+      return res.status(400).json({ error: RESET_INVALID });
+    }
+    if (verified.type !== 'reset') return res.status(400).json({ error: RESET_INVALID });
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    // Clearing the refresh hash signs out every existing session.
+    await query(
+      'UPDATE users SET password_hash = ?, refresh_token_hash = NULL WHERE id = ?',
+      [passwordHash, user.id]
+    );
+
+    res.json({ message: 'Password updated.' });
+  } catch (err) { next(err); }
 });
 
 // ── Get current user ───────────────────────────────────────────────────────────

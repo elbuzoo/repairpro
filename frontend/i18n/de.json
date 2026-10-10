@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "Passwort vergessen?",
+    "resetTitle": "Passwort zurücksetzen",
+    "resetIntro": "Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen Link zum Zurücksetzen Ihres Passworts.",
+    "sendResetLink": "Link senden",
+    "resetLinkSent": "Falls ein Konto mit dieser E-Mail-Adresse existiert, wurde ein Link zum Zurücksetzen gesendet.",
+    "newPasswordTitle": "Neues Passwort wählen",
+    "newPassword": "Neues Passwort",
+    "confirmPassword": "Passwort bestätigen",
+    "updatePassword": "Passwort aktualisieren",
+    "passwordsDontMatch": "Die Passwörter stimmen nicht überein.",
+    "passwordUpdated": "Passwort aktualisiert. Sie können sich jetzt anmelden.",
+    "backToSignIn": "Zurück zur Anmeldung"
   },
   "nav": {
     "dashboard": "Übersicht",
@@ -371,7 +383,20 @@
     "api": "API",
     "defaultDemoLogin": "Standard-Demo-Zugang",
     "databaseValue": "MySQL (verbunden)",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "Team",
+    "addUser": "Benutzer hinzufügen",
+    "editUser": "Benutzer bearbeiten",
+    "role": "Rolle",
+    "tempPassword": "Temporäres Passwort",
+    "lastLogin": "Letzte Anmeldung",
+    "never": "Nie",
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "you": "Sie",
+    "userRequired": "Name, E-Mail, Rolle und ein Passwort mit mindestens 8 Zeichen sind erforderlich.",
+    "userCreatedToast": "Benutzer hinzugefügt.",
+    "userUpdatedToast": "Benutzer aktualisiert."
   },
   "status": {
     "received": "Angenommen",

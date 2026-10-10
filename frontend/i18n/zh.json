@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "忘记密码？",
+    "resetTitle": "重置密码",
+    "resetIntro": "输入您的邮箱，我们将向您发送重置密码的链接。",
+    "sendResetLink": "发送重置链接",
+    "resetLinkSent": "如果该邮箱对应的账户存在，重置链接已发送。",
+    "newPasswordTitle": "设置新密码",
+    "newPassword": "新密码",
+    "confirmPassword": "确认密码",
+    "updatePassword": "更新密码",
+    "passwordsDontMatch": "两次输入的密码不一致。",
+    "passwordUpdated": "密码已更新，现在可以登录。",
+    "backToSignIn": "返回登录"
   },
   "nav": {
     "dashboard": "仪表盘",
@@ -371,7 +383,20 @@
     "api": "API",
     "defaultDemoLogin": "默认演示账号",
     "databaseValue": "MySQL（已连接）",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "团队",
+    "addUser": "添加用户",
+    "editUser": "编辑用户",
+    "role": "角色",
+    "tempPassword": "临时密码",
+    "lastLogin": "上次登录",
+    "never": "从未",
+    "active": "启用",
+    "inactive": "停用",
+    "you": "您",
+    "userRequired": "姓名、邮箱、角色和至少 8 位的密码为必填项。",
+    "userCreatedToast": "用户已添加。",
+    "userUpdatedToast": "用户已更新。"
   },
   "status": {
     "received": "已接收",

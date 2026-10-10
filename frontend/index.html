@@ -31,13 +31,71 @@
           <label class="form-label" for="login-password" data-i18n="auth.password">Password</label>
           <input type="password" id="login-password" class="form-input" placeholder="••••••••" value="Admin123!" required>
         </div>
+        <div id="login-info" class="alert alert-success" style="display:none;"></div>
         <div id="login-error" class="alert alert-danger" style="display:none;"></div>
         <button type="submit" class="btn btn-primary btn-full" id="login-btn" data-i18n="auth.signIn">
           Sign In
         </button>
       </form>
+      <p class="login-demo-note"><a href="#" id="show-forgot-link" data-i18n="auth.forgotPassword">Forgot password?</a></p>
       <p class="login-demo-note" data-i18n="auth.demoNote">Demo: admin@repairpro.com / Admin123!</p>
       <p class="login-demo-note"><a href="#" id="show-signup-link" data-i18n="auth.createCompanyLink">Create a company account</a></p>
+    </div>
+  </div>
+
+  <!-- Forgot Password Screen -->
+  <div id="forgot-screen" class="login-screen" style="display:none;">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="login-logo-icon">🔧</div>
+        <div>
+          <div class="login-logo-name">RepairPro</div>
+          <div class="login-logo-sub" data-i18n="auth.tagline">Appliance Repair Management</div>
+        </div>
+      </div>
+      <h2 class="login-title" data-i18n="auth.resetTitle">Reset your password</h2>
+      <p class="login-demo-note" data-i18n="auth.resetIntro">Enter your email and we'll send you a link to reset your password.</p>
+      <form id="forgot-form">
+        <div class="form-group">
+          <label class="form-label" for="forgot-email" data-i18n="auth.emailAddress">Email address</label>
+          <input type="email" id="forgot-email" class="form-input" required>
+        </div>
+        <div id="forgot-info" class="alert alert-success" style="display:none;"></div>
+        <div id="forgot-error" class="alert alert-danger" style="display:none;"></div>
+        <button type="submit" class="btn btn-primary btn-full" id="forgot-btn" data-i18n="auth.sendResetLink">
+          Send Reset Link
+        </button>
+      </form>
+      <p class="login-demo-note"><a href="#" class="back-to-login-link" data-i18n="auth.backToSignIn">Back to sign in</a></p>
+    </div>
+  </div>
+
+  <!-- Reset Password Screen (reached from the emailed link) -->
+  <div id="reset-screen" class="login-screen" style="display:none;">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="login-logo-icon">🔧</div>
+        <div>
+          <div class="login-logo-name">RepairPro</div>
+          <div class="login-logo-sub" data-i18n="auth.tagline">Appliance Repair Management</div>
+        </div>
+      </div>
+      <h2 class="login-title" data-i18n="auth.newPasswordTitle">Choose a new password</h2>
+      <form id="reset-form">
+        <div class="form-group">
+          <label class="form-label" for="reset-password" data-i18n="auth.newPassword">New password</label>
+          <input type="password" id="reset-password" class="form-input" placeholder="At least 8 characters" data-i18n-placeholder="auth.passwordHint" minlength="8" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reset-password-confirm" data-i18n="auth.confirmPassword">Confirm password</label>
+          <input type="password" id="reset-password-confirm" class="form-input" minlength="8" required>
+        </div>
+        <div id="reset-error" class="alert alert-danger" style="display:none;"></div>
+        <button type="submit" class="btn btn-primary btn-full" id="reset-btn" data-i18n="auth.updatePassword">
+          Update Password
+        </button>
+      </form>
+      <p class="login-demo-note"><a href="#" class="back-to-login-link" data-i18n="auth.backToSignIn">Back to sign in</a></p>
     </div>
   </div>
 

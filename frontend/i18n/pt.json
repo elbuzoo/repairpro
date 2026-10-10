@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "Esqueceu a senha?",
+    "resetTitle": "Redefina sua senha",
+    "resetIntro": "Informe seu e-mail e enviaremos um link para redefinir sua senha.",
+    "sendResetLink": "Enviar link",
+    "resetLinkSent": "Se existir uma conta com esse e-mail, um link de redefinição foi enviado.",
+    "newPasswordTitle": "Escolha uma nova senha",
+    "newPassword": "Nova senha",
+    "confirmPassword": "Confirmar senha",
+    "updatePassword": "Atualizar senha",
+    "passwordsDontMatch": "As senhas não coincidem.",
+    "passwordUpdated": "Senha atualizada. Você já pode entrar.",
+    "backToSignIn": "Voltar para o login"
   },
   "nav": {
     "dashboard": "Painel",
@@ -371,7 +383,20 @@
     "api": "API",
     "defaultDemoLogin": "Login de Demonstração Padrão",
     "databaseValue": "MySQL (conectado)",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "Equipe",
+    "addUser": "Adicionar usuário",
+    "editUser": "Editar usuário",
+    "role": "Função",
+    "tempPassword": "Senha temporária",
+    "lastLogin": "Último acesso",
+    "never": "Nunca",
+    "active": "Ativo",
+    "inactive": "Inativo",
+    "you": "Você",
+    "userRequired": "Nome, e-mail, função e uma senha de pelo menos 8 caracteres são obrigatórios.",
+    "userCreatedToast": "Usuário adicionado.",
+    "userUpdatedToast": "Usuário atualizado."
   },
   "status": {
     "received": "Recebido",

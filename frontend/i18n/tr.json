@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "Şifrenizi mi unuttunuz?",
+    "resetTitle": "Şifrenizi sıfırlayın",
+    "resetIntro": "E-posta adresinizi girin, size şifre sıfırlama bağlantısı gönderelim.",
+    "sendResetLink": "Bağlantı gönder",
+    "resetLinkSent": "Bu e-posta ile bir hesap varsa sıfırlama bağlantısı gönderildi.",
+    "newPasswordTitle": "Yeni bir şifre belirleyin",
+    "newPassword": "Yeni şifre",
+    "confirmPassword": "Şifreyi onayla",
+    "updatePassword": "Şifreyi güncelle",
+    "passwordsDontMatch": "Şifreler eşleşmiyor.",
+    "passwordUpdated": "Şifre güncellendi. Artık giriş yapabilirsiniz.",
+    "backToSignIn": "Girişe dön"
   },
   "nav": {
     "dashboard": "Panel",
@@ -371,7 +383,20 @@
     "api": "API",
     "defaultDemoLogin": "Varsayılan Demo Girişi",
     "databaseValue": "MySQL (bağlı)",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "Ekip",
+    "addUser": "Kullanıcı ekle",
+    "editUser": "Kullanıcıyı düzenle",
+    "role": "Rol",
+    "tempPassword": "Geçici şifre",
+    "lastLogin": "Son giriş",
+    "never": "Hiç",
+    "active": "Aktif",
+    "inactive": "Pasif",
+    "you": "Siz",
+    "userRequired": "Ad, e-posta, rol ve en az 8 karakterlik bir şifre gereklidir.",
+    "userCreatedToast": "Kullanıcı eklendi.",
+    "userUpdatedToast": "Kullanıcı güncellendi."
   },
   "status": {
     "received": "Alındı",

@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "Забули пароль?",
+    "resetTitle": "Скидання пароля",
+    "resetIntro": "Введіть свою електронну адресу, і ми надішлемо посилання для скидання пароля.",
+    "sendResetLink": "Надіслати посилання",
+    "resetLinkSent": "Якщо обліковий запис із цією адресою існує, посилання для скидання надіслано.",
+    "newPasswordTitle": "Задайте новий пароль",
+    "newPassword": "Новий пароль",
+    "confirmPassword": "Підтвердьте пароль",
+    "updatePassword": "Оновити пароль",
+    "passwordsDontMatch": "Паролі не збігаються.",
+    "passwordUpdated": "Пароль оновлено. Тепер ви можете увійти.",
+    "backToSignIn": "Повернутися до входу"
   },
   "nav": {
     "dashboard": "Панель керування",
@@ -371,7 +383,20 @@
     "api": "API",
     "defaultDemoLogin": "Стандартний демо-вхід",
     "databaseValue": "MySQL (підключено)",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "Команда",
+    "addUser": "Додати користувача",
+    "editUser": "Редагувати користувача",
+    "role": "Роль",
+    "tempPassword": "Тимчасовий пароль",
+    "lastLogin": "Останній вхід",
+    "never": "Ніколи",
+    "active": "Активний",
+    "inactive": "Неактивний",
+    "you": "Ви",
+    "userRequired": "Потрібні ім'я, електронна адреса, роль і пароль щонайменше з 8 символів.",
+    "userCreatedToast": "Користувача додано.",
+    "userUpdatedToast": "Користувача оновлено."
   },
   "status": {
     "received": "Отримано",

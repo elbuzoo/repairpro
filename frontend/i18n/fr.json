@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "Mot de passe oublié ?",
+    "resetTitle": "Réinitialisez votre mot de passe",
+    "resetIntro": "Saisissez votre e-mail et nous vous enverrons un lien pour réinitialiser votre mot de passe.",
+    "sendResetLink": "Envoyer le lien",
+    "resetLinkSent": "Si un compte existe pour cet e-mail, un lien de réinitialisation a été envoyé.",
+    "newPasswordTitle": "Choisissez un nouveau mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "updatePassword": "Mettre à jour le mot de passe",
+    "passwordsDontMatch": "Les mots de passe ne correspondent pas.",
+    "passwordUpdated": "Mot de passe mis à jour. Vous pouvez maintenant vous connecter.",
+    "backToSignIn": "Retour à la connexion"
   },
   "nav": {
     "dashboard": "Tableau de Bord",
@@ -371,7 +383,20 @@
     "api": "API",
     "defaultDemoLogin": "Connexion de Démonstration par Défaut",
     "databaseValue": "MySQL (connecté)",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "Équipe",
+    "addUser": "Ajouter un utilisateur",
+    "editUser": "Modifier l'utilisateur",
+    "role": "Rôle",
+    "tempPassword": "Mot de passe temporaire",
+    "lastLogin": "Dernière connexion",
+    "never": "Jamais",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "you": "Vous",
+    "userRequired": "Le nom, l'e-mail, le rôle et un mot de passe d'au moins 8 caractères sont requis.",
+    "userCreatedToast": "Utilisateur ajouté.",
+    "userUpdatedToast": "Utilisateur mis à jour."
   },
   "status": {
     "received": "Reçu",

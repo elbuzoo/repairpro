@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "पासवर्ड भूल गए?",
+    "resetTitle": "अपना पासवर्ड रीसेट करें",
+    "resetIntro": "अपना ईमेल दर्ज करें, हम आपको पासवर्ड रीसेट करने का लिंक भेजेंगे।",
+    "sendResetLink": "रीसेट लिंक भेजें",
+    "resetLinkSent": "यदि इस ईमेल से कोई खाता मौजूद है, तो रीसेट लिंक भेज दिया गया है।",
+    "newPasswordTitle": "नया पासवर्ड चुनें",
+    "newPassword": "नया पासवर्ड",
+    "confirmPassword": "पासवर्ड की पुष्टि करें",
+    "updatePassword": "पासवर्ड अपडेट करें",
+    "passwordsDontMatch": "पासवर्ड मेल नहीं खाते।",
+    "passwordUpdated": "पासवर्ड अपडेट हो गया। अब आप साइन इन कर सकते हैं।",
+    "backToSignIn": "साइन इन पर वापस जाएँ"
   },
   "nav": {
     "dashboard": "डैशबोर्ड",
@@ -371,7 +383,20 @@
     "api": "API",
     "defaultDemoLogin": "डिफ़ॉल्ट डेमो लॉगिन",
     "databaseValue": "MySQL (कनेक्टेड)",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "टीम",
+    "addUser": "उपयोगकर्ता जोड़ें",
+    "editUser": "उपयोगकर्ता संपादित करें",
+    "role": "भूमिका",
+    "tempPassword": "अस्थायी पासवर्ड",
+    "lastLogin": "अंतिम लॉगिन",
+    "never": "कभी नहीं",
+    "active": "सक्रिय",
+    "inactive": "निष्क्रिय",
+    "you": "आप",
+    "userRequired": "नाम, ईमेल, भूमिका और कम से कम 8 अक्षरों का पासवर्ड आवश्यक है।",
+    "userCreatedToast": "उपयोगकर्ता जोड़ा गया।",
+    "userUpdatedToast": "उपयोगकर्ता अपडेट किया गया।"
   },
   "status": {
     "received": "प्राप्त",

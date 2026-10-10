@@ -98,7 +98,19 @@
       "sv": "Svenska",
       "ro": "Română",
       "ar": "العربية"
-    }
+    },
+    "forgotPassword": "Ai uitat parola?",
+    "resetTitle": "Resetează parola",
+    "resetIntro": "Introdu adresa de e-mail și îți vom trimite un link pentru resetarea parolei.",
+    "sendResetLink": "Trimite linkul",
+    "resetLinkSent": "Dacă există un cont cu această adresă de e-mail, a fost trimis un link de resetare.",
+    "newPasswordTitle": "Alege o parolă nouă",
+    "newPassword": "Parolă nouă",
+    "confirmPassword": "Confirmă parola",
+    "updatePassword": "Actualizează parola",
+    "passwordsDontMatch": "Parolele nu coincid.",
+    "passwordUpdated": "Parola a fost actualizată. Acum te poți autentifica.",
+    "backToSignIn": "Înapoi la autentificare"
   },
   "nav": {
     "dashboard": "Tablou de bord",
@@ -371,7 +383,20 @@
     "api": "API",
     "defaultDemoLogin": "Autentificare demo implicită",
     "databaseValue": "MySQL (conectat)",
-    "apiValue": "Node.js + Express"
+    "apiValue": "Node.js + Express",
+    "team": "Echipă",
+    "addUser": "Adaugă utilizator",
+    "editUser": "Editează utilizatorul",
+    "role": "Rol",
+    "tempPassword": "Parolă temporară",
+    "lastLogin": "Ultima autentificare",
+    "never": "Niciodată",
+    "active": "Activ",
+    "inactive": "Inactiv",
+    "you": "Tu",
+    "userRequired": "Numele, e-mailul, rolul și o parolă de cel puțin 8 caractere sunt obligatorii.",
+    "userCreatedToast": "Utilizator adăugat.",
+    "userUpdatedToast": "Utilizator actualizat."
   },
   "status": {
     "received": "Primită",
