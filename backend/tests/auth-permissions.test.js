@@ -124,7 +124,14 @@ describe('GET /api/auth/me', () => {
 
 describe('Refresh & logout', () => {
   it('issues a new access token from a valid refresh token', async () => {
-    const res = await api('POST', '/api/auth/refresh', { body: { refreshToken: company.refreshToken } });
+    // Log in fresh: the Login tests above already logged this user in again,
+    // which (correctly) invalidated the refresh token issued at signup.
+    const login = await api('POST', '/api/auth/login', {
+      body: { email: company.email, password: company.password }
+    });
+    assert.equal(login.status, 200);
+
+    const res = await api('POST', '/api/auth/refresh', { body: { refreshToken: login.data.refreshToken } });
     assert.equal(res.status, 200);
     assert.ok(res.data.accessToken);
 

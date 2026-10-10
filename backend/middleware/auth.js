@@ -5,6 +5,11 @@
 import jwt from 'jsonwebtoken';
 import { query } from '../services/db.js';
 
+// .env is loaded by services/db.js (imported above), so process.env is
+// populated by the time this line runs. The fallback is for local dev only.
+if (!process.env.JWT_SECRET && process.env.NODE_ENV === 'production') {
+  throw new Error('JWT_SECRET must be set when NODE_ENV=production.');
+}
 const JWT_SECRET = process.env.JWT_SECRET || 'repairpro_dev_secret_change_in_production';
 
 /**
@@ -19,6 +24,12 @@ export async function authenticate(req, res, next) {
 
     const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, JWT_SECRET);
+
+    // Refresh tokens share the same secret -- only an access token may
+    // authenticate a request.
+    if (decoded.type !== 'access') {
+      return res.status(401).json({ error: 'Invalid token.' });
+    }
 
     const [rows] = await query(
       `SELECT u.id, u.company_id, u.first_name, u.last_name, u.email,

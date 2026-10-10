@@ -6,6 +6,7 @@
  * POST /api/auth/logout
  */
 
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
@@ -18,6 +19,26 @@ const router = Router();
 const ALLOWED_BUSINESS_TYPES = TARGET_BUSINESS_TYPES;
 const ALLOWED_LANGUAGES = ['en', 'es', 'pt', 'fr', 'zh', 'de', 'it', 'ja', 'ko', 'ru', 'pl', 'nl', 'vi', 'tr', 'th', 'hi', 'id', 'uk', 'sv', 'ro', 'ar'];
 
+const isString = (v) => typeof v === 'string';
+
+// SHA-256, not bcrypt: bcrypt only reads the first 72 bytes, and a JWT's
+// first 72 bytes are the same for every token issued to a given user.
+const hashRefreshToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
+
+async function issueTokens(user) {
+  const payload = { userId: user.id, companyId: user.company_id, role: user.role, type: 'access' };
+  const accessToken  = jwt.sign(payload, JWT_SECRET, { expiresIn: '8h' });
+  // jti makes every refresh token unique, even two issued in the same second.
+  const refreshToken = jwt.sign(
+    { userId: user.id, type: 'refresh', jti: crypto.randomUUID() },
+    JWT_SECRET,
+    { expiresIn: '30d' }
+  );
+
+  await query('UPDATE users SET refresh_token_hash = ? WHERE id = ?', [hashRefreshToken(refreshToken), user.id]);
+  return { accessToken, refreshToken };
+}
+
 // ── Signup ─────────────────────────────────────────────────────────────────────
 router.post('/signup', async (req, res, next) => {
   try {
@@ -27,7 +48,7 @@ router.post('/signup', async (req, res, next) => {
       currency = 'USD', timezone = 'America/New_York'
     } = req.body;
 
-    if (!company_name || !first_name || !last_name || !email || !password) {
+    if (![company_name, first_name, last_name, email, password].every(v => v && isString(v))) {
       return res.status(400).json({ error: 'Company name, first name, last name, email, and password are required.' });
     }
     if (password.length < 8) {
@@ -97,12 +118,7 @@ router.post('/signup', async (req, res, next) => {
     );
     const user = rows[0];
 
-    const payload = { userId: user.id, companyId: user.company_id, role: user.role };
-    const accessToken  = jwt.sign(payload, JWT_SECRET, { expiresIn: '8h' });
-    const refreshToken = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: '30d' });
-
-    const refreshHash = await bcrypt.hash(refreshToken, 10);
-    await query('UPDATE users SET refresh_token_hash = ? WHERE id = ?', [refreshHash, user.id]);
+    const { accessToken, refreshToken } = await issueTokens(user);
 
     res.status(201).json({
       accessToken,
@@ -125,7 +141,7 @@ router.post('/signup', async (req, res, next) => {
 router.post('/login', async (req, res, next) => {
   try {
     const { email, password } = req.body;
-    if (!email || !password) {
+    if (!email || !password || !isString(email) || !isString(password)) {
       return res.status(400).json({ error: 'Email and password are required.' });
     }
 
@@ -154,13 +170,7 @@ router.post('/login', async (req, res, next) => {
     // Update last_login_at
     await query('UPDATE users SET last_login_at = NOW() WHERE id = ?', [user.id]);
 
-    const payload = { userId: user.id, companyId: user.company_id, role: user.role };
-    const accessToken  = jwt.sign(payload, JWT_SECRET, { expiresIn: '8h' });
-    const refreshToken = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: '30d' });
-
-    // Store hashed refresh token
-    const refreshHash = await bcrypt.hash(refreshToken, 10);
-    await query('UPDATE users SET refresh_token_hash = ? WHERE id = ?', [refreshHash, user.id]);
+    const { accessToken, refreshToken } = await issueTokens(user);
 
     res.json({
       accessToken,
@@ -186,6 +196,9 @@ router.post('/refresh', async (req, res, next) => {
     if (!refreshToken) return res.status(400).json({ error: 'Refresh token required.' });
 
     const decoded = jwt.verify(refreshToken, JWT_SECRET);
+    if (decoded.type !== 'refresh') {
+      return res.status(401).json({ error: 'Invalid or expired refresh token.' });
+    }
 
     const [rows] = await query(
       'SELECT id, refresh_token_hash, is_active FROM users WHERE id = ?',
@@ -194,7 +207,9 @@ router.post('/refresh', async (req, res, next) => {
     const user = rows[0];
     if (!user || !user.is_active) return res.status(401).json({ error: 'Invalid token.' });
 
-    const valid = await bcrypt.compare(refreshToken, user.refresh_token_hash || '');
+    const stored = Buffer.from(user.refresh_token_hash || '');
+    const given  = Buffer.from(hashRefreshToken(refreshToken));
+    const valid  = stored.length === given.length && crypto.timingSafeEqual(stored, given);
     if (!valid) return res.status(401).json({ error: 'Invalid refresh token.' });
 
     const [fullRows] = await query(
@@ -202,7 +217,7 @@ router.post('/refresh', async (req, res, next) => {
        JOIN roles r ON r.id = u.role_id WHERE u.id = ?`,
       [user.id]
     );
-    const payload = { userId: fullRows[0].id, companyId: fullRows[0].company_id, role: fullRows[0].role };
+    const payload = { userId: fullRows[0].id, companyId: fullRows[0].company_id, role: fullRows[0].role, type: 'access' };
     const accessToken = jwt.sign(payload, JWT_SECRET, { expiresIn: '8h' });
     res.json({ accessToken });
   } catch (err) {

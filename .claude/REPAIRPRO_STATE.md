@@ -11,7 +11,67 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
-None. Same session, continued: user asked "what's next," then, from the
+None in progress. `REPAIRPRO-CONTINUE` session of 2026-10-10: user picked
+"scope a new hardening area" from the short list. **Scoping only — no app
+code changed.** Investigated the auth layer (`routes/auth.js`,
+`middleware/auth.js`, `server.js`) and confirmed the following empirically
+with a scratch probe against `repairpro_test` (not the dev DB):
+
+1. **Refresh token is accepted as an access token.** Both are signed with
+   the same secret and `authenticate()` only needs a valid signature plus
+   a `userId` claim, so the 30-day refresh token works as a `Bearer` token
+   on `GET /api/auth/me` and `GET /api/customers` (both `200`) — and still
+   does after `POST /logout`, since `authenticate()` never looks at
+   `refresh_token_hash`. Effective access-token lifetime is 30 days, not 8h.
+2. **A new login does not invalidate the previous refresh token.** Logged
+   in again 2s later (different token string), the old refresh token still
+   got a `200` from `/refresh`. Cause: `bcrypt` only hashes the first 72
+   bytes, and a JWT's first 72 bytes are the fixed header plus the start
+   of the payload, so tokens for the same user issued close together hash
+   identically. Logout (hash set to `NULL`) does invalidate correctly (`401`).
+3. **Non-string `email`/`password` in login/signup returns a raw `500`**
+   (`email.toLowerCase is not a function`, bcrypt type error) instead of
+   `400`, with a stack trace in the body outside production.
+4. Code-read only, not exercised: `JWT_SECRET` falls back to a hardcoded
+   string if the env var is missing (the real `.env` sets one, so not in
+   use here), and it only loads at all because `services/db.js` happens to
+   call `dotenv.config()` before `middleware/auth.js` is evaluated; no
+   `trust proxy` setting, so rate limiting would see one IP behind a
+   reverse proxy; login skips `bcrypt.compare` for unknown emails (timing
+   difference). Access tokens staying valid for up to 8h after logout is
+   normal for stateless JWTs, not counted as a finding.
+
+**Implemented later the same day** (next `REPAIRPRO-CONTINUE` session, user
+picked "full fix set"). Findings 1-3 and the `JWT_SECRET` half of 4 are
+fixed; `trust proxy` and the login timing difference were not in the fix
+set and remain open.
+
+- `middleware/auth.js`: `authenticate()` rejects any token whose `type`
+  claim is not `'access'`; module load throws if `JWT_SECRET` is unset and
+  `NODE_ENV=production` (dev fallback kept otherwise).
+- `routes/auth.js`: new `issueTokens(user)` helper shared by signup and
+  login — access token carries `type:'access'`, refresh token carries
+  `type:'refresh'` plus a random `jti`, and `refresh_token_hash` now stores
+  a SHA-256 hex digest (`node:crypto`), compared with `timingSafeEqual`.
+  `/refresh` rejects non-refresh tokens. Login requires string
+  `email`/`password`; signup requires all five required fields be strings.
+  No schema change (`refresh_token_hash` is `VARCHAR(255)`).
+- New `tests/auth-token-hardening.test.js` (suite #17, 17 tests). One
+  existing suite #2 test ("issues a new access token from a valid refresh
+  token") had to change: it reused the signup-time refresh token after an
+  earlier test had logged the same user in again, i.e. it only passed
+  because of bug 2. It now logs in fresh first.
+- 214/214 across all seventeen suites, `npm run lint` clean.
+- Live-verified over HTTP against the dev server with the demo admin:
+  refresh-as-Bearer `401`, access-as-refresh `401`, old refresh token `401`
+  after a second login, current one `200`, non-string login/signup `400`.
+  **Not browser-verified** — the Claude-in-Chrome extension was not
+  connected this session. No frontend code changed; the expected effect is
+  that any browser holding pre-fix tokens gets bounced to the login screen
+  once (401 → refresh 401 → `logout()`).
+- Not committed yet — awaiting the user's go-ahead.
+
+Before that: user asked "what's next," then, from the
 presented list, picked fixing the hardcoded `API_BASE` — the last
 remaining flagged item after the PDF-link fix closed everything else out.
 
@@ -4282,6 +4342,18 @@ the port, not the task status or log banner alone.
     separate effort), Greek/Filipino/other languages, or a genuinely new
     area if more hardening is wanted (would need fresh investigation, no
     candidate is queued up).
+39. **Auth-layer hardening scoped and implemented 2026-10-10** — see
+    "Current Task" for the findings and what was done. Still open from that
+    scoping: `trust proxy` (rate limiting behind a reverse proxy), the login
+    timing difference for unknown emails, and a browser pass confirming the
+    one-time re-login is clean. The fix set as proposed was: add a `type`
+    claim to both tokens and reject non-access tokens in `authenticate()`
+    (and non-refresh tokens in `/refresh`); store the refresh token as a
+    SHA-256 hash (`node:crypto`, no new dependency) instead of bcrypt;
+    type-check `email`/`password` in login/signup; fail startup in
+    production if `JWT_SECRET` is unset. Plus a new test suite (#17).
+    Existing sessions' refresh tokens would stop working once (users log
+    in again). Other open items unchanged from 38.
 
 ## Resume Keyword
 
