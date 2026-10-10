@@ -225,3 +225,70 @@ SMTP_PORT=587
 SMTP_USER=your@email.com
 SMTP_PASS=your_app_password
 ```
+
+---
+
+## Deploying to DigitalOcean
+
+The app runs as one App Platform service (API + frontend) with a managed
+MySQL cluster. The spec is in `.do/app.yaml`. Rough cost: about $5/month for
+the app plus about $15/month for the database.
+
+**Never run `prisma/seed.js` against the production database** -- it creates
+a demo company whose password is published in this README. Production
+tables and roles are created by `npm run db:init` (runs automatically before
+every deploy; it only adds what is missing).
+
+### 1. Accounts and domain
+
+1. Buy a domain from any registrar.
+2. Create a DigitalOcean account.
+3. Create a Brevo account. Under *Senders, Domains & Dedicated IPs*,
+   authenticate your domain (Brevo gives you DNS records to add at the
+   registrar). Under *SMTP & API*, note the SMTP login and create an SMTP key.
+
+### 2. Database
+
+In DigitalOcean: *Databases → Create → MySQL 8*, smallest plan, name it
+`repairpro-db`, in the same region as the app (`nyc` in the spec -- change
+both if your customers are elsewhere).
+
+### 3. App
+
+1. *Apps → Create App*, connect GitHub, pick `elbuzoo/repairpro`, branch
+   `master`, and use the spec in `.do/app.yaml`.
+2. Before the first deploy, edit `EMAIL_FROM` to an address on your domain.
+3. Add three **encrypted** environment variables to the `web` service:
+   - `JWT_SECRET` -- a long random string, e.g. the output of
+     `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
+   - `SMTP_USER` -- the Brevo SMTP login
+   - `SMTP_PASS` -- the Brevo SMTP key
+4. In the database's *Settings → Trusted sources*, add the app, so nothing
+   else can connect to it.
+5. Deploy. The `init-db` job should log
+   `Database ready: 16 of 16 tables created, 5 of 5 roles added.`
+
+### 4. Domain
+
+In the app's *Settings → Domains*, add your domain and create the DNS record
+it shows you. HTTPS is issued automatically. `APP_URL` follows the app's
+primary domain, so reset-password links use it once it is set as primary.
+
+### 5. Check it
+
+- `https://<your-domain>/api/health` returns `{"status":"ok"}`.
+- Sign up a company, then use *Forgot password?* and confirm the email
+  arrives and the link opens your domain.
+- Rate limiting: the spec assumes App Platform reports the visitor's address
+  in the `do-connecting-ip` header. Confirm it by making a few requests from
+  two different networks and comparing the `X-RateLimit-Remaining` response
+  header on any `/api/...` call: each network should count down on its own.
+  If both share one counter, the header assumption is wrong and
+  `CLIENT_IP_HEADER`/`TRUST_PROXY` need adjusting.
+
+### After a schema change
+
+`db:init` does not alter existing tables. Apply the change to the production
+database yourself (for example `npx prisma db push` with `DATABASE_URL`
+pointed at it, from a machine listed in the database's trusted sources),
+then regenerate `database/schema.sql` with `npm run db:dump-schema`.

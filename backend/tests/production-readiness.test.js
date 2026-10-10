@@ -10,8 +10,12 @@
  *    proxy every request arrives from the proxy's address, so without it
  *    all users share one rate-limit bucket.
  *
- * This file boots the server with TRUST_PROXY=1, which is why testApp.js is
- * imported dynamically below, after the variable is set.
+ *  - Deployment plumbing: database TLS options, the health endpoint, and
+ *    the CLIENT_IP_HEADER alternative for hosts whose edge reports the
+ *    client address in a header of its own.
+ *
+ * This file boots the server with TRUST_PROXY=1 and a CLIENT_IP_HEADER,
+ * which is why testApp.js is imported dynamically below, after they are set.
  *
  * Note: login, signup and change-password share one rate limiter (20
  * requests / 15 min per process) -- this file makes 12 such calls.
@@ -20,9 +24,10 @@
  */
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { missingProductionConfig, trustProxySetting } from '../config/env.js';
+import { missingProductionConfig, trustProxySetting, dbSslConfig, clientIpHeader } from '../config/env.js';
 
 process.env.TRUST_PROXY = '1';
+process.env.CLIENT_IP_HEADER = 'X-Test-Client-IP';
 const { api, signupCompany, getBaseUrl } = await import('./helpers/testApp.js');
 
 const NEW_PASSWORD = 'ChangedPass789!';
@@ -154,5 +159,51 @@ describe('Rate limiting behind a proxy (TRUST_PROXY=1)', () => {
     const before = await remainingFor('203.0.113.9');
     const spoofed = await remainingFor('198.51.100.1, 203.0.113.9');
     assert.equal(spoofed, before - 1);
+  });
+});
+
+describe('Rate limiting by a host-supplied client address header', () => {
+  async function remainingFor(headers) {
+    const baseUrl = await getBaseUrl();
+    const res = await fetch(`${baseUrl}/api/verticals/config`, { headers });
+    return Number(res.headers.get('x-ratelimit-remaining'));
+  }
+
+  it('reads the configured header name case-insensitively, or null when unset', () => {
+    assert.equal(clientIpHeader({ CLIENT_IP_HEADER: ' DO-Connecting-IP ' }), 'do-connecting-ip');
+    assert.equal(clientIpHeader({}), null);
+    assert.equal(clientIpHeader({ CLIENT_IP_HEADER: '  ' }), null);
+  });
+
+  it('keys the limiter on that header, ahead of X-Forwarded-For', async () => {
+    const first  = await remainingFor({ 'X-Test-Client-IP': '192.0.2.10', 'X-Forwarded-For': '203.0.113.50' });
+    const second = await remainingFor({ 'X-Test-Client-IP': '192.0.2.10', 'X-Forwarded-For': '203.0.113.51' });
+    assert.equal(second, first - 1, 'same header value must share one allowance whatever X-Forwarded-For says');
+
+    const other = await remainingFor({ 'X-Test-Client-IP': '192.0.2.11', 'X-Forwarded-For': '203.0.113.50' });
+    assert.equal(other, first);
+  });
+});
+
+describe('Database TLS options', () => {
+  it('uses a plain connection unless DB_SSL is exactly "true"', () => {
+    assert.equal(dbSslConfig({}), undefined);
+    assert.equal(dbSslConfig({ DB_SSL: 'false' }), undefined);
+    assert.equal(dbSslConfig({ DB_CA_CERT: 'pem' }), undefined);
+  });
+
+  it('always verifies the server certificate, with the provider CA when given', () => {
+    assert.deepEqual(dbSslConfig({ DB_SSL: 'true' }), { rejectUnauthorized: true });
+    assert.deepEqual(dbSslConfig({ DB_SSL: 'true', DB_CA_CERT: 'pem' }), { ca: 'pem', rejectUnauthorized: true });
+  });
+});
+
+describe('GET /api/health', () => {
+  it('answers without authentication and does not draw on the rate limit', async () => {
+    const baseUrl = await getBaseUrl();
+    const res = await fetch(`${baseUrl}/api/health`);
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { status: 'ok' });
+    assert.equal(res.headers.get('x-ratelimit-remaining'), null);
   });
 });

@@ -1,0 +1,85 @@
+# DigitalOcean App Platform spec for RepairPro.
+# Setup steps: see "Deploying to DigitalOcean" in README.md.
+#
+# Before creating the app:
+#   1. Create the managed MySQL cluster named below (cluster_name).
+#   2. After the app exists, add these as ENCRYPTED variables in the control
+#      panel -- they are deliberately not in this file:
+#        JWT_SECRET, SMTP_USER, SMTP_PASS
+#      The app refuses to start in production until JWT_SECRET is set.
+name: repairpro
+region: nyc
+
+envs:
+  - key: NODE_ENV
+    value: production
+  - key: DB_HOST
+    value: ${db.HOSTNAME}
+  - key: DB_PORT
+    value: ${db.PORT}
+  - key: DB_USER
+    value: ${db.USERNAME}
+  - key: DB_PASSWORD
+    value: ${db.PASSWORD}
+  - key: DB_NAME
+    value: ${db.DATABASE}
+  - key: DB_SSL
+    value: "true"
+  - key: DB_CA_CERT
+    value: ${db.CA_CERT}
+
+services:
+  - name: web
+    environment_slug: node-js
+    github:
+      repo: elbuzoo/repairpro
+      branch: master
+      deploy_on_push: true
+    source_dir: /
+    run_command: npm start
+    http_port: 8080
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    health_check:
+      http_path: /api/health
+      initial_delay_seconds: 20
+    envs:
+      - key: APP_URL
+        value: ${APP_URL}
+      # Client address for rate limiting. App Platform reports it in the
+      # do-connecting-ip header; confirm after the first deploy (README).
+      - key: TRUST_PROXY
+        value: "1"
+      - key: CLIENT_IP_HEADER
+        value: do-connecting-ip
+      # Brevo SMTP relay. EMAIL_FROM must be a sender verified in Brevo.
+      - key: SMTP_HOST
+        value: smtp-relay.brevo.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: EMAIL_FROM
+        value: RepairPro <noreply@example.com>
+
+jobs:
+  # Creates missing tables and default roles; changes nothing that exists.
+  - name: init-db
+    kind: PRE_DEPLOY
+    environment_slug: node-js
+    github:
+      repo: elbuzoo/repairpro
+      branch: master
+    source_dir: /
+    run_command: npm run db:init --workspace=backend
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+
+databases:
+  - name: db
+    engine: MYSQL
+    version: "8"
+    production: true
+    cluster_name: repairpro-db
+    db_name: repairpro
+    db_user: repairpro

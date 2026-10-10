@@ -12,7 +12,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 
-import { connectDB } from './services/db.js';
+import { connectDB, query } from './services/db.js';
 import authRoutes        from './routes/auth.js';
 import customerRoutes    from './routes/customers.js';
 import technicianRoutes  from './routes/technicians.js';
@@ -27,7 +27,7 @@ import verticalRoutes    from './routes/verticals.js';
 import userRoutes        from './routes/users.js';
 import { errorHandler }  from './middleware/errorHandler.js';
 import { notFound }      from './middleware/notFound.js';
-import { missingProductionConfig, trustProxySetting } from './config/env.js';
+import { missingProductionConfig, trustProxySetting, clientIpHeader } from './config/env.js';
 
 dotenv.config();
 
@@ -72,13 +72,28 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
+// Health check for the host's load balancer. Registered before the rate
+// limiters so its frequent probes never use up a client's allowance.
+app.get('/api/health', async (req, res) => {
+  try {
+    await query('SELECT 1');
+    res.json({ status: 'ok' });
+  } catch {
+    res.status(503).json({ status: 'unavailable' });
+  }
+});
+
 // Rate limiting
+const ipHeader = clientIpHeader();
+const keyGenerator = (req) => (ipHeader && req.get(ipHeader)) || req.ip;
 const limiter = rateLimit({
+  keyGenerator,
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 500,
   message: { error: 'Too many requests, please try again later.' }
 });
 const authLimiter = rateLimit({
+  keyGenerator,
   windowMs: 15 * 60 * 1000,
   max: 20,
   message: { error: 'Too many login attempts, please try again later.' }

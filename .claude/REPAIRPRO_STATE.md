@@ -39,8 +39,15 @@ items"):** demo credentials removed from the login form and Settings;
 251/251 twice, lint clean, live-verified in Chrome on the demo company
 (password changed and restored). Details in CLAUDE.md "Launch-readiness
 features". Committed as `97c8cd9` and pushed at the user's request.
-Still to decide with the user before deploying: host + managed
-MySQL, email provider, domain.
+**Deployment decisions made (user, 2026-10-10): DigitalOcean, Brevo, and a
+domain still to buy.** Deployment config written the same session:
+`.do/app.yaml`, `scripts/init-db.mjs` (`npm run db:init`), DB TLS,
+`CLIENT_IP_HEADER`, `/api/health`, `config/roles.js`, README "Deploying to
+DigitalOcean". 256/256 twice, lint clean, init-db verified on a scratch DB
+(dropped afterwards). Nothing is deployed — the user has to create the
+accounts and buy the domain; follow the README steps with them and do the
+post-deploy checks (reset email arrives, rate-limit header assumption).
+Uncommitted at the time of writing — awaiting the user's go-ahead.
 
 Earlier the same day:
 

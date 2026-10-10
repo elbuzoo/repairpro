@@ -5,6 +5,7 @@
 
 import mysql from 'mysql2/promise';
 import dotenv from 'dotenv';
+import { dbSslConfig } from '../config/env.js';
 
 dotenv.config();
 
@@ -14,6 +15,7 @@ export const pool = mysql.createPool({
   user:               process.env.DB_USER     || 'root',
   password:           process.env.DB_PASSWORD || '',
   database:           process.env.DB_NAME     || 'repairpro',
+  ssl:                dbSslConfig(),
   waitForConnections: true,
   connectionLimit:    20,
   queueLimit:         0,
