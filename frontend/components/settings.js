@@ -154,10 +154,6 @@ export async function render(container) {
             <div class="form-label" style="margin-bottom:3px;">${t('settings.api')}</div>
             <div style="font-size:13.5px;color:var(--gray-700);">${t('settings.apiValue')}</div>
           </div>
-          <div>
-            <div class="form-label" style="margin-bottom:3px;">${t('settings.defaultDemoLogin')}</div>
-            <div style="font-size:13px;font-family:var(--font-mono);color:var(--gray-600);">admin@repairpro.com / Admin123!</div>
-          </div>
         </div>
       </div>
     </div>

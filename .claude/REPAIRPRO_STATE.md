@@ -32,6 +32,16 @@ check (id 40, "QA Team Test") was deleted with the user's confirmation.
 Next step in the launch order is deployment — not started, needs the user's
 explicit go-ahead.
 
+**Pre-deployment prep, same day (user said "go ahead with the prep
+items"):** demo credentials removed from the login form and Settings;
+`POST /api/auth/change-password` + sidebar-user form; `config/env.js`
+(production settings check, `TRUST_PROXY` → `trust proxy`); suite #20.
+251/251 twice, lint clean, live-verified in Chrome on the demo company
+(password changed and restored). Details in CLAUDE.md "Launch-readiness
+features". Uncommitted at the time of writing — awaiting the user's
+go-ahead. Still to decide with the user before deploying: host + managed
+MySQL, email provider, domain.
+
 Earlier the same day:
 
 None in progress. `REPAIRPRO-CONTINUE` session of 2026-10-10: user picked

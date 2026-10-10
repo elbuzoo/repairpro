@@ -55,7 +55,6 @@
     "passwordHint": "Minim 8 caractere",
     "signIn": "Conectare",
     "signingIn": "Se conectează…",
-    "demoNote": "Demo: admin@repairpro.com / Admin123!",
     "createCompanyLink": "Creează un cont de companie",
     "signupTagline": "Creează contul companiei tale",
     "signUpTitle": "Înregistrare",
@@ -110,7 +109,10 @@
     "updatePassword": "Actualizează parola",
     "passwordsDontMatch": "Parolele nu coincid.",
     "passwordUpdated": "Parola a fost actualizată. Acum te poți autentifica.",
-    "backToSignIn": "Înapoi la autentificare"
+    "backToSignIn": "Înapoi la autentificare",
+    "changePassword": "Schimbă parola",
+    "currentPassword": "Parola actuală",
+    "passwordChanged": "Parola a fost schimbată."
   },
   "nav": {
     "dashboard": "Tablou de bord",
@@ -381,7 +383,6 @@
     "application": "Aplicație",
     "database": "Bază de date",
     "api": "API",
-    "defaultDemoLogin": "Autentificare demo implicită",
     "databaseValue": "MySQL (conectat)",
     "apiValue": "Node.js + Express",
     "team": "Echipă",

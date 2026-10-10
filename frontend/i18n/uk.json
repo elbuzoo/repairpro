@@ -55,7 +55,6 @@
     "passwordHint": "Мінімум 8 символів",
     "signIn": "Увійти",
     "signingIn": "Вхід…",
-    "demoNote": "Демо: admin@repairpro.com / Admin123!",
     "createCompanyLink": "Створити обліковий запис компанії",
     "signupTagline": "Створіть обліковий запис вашої компанії",
     "signUpTitle": "Реєстрація",
@@ -110,7 +109,10 @@
     "updatePassword": "Оновити пароль",
     "passwordsDontMatch": "Паролі не збігаються.",
     "passwordUpdated": "Пароль оновлено. Тепер ви можете увійти.",
-    "backToSignIn": "Повернутися до входу"
+    "backToSignIn": "Повернутися до входу",
+    "changePassword": "Змінити пароль",
+    "currentPassword": "Поточний пароль",
+    "passwordChanged": "Пароль змінено."
   },
   "nav": {
     "dashboard": "Панель керування",
@@ -381,7 +383,6 @@
     "application": "Застосунок",
     "database": "База даних",
     "api": "API",
-    "defaultDemoLogin": "Стандартний демо-вхід",
     "databaseValue": "MySQL (підключено)",
     "apiValue": "Node.js + Express",
     "team": "Команда",

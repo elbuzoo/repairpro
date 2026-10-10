@@ -55,7 +55,6 @@
     "passwordHint": "8 أحرف على الأقل",
     "signIn": "تسجيل الدخول",
     "signingIn": "جارٍ تسجيل الدخول…",
-    "demoNote": "تجريبي: admin@repairpro.com / Admin123!",
     "createCompanyLink": "إنشاء حساب شركة",
     "signupTagline": "أنشئ حساب شركتك",
     "signUpTitle": "إنشاء حساب",
@@ -110,7 +109,10 @@
     "updatePassword": "تحديث كلمة المرور",
     "passwordsDontMatch": "كلمتا المرور غير متطابقتين.",
     "passwordUpdated": "تم تحديث كلمة المرور. يمكنك الآن تسجيل الدخول.",
-    "backToSignIn": "العودة إلى تسجيل الدخول"
+    "backToSignIn": "العودة إلى تسجيل الدخول",
+    "changePassword": "تغيير كلمة المرور",
+    "currentPassword": "كلمة المرور الحالية",
+    "passwordChanged": "تم تغيير كلمة المرور."
   },
   "nav": {
     "dashboard": "لوحة التحكم",
@@ -381,7 +383,6 @@
     "application": "التطبيق",
     "database": "قاعدة البيانات",
     "api": "واجهة برمجة التطبيقات",
-    "defaultDemoLogin": "بيانات الدخول التجريبية الافتراضية",
     "databaseValue": "MySQL (متصل)",
     "apiValue": "Node.js + Express",
     "team": "الفريق",

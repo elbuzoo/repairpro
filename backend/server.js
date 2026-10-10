@@ -27,6 +27,7 @@ import verticalRoutes    from './routes/verticals.js';
 import userRoutes        from './routes/users.js';
 import { errorHandler }  from './middleware/errorHandler.js';
 import { notFound }      from './middleware/notFound.js';
+import { missingProductionConfig, trustProxySetting } from './config/env.js';
 
 dotenv.config();
 
@@ -35,6 +36,10 @@ const __dirname  = path.dirname(__filename);
 
 const app  = express();
 const PORT = process.env.PORT || 3001;
+
+// Behind a reverse proxy every request arrives from the proxy's address, so
+// without this the rate limiters below would treat all users as one client.
+app.set('trust proxy', trustProxySetting());
 
 // ── Security & Middleware ──────────────────────────────────────────────────────
 // Scoped 2026-09 (see CLAUDE.md's "Security rules" section): style-src needs
@@ -83,6 +88,7 @@ app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/signup', authLimiter);
 app.use('/api/auth/forgot-password', authLimiter);
 app.use('/api/auth/reset-password',  authLimiter);
+app.use('/api/auth/change-password', authLimiter);
 
 // ── API Routes ─────────────────────────────────────────────────────────────────
 app.use('/api/auth',        authRoutes);
@@ -115,6 +121,11 @@ app.use(errorHandler);
 
 // ── Start ──────────────────────────────────────────────────────────────────────
 async function start() {
+  const missing = missingProductionConfig();
+  if (missing.length) {
+    console.error(`❌ Missing required production settings: ${missing.join(', ')}`);
+    process.exit(1);
+  }
   try {
     await connectDB();
     app.listen(PORT, () => {

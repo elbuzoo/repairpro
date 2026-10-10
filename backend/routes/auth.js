@@ -6,6 +6,7 @@
  * POST /api/auth/logout
  * POST /api/auth/forgot-password
  * POST /api/auth/reset-password
+ * POST /api/auth/change-password
  */
 
 import crypto from 'node:crypto';
@@ -315,6 +316,34 @@ router.post('/reset-password', async (req, res, next) => {
     );
 
     res.json({ message: 'Password updated.' });
+  } catch (err) { next(err); }
+});
+
+// ── Change password (logged in) ───────────────────────────────────────────────
+router.post('/change-password', authenticate, async (req, res, next) => {
+  try {
+    const { current_password, new_password } = req.body;
+    if (!isString(current_password) || !isString(new_password) || !current_password) {
+      return res.status(400).json({ error: 'Current and new password are required.' });
+    }
+    if (new_password.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+    }
+
+    const [rows] = await query(
+      'SELECT password_hash FROM users WHERE id = ? AND company_id = ?',
+      [req.user.id, req.user.company_id]
+    );
+    const valid = rows.length && await bcrypt.compare(current_password, rows[0].password_hash);
+    if (!valid) return res.status(400).json({ error: 'Current password is incorrect.' });
+
+    const passwordHash = await bcrypt.hash(new_password, 10);
+    await query('UPDATE users SET password_hash = ? WHERE id = ?', [passwordHash, req.user.id]);
+
+    // Issuing a fresh pair replaces the stored refresh hash, which signs out
+    // every other session; the caller carries on with the new tokens.
+    const tokens = await issueTokens({ id: req.user.id, company_id: req.user.company_id, role: req.user.role });
+    res.json({ message: 'Password changed.', ...tokens });
   } catch (err) { next(err); }
 });
 

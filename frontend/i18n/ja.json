@@ -55,7 +55,6 @@
     "passwordHint": "8文字以上",
     "signIn": "ログイン",
     "signingIn": "ログイン中…",
-    "demoNote": "デモ：admin@repairpro.com / Admin123!",
     "createCompanyLink": "会社アカウントを作成",
     "signupTagline": "会社アカウントを作成してください",
     "signUpTitle": "新規登録",
@@ -110,7 +109,10 @@
     "updatePassword": "パスワードを更新",
     "passwordsDontMatch": "パスワードが一致しません。",
     "passwordUpdated": "パスワードを更新しました。ログインできます。",
-    "backToSignIn": "ログインに戻る"
+    "backToSignIn": "ログインに戻る",
+    "changePassword": "パスワードを変更",
+    "currentPassword": "現在のパスワード",
+    "passwordChanged": "パスワードを変更しました。"
   },
   "nav": {
     "dashboard": "ダッシュボード",
@@ -381,7 +383,6 @@
     "application": "アプリケーション",
     "database": "データベース",
     "api": "API",
-    "defaultDemoLogin": "デフォルトのデモログイン",
     "databaseValue": "MySQL（接続済み）",
     "apiValue": "Node.js + Express",
     "team": "チーム",

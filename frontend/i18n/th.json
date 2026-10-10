@@ -55,7 +55,6 @@
     "passwordHint": "อย่างน้อย 8 ตัวอักษร",
     "signIn": "เข้าสู่ระบบ",
     "signingIn": "กำลังเข้าสู่ระบบ…",
-    "demoNote": "เดโม: admin@repairpro.com / Admin123!",
     "createCompanyLink": "สร้างบัญชีบริษัท",
     "signupTagline": "สร้างบัญชีบริษัทของคุณ",
     "signUpTitle": "สมัครสมาชิก",
@@ -110,7 +109,10 @@
     "updatePassword": "อัปเดตรหัสผ่าน",
     "passwordsDontMatch": "รหัสผ่านไม่ตรงกัน",
     "passwordUpdated": "อัปเดตรหัสผ่านแล้ว คุณสามารถเข้าสู่ระบบได้",
-    "backToSignIn": "กลับไปหน้าเข้าสู่ระบบ"
+    "backToSignIn": "กลับไปหน้าเข้าสู่ระบบ",
+    "changePassword": "เปลี่ยนรหัสผ่าน",
+    "currentPassword": "รหัสผ่านปัจจุบัน",
+    "passwordChanged": "เปลี่ยนรหัสผ่านแล้ว"
   },
   "nav": {
     "dashboard": "แดชบอร์ด",
@@ -381,7 +383,6 @@
     "application": "แอปพลิเคชัน",
     "database": "ฐานข้อมูล",
     "api": "API",
-    "defaultDemoLogin": "บัญชีเดโมเริ่มต้น",
     "databaseValue": "MySQL (เชื่อมต่อแล้ว)",
     "apiValue": "Node.js + Express",
     "team": "ทีม",

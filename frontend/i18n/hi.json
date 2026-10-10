@@ -55,7 +55,6 @@
     "passwordHint": "कम से कम 8 वर्ण",
     "signIn": "साइन इन करें",
     "signingIn": "साइन इन हो रहा है…",
-    "demoNote": "डेमो: admin@repairpro.com / Admin123!",
     "createCompanyLink": "एक कंपनी खाता बनाएं",
     "signupTagline": "अपना कंपनी खाता बनाएं",
     "signUpTitle": "साइन अप करें",
@@ -110,7 +109,10 @@
     "updatePassword": "पासवर्ड अपडेट करें",
     "passwordsDontMatch": "पासवर्ड मेल नहीं खाते।",
     "passwordUpdated": "पासवर्ड अपडेट हो गया। अब आप साइन इन कर सकते हैं।",
-    "backToSignIn": "साइन इन पर वापस जाएँ"
+    "backToSignIn": "साइन इन पर वापस जाएँ",
+    "changePassword": "पासवर्ड बदलें",
+    "currentPassword": "वर्तमान पासवर्ड",
+    "passwordChanged": "पासवर्ड बदल दिया गया।"
   },
   "nav": {
     "dashboard": "डैशबोर्ड",
@@ -381,7 +383,6 @@
     "application": "एप्लिकेशन",
     "database": "डेटाबेस",
     "api": "API",
-    "defaultDemoLogin": "डिफ़ॉल्ट डेमो लॉगिन",
     "databaseValue": "MySQL (कनेक्टेड)",
     "apiValue": "Node.js + Express",
     "team": "टीम",

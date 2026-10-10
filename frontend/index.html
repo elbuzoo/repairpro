@@ -25,11 +25,11 @@
       <form id="login-form">
         <div class="form-group">
           <label class="form-label" for="login-email" data-i18n="auth.emailAddress">Email address</label>
-          <input type="email" id="login-email" class="form-input" placeholder="admin@repairpro.com" value="admin@repairpro.com" required>
+          <input type="email" id="login-email" class="form-input" placeholder="you@example.com" autocomplete="username" required>
         </div>
         <div class="form-group">
           <label class="form-label" for="login-password" data-i18n="auth.password">Password</label>
-          <input type="password" id="login-password" class="form-input" placeholder="••••••••" value="Admin123!" required>
+          <input type="password" id="login-password" class="form-input" placeholder="••••••••" autocomplete="current-password" required>
         </div>
         <div id="login-info" class="alert alert-success" style="display:none;"></div>
         <div id="login-error" class="alert alert-danger" style="display:none;"></div>
@@ -38,7 +38,6 @@
         </button>
       </form>
       <p class="login-demo-note"><a href="#" id="show-forgot-link" data-i18n="auth.forgotPassword">Forgot password?</a></p>
-      <p class="login-demo-note" data-i18n="auth.demoNote">Demo: admin@repairpro.com / Admin123!</p>
       <p class="login-demo-note"><a href="#" id="show-signup-link" data-i18n="auth.createCompanyLink">Create a company account</a></p>
     </div>
   </div>
@@ -231,7 +230,7 @@
       </nav>
 
       <div class="sidebar-footer">
-        <div class="sidebar-user" id="sidebar-user">
+        <div class="sidebar-user" id="sidebar-user" role="button" tabindex="0" style="cursor:pointer;" title="Change Password" data-i18n-title="auth.changePassword">
           <div class="sidebar-user-avatar" id="user-avatar">A</div>
           <div class="sidebar-user-info">
             <div class="sidebar-user-name" id="user-name">Admin User</div>

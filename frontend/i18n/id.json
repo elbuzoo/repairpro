@@ -55,7 +55,6 @@
     "passwordHint": "Minimal 8 karakter",
     "signIn": "Masuk",
     "signingIn": "Sedang masuk…",
-    "demoNote": "Demo: admin@repairpro.com / Admin123!",
     "createCompanyLink": "Buat akun perusahaan",
     "signupTagline": "Buat akun perusahaan Anda",
     "signUpTitle": "Daftar",
@@ -110,7 +109,10 @@
     "updatePassword": "Perbarui kata sandi",
     "passwordsDontMatch": "Kata sandi tidak cocok.",
     "passwordUpdated": "Kata sandi diperbarui. Anda sekarang dapat masuk.",
-    "backToSignIn": "Kembali ke halaman masuk"
+    "backToSignIn": "Kembali ke halaman masuk",
+    "changePassword": "Ubah kata sandi",
+    "currentPassword": "Kata sandi saat ini",
+    "passwordChanged": "Kata sandi diubah."
   },
   "nav": {
     "dashboard": "Dasbor",
@@ -381,7 +383,6 @@
     "application": "Aplikasi",
     "database": "Basis Data",
     "api": "API",
-    "defaultDemoLogin": "Login Demo Default",
     "databaseValue": "MySQL (terhubung)",
     "apiValue": "Node.js + Express",
     "team": "Tim",

@@ -582,6 +582,50 @@ onDomReady(async () => {
     logout();
   });
 
+  // ── Change password (sidebar user block) ─────────────────────────────────────
+  // Lives here rather than in Settings because every role can reach the
+  // sidebar, while Settings needs a permission most staff roles don't have.
+  function openChangePasswordForm() {
+    const body = openModal(t('auth.changePassword'), `
+      <div class="form-group"><label class="form-label">${t('auth.currentPassword')}</label>
+        <input class="form-input" type="password" id="cp-current" autocomplete="current-password"></div>
+      <div class="form-group"><label class="form-label">${t('auth.newPassword')}</label>
+        <input class="form-input" type="password" id="cp-new" autocomplete="new-password">
+        <div class="form-hint">${t('auth.passwordHint')}</div></div>
+      <div class="form-group"><label class="form-label">${t('auth.confirmPassword')}</label>
+        <input class="form-input" type="password" id="cp-confirm" autocomplete="new-password"></div>
+      <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
+        <button class="btn btn-secondary" id="cp-cancel">${t('common.cancel')}</button>
+        <button class="btn btn-primary" id="cp-save">${t('common.save')}</button>
+      </div>
+    `, { size: 'sm' });
+
+    body.querySelector('#cp-cancel').addEventListener('click', closeModal);
+    body.querySelector('#cp-save').addEventListener('click', async () => {
+      const current  = body.querySelector('#cp-current').value;
+      const next     = body.querySelector('#cp-new').value;
+      if (next !== body.querySelector('#cp-confirm').value) { toast(t('auth.passwordsDontMatch'), 'error'); return; }
+      try {
+        const data = await api('/auth/change-password', {
+          method: 'POST',
+          body: JSON.stringify({ current_password: current, new_password: next })
+        });
+        // The server rotated this session's tokens along with the password.
+        accessToken  = data.accessToken;
+        refreshToken = data.refreshToken;
+        localStorage.setItem('rp_access_token',  accessToken);
+        localStorage.setItem('rp_refresh_token', refreshToken);
+        toast(t('auth.passwordChanged'));
+        closeModal();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  }
+  const sidebarUser = document.getElementById('sidebar-user');
+  sidebarUser.addEventListener('click', openChangePasswordForm);
+  sidebarUser.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChangePasswordForm(); }
+  });
+
   // ── Sidebar nav ──────────────────────────────────────────────────────────────
   document.querySelectorAll('.nav-item[data-view]').forEach(item => {
     item.addEventListener('click', (e) => {

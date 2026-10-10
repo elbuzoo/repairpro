@@ -55,7 +55,6 @@
     "passwordHint": "Minimaal 8 tekens",
     "signIn": "Inloggen",
     "signingIn": "Bezig met inloggen…",
-    "demoNote": "Demo: admin@repairpro.com / Admin123!",
     "createCompanyLink": "Bedrijfsaccount aanmaken",
     "signupTagline": "Maak het account van uw bedrijf aan",
     "signUpTitle": "Registreren",
@@ -110,7 +109,10 @@
     "updatePassword": "Wachtwoord bijwerken",
     "passwordsDontMatch": "De wachtwoorden komen niet overeen.",
     "passwordUpdated": "Wachtwoord bijgewerkt. Je kunt nu inloggen.",
-    "backToSignIn": "Terug naar inloggen"
+    "backToSignIn": "Terug naar inloggen",
+    "changePassword": "Wachtwoord wijzigen",
+    "currentPassword": "Huidig wachtwoord",
+    "passwordChanged": "Wachtwoord gewijzigd."
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -381,7 +383,6 @@
     "application": "Applicatie",
     "database": "Database",
     "api": "API",
-    "defaultDemoLogin": "Standaard Demo-inlog",
     "databaseValue": "MySQL (verbonden)",
     "apiValue": "Node.js + Express",
     "team": "Team",

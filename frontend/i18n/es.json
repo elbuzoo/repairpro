@@ -55,7 +55,6 @@
     "passwordHint": "Al menos 8 caracteres",
     "signIn": "Iniciar Sesión",
     "signingIn": "Iniciando sesión…",
-    "demoNote": "Demo: admin@repairpro.com / Admin123!",
     "createCompanyLink": "Crear una cuenta de empresa",
     "signupTagline": "Crea la cuenta de tu empresa",
     "signUpTitle": "Regístrate",
@@ -110,7 +109,10 @@
     "updatePassword": "Actualizar contraseña",
     "passwordsDontMatch": "Las contraseñas no coinciden.",
     "passwordUpdated": "Contraseña actualizada. Ya puedes iniciar sesión.",
-    "backToSignIn": "Volver a iniciar sesión"
+    "backToSignIn": "Volver a iniciar sesión",
+    "changePassword": "Cambiar contraseña",
+    "currentPassword": "Contraseña actual",
+    "passwordChanged": "Contraseña cambiada."
   },
   "nav": {
     "dashboard": "Panel",
@@ -381,7 +383,6 @@
     "application": "Aplicación",
     "database": "Base de Datos",
     "api": "API",
-    "defaultDemoLogin": "Acceso Demo Predeterminado",
     "databaseValue": "MySQL (conectado)",
     "apiValue": "Node.js + Express",
     "team": "Equipo",

@@ -55,7 +55,6 @@
     "passwordHint": "Minst 8 tecken",
     "signIn": "Logga in",
     "signingIn": "Loggar in…",
-    "demoNote": "Demo: admin@repairpro.com / Admin123!",
     "createCompanyLink": "Skapa ett företagskonto",
     "signupTagline": "Skapa ditt företagskonto",
     "signUpTitle": "Registrera dig",
@@ -110,7 +109,10 @@
     "updatePassword": "Uppdatera lösenord",
     "passwordsDontMatch": "Lösenorden matchar inte.",
     "passwordUpdated": "Lösenordet har uppdaterats. Du kan nu logga in.",
-    "backToSignIn": "Tillbaka till inloggning"
+    "backToSignIn": "Tillbaka till inloggning",
+    "changePassword": "Byt lösenord",
+    "currentPassword": "Nuvarande lösenord",
+    "passwordChanged": "Lösenordet har ändrats."
   },
   "nav": {
     "dashboard": "Översikt",
@@ -381,7 +383,6 @@
     "application": "Applikation",
     "database": "Databas",
     "api": "API",
-    "defaultDemoLogin": "Standard demoinloggning",
     "databaseValue": "MySQL (ansluten)",
     "apiValue": "Node.js + Express",
     "team": "Team",

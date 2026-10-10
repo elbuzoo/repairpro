@@ -55,7 +55,6 @@
     "passwordHint": "Ít nhất 8 ký tự",
     "signIn": "Đăng Nhập",
     "signingIn": "Đang đăng nhập…",
-    "demoNote": "Demo: admin@repairpro.com / Admin123!",
     "createCompanyLink": "Tạo tài khoản công ty",
     "signupTagline": "Tạo tài khoản công ty của bạn",
     "signUpTitle": "Đăng Ký",
@@ -110,7 +109,10 @@
     "updatePassword": "Cập nhật mật khẩu",
     "passwordsDontMatch": "Mật khẩu không khớp.",
     "passwordUpdated": "Đã cập nhật mật khẩu. Bạn có thể đăng nhập ngay.",
-    "backToSignIn": "Quay lại đăng nhập"
+    "backToSignIn": "Quay lại đăng nhập",
+    "changePassword": "Đổi mật khẩu",
+    "currentPassword": "Mật khẩu hiện tại",
+    "passwordChanged": "Đã đổi mật khẩu."
   },
   "nav": {
     "dashboard": "Bảng Điều Khiển",
@@ -381,7 +383,6 @@
     "application": "Ứng Dụng",
     "database": "Cơ Sở Dữ Liệu",
     "api": "API",
-    "defaultDemoLogin": "Đăng Nhập Demo Mặc Định",
     "databaseValue": "MySQL (đã kết nối)",
     "apiValue": "Node.js + Express",
     "team": "Nhóm",

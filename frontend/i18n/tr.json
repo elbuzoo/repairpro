@@ -55,7 +55,6 @@
     "passwordHint": "En az 8 karakter",
     "signIn": "Giriş Yap",
     "signingIn": "Giriş yapılıyor…",
-    "demoNote": "Demo: admin@repairpro.com / Admin123!",
     "createCompanyLink": "Şirket hesabı oluştur",
     "signupTagline": "Şirketinizin hesabını oluşturun",
     "signUpTitle": "Kayıt Ol",
@@ -110,7 +109,10 @@
     "updatePassword": "Şifreyi güncelle",
     "passwordsDontMatch": "Şifreler eşleşmiyor.",
     "passwordUpdated": "Şifre güncellendi. Artık giriş yapabilirsiniz.",
-    "backToSignIn": "Girişe dön"
+    "backToSignIn": "Girişe dön",
+    "changePassword": "Şifreyi değiştir",
+    "currentPassword": "Mevcut şifre",
+    "passwordChanged": "Şifre değiştirildi."
   },
   "nav": {
     "dashboard": "Panel",
@@ -381,7 +383,6 @@
     "application": "Uygulama",
     "database": "Veritabanı",
     "api": "API",
-    "defaultDemoLogin": "Varsayılan Demo Girişi",
     "databaseValue": "MySQL (bağlı)",
     "apiValue": "Node.js + Express",
     "team": "Ekip",
