@@ -45,7 +45,8 @@
       "normal": "عادية",
       "high": "مرتفعة",
       "urgent": "عاجلة"
-    }
+    },
+    "exportCsv": "تصدير CSV"
   },
   "auth": {
     "tagline": "إدارة إصلاح الأجهزة",
@@ -112,31 +113,41 @@
     "backToSignIn": "العودة إلى تسجيل الدخول",
     "changePassword": "تغيير كلمة المرور",
     "currentPassword": "كلمة المرور الحالية",
-    "passwordChanged": "تم تغيير كلمة المرور."
+    "passwordChanged": "تم تغيير كلمة المرور.",
+    "agreeTerms": "بإنشاء حساب فإنك توافق على:",
+    "terms": "شروط الخدمة",
+    "privacy": "سياسة الخصوصية"
   },
   "nav": {
     "dashboard": "لوحة التحكم",
     "inventory": "المخزون",
     "reports": "التقارير",
     "settings": "الإعدادات",
-    "logout": "تسجيل الخروج"
+    "logout": "تسجيل الخروج",
+    "menu": "القائمة",
+    "theme": "الوضع الداكن",
+    "searchAll": "ابحث في كل شيء…",
+    "noResults": "لا توجد نتائج."
   },
   "dashboard": {
     "loadingDashboard": "جارٍ تحميل لوحة التحكم…",
     "failedToLoad": "فشل تحميل لوحة التحكم: {{message}}",
     "monthRevenue": "إيرادات هذا الشهر",
-    "collectedPayments": "💰 المدفوعات المُحصَّلة",
+    "collectedPayments": "المدفوعات المُحصَّلة",
     "accountsReceivable": "الذمم المدينة",
-    "outstandingInvoices": "📄 الفواتير المستحقة",
+    "outstandingInvoices": "الفواتير المستحقة",
     "openWorkOrders": "أوامر العمل المفتوحة",
-    "activeRepairs": "🔧 الإصلاحات النشطة",
+    "activeRepairs": "الإصلاحات النشطة",
     "totalCustomers": "إجمالي العملاء",
-    "registeredClients": "👥 العملاء المسجَّلون",
+    "registeredClients": "العملاء المسجَّلون",
     "monthlyRevenue": "الإيرادات الشهرية — {{year}}",
     "noRevenueData": "لا توجد بيانات إيرادات لهذا العام بعد.",
     "orderStatus": "حالة الطلبات",
     "noWorkOrdersYet": "لا توجد أوامر عمل بعد.",
-    "recentWorkOrders": "أوامر العمل الأخيرة"
+    "recentWorkOrders": "أوامر العمل الأخيرة",
+    "needsAttention": "يحتاج إلى متابعة",
+    "allClear": "لا يوجد ما يحتاج إلى متابعة الآن.",
+    "attLowStock": "مخزون منخفض"
   },
   "customers": {
     "loadingCustomers": "جارٍ تحميل العملاء…",
@@ -202,7 +213,17 @@
     "activityLog": "سجل النشاط",
     "addNotePlaceholder": "أضف ملاحظة…",
     "addNoteBtn": "إضافة",
-    "systemAuthor": "النظام"
+    "systemAuthor": "النظام",
+    "openOver7Days": "مفتوحة منذ أكثر من 7 أيام",
+    "printTicket": "طباعة الإيصال",
+    "copyTrackingLink": "نسخ رابط التتبع",
+    "trackingLinkCopied": "تم نسخ رابط التتبع.",
+    "emailTrackingLink": "إرسال الرابط إلى العميل",
+    "trackingLinkEmailed": "تم إرسال رابط التتبع إلى {{email}}.",
+    "visibleToCustomer": "ظاهر للعميل",
+    "ticketTitle": "إيصال استلام",
+    "trackOnline": "تحقّق من الحالة عبر الإنترنت:",
+    "signature": "توقيع العميل"
   },
   "technicians": {
     "activeCountOne": "فني نشط واحد",
@@ -220,7 +241,7 @@
   "inventory": {
     "countOne": "قطعة واحدة",
     "countOther": "{{count}} قطعة",
-    "lowStockSuffix": " · ⚠ {{count}} مخزون منخفض",
+    "lowStockSuffix": " · {{count}} مخزون منخفض",
     "searchPlaceholder": "ابحث عن القطع أو رمز SKU أو الماركة…",
     "lowStockOnly": "المخزون المنخفض فقط",
     "skuHeader": "SKU",
@@ -295,7 +316,7 @@
     "balanceDue": "الرصيد المستحق",
     "paidInFull": "مدفوعة بالكامل",
     "paymentHistory": "سجل المدفوعات",
-    "downloadPdf": "📄 تنزيل PDF",
+    "downloadPdf": "تنزيل PDF",
     "recordPaymentBtn": "تسجيل دفعة",
     "recordPaymentTitle": "تسجيل {{term}}",
     "balanceDueLine": "{{number}} — الرصيد المستحق: {{amount}}",
@@ -320,7 +341,10 @@
       "service": "خدمة",
       "other": "أخرى"
     },
-    "defaultLaborDescription": "العمالة"
+    "defaultLaborDescription": "العمالة",
+    "emailBtn": "إرسال بالبريد إلى العميل",
+    "emailedToast": "تم إرسال الفاتورة إلى {{email}}.",
+    "noCustomerEmail": "لا يوجد بريد إلكتروني مسجّل"
   },
   "payments": {
     "countOne": "دفعة واحدة",
@@ -397,7 +421,18 @@
     "you": "أنت",
     "userRequired": "الاسم والبريد الإلكتروني والدور وكلمة مرور من 8 أحرف على الأقل مطلوبة.",
     "userCreatedToast": "تمت إضافة المستخدم.",
-    "userUpdatedToast": "تم تحديث المستخدم."
+    "userUpdatedToast": "تم تحديث المستخدم.",
+    "logo": "الشعار",
+    "uploadLogo": "اختيار صورة",
+    "removeLogo": "إزالة",
+    "logoHint": "PNG أو JPEG بحجم لا يتجاوز 40 كيلوبايت. يُطبع على الفواتير.",
+    "logoTooLarge": "اختر صورة PNG أو JPEG لا يتجاوز حجمها 40 كيلوبايت.",
+    "logoSavedToast": "تم حفظ الشعار.",
+    "logoRemovedToast": "تمت إزالة الشعار.",
+    "inviteHint": "اتركه فارغًا لإرسال دعوة بالبريد الإلكتروني.",
+    "inviteSentToast": "تم إرسال الدعوة.",
+    "inviteFailedToast": "تمت إضافة المستخدم، لكن تعذّر إرسال الدعوة.",
+    "resendInvite": "إعادة إرسال الدعوة"
   },
   "status": {
     "received": "مستلَم",
@@ -413,5 +448,14 @@
     "partial": "جزئي",
     "overdue": "متأخرة",
     "void": "ملغاة"
+  },
+  "track": {
+    "title": "حالة الطلب",
+    "notFound": "لم نعثر على هذا الطلب. تحقّق من الرابط أو تواصل مع المتجر.",
+    "hello": "مرحبًا {{name}}،",
+    "received": "تم الاستلام في {{date}}",
+    "estimated": "موعد الإنجاز المتوقع: {{date}}",
+    "updates": "المستجدات",
+    "questions": "لديك أسئلة؟ تواصل مع {{company}}"
   }
 }

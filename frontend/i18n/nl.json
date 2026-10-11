@@ -45,7 +45,8 @@
       "normal": "Normaal",
       "high": "Hoog",
       "urgent": "Dringend"
-    }
+    },
+    "exportCsv": "CSV exporteren"
   },
   "auth": {
     "tagline": "Beheer van Apparatuurreparatie",
@@ -112,31 +113,41 @@
     "backToSignIn": "Terug naar inloggen",
     "changePassword": "Wachtwoord wijzigen",
     "currentPassword": "Huidig wachtwoord",
-    "passwordChanged": "Wachtwoord gewijzigd."
+    "passwordChanged": "Wachtwoord gewijzigd.",
+    "agreeTerms": "Door een account aan te maken ga je akkoord met:",
+    "terms": "Servicevoorwaarden",
+    "privacy": "Privacybeleid"
   },
   "nav": {
     "dashboard": "Dashboard",
     "inventory": "Voorraad",
     "reports": "Rapporten",
     "settings": "Instellingen",
-    "logout": "Uitloggen"
+    "logout": "Uitloggen",
+    "menu": "Menu",
+    "theme": "Donkere modus",
+    "searchAll": "Overal zoeken…",
+    "noResults": "Geen resultaten."
   },
   "dashboard": {
     "loadingDashboard": "Dashboard wordt geladen…",
     "failedToLoad": "Dashboard kon niet worden geladen: {{message}}",
     "monthRevenue": "Omzet Deze Maand",
-    "collectedPayments": "💰 Ontvangen betalingen",
+    "collectedPayments": "Ontvangen betalingen",
     "accountsReceivable": "Debiteuren",
-    "outstandingInvoices": "📄 Openstaande facturen",
+    "outstandingInvoices": "Openstaande facturen",
     "openWorkOrders": "Openstaande Werkorders",
-    "activeRepairs": "🔧 Actieve reparaties",
+    "activeRepairs": "Actieve reparaties",
     "totalCustomers": "Totaal Aantal Klanten",
-    "registeredClients": "👥 Geregistreerde klanten",
+    "registeredClients": "Geregistreerde klanten",
     "monthlyRevenue": "Maandelijkse Omzet — {{year}}",
     "noRevenueData": "Nog geen omzetgegevens voor dit jaar.",
     "orderStatus": "Orderstatus",
     "noWorkOrdersYet": "Nog geen werkorders.",
-    "recentWorkOrders": "Recente Werkorders"
+    "recentWorkOrders": "Recente Werkorders",
+    "needsAttention": "Vraagt aandacht",
+    "allClear": "Er is nu niets dat aandacht vraagt.",
+    "attLowStock": "Lage voorraad"
   },
   "customers": {
     "loadingCustomers": "Klanten worden geladen…",
@@ -202,7 +213,17 @@
     "activityLog": "Activiteitenlogboek",
     "addNotePlaceholder": "Notitie toevoegen…",
     "addNoteBtn": "Toevoegen",
-    "systemAuthor": "Systeem"
+    "systemAuthor": "Systeem",
+    "openOver7Days": "Langer dan 7 dagen open",
+    "printTicket": "Bon afdrukken",
+    "copyTrackingLink": "Volglink kopiëren",
+    "trackingLinkCopied": "Volglink gekopieerd.",
+    "emailTrackingLink": "Link naar klant sturen",
+    "trackingLinkEmailed": "Volglink verzonden naar {{email}}.",
+    "visibleToCustomer": "Zichtbaar voor klant",
+    "ticketTitle": "Innamebon",
+    "trackOnline": "Bekijk de status online:",
+    "signature": "Handtekening klant"
   },
   "technicians": {
     "activeCountOne": "{{count}} actieve monteur",
@@ -220,7 +241,7 @@
   "inventory": {
     "countOne": "{{count}} onderdeel",
     "countOther": "{{count}} onderdelen",
-    "lowStockSuffix": " · ⚠ {{count}} lage voorraad",
+    "lowStockSuffix": " · {{count}} lage voorraad",
     "searchPlaceholder": "Zoek onderdelen, SKU, merk…",
     "lowStockOnly": "Alleen lage voorraad",
     "skuHeader": "SKU",
@@ -295,7 +316,7 @@
     "balanceDue": "Openstaand Saldo",
     "paidInFull": "Volledig Betaald",
     "paymentHistory": "Betalingsgeschiedenis",
-    "downloadPdf": "📄 PDF Downloaden",
+    "downloadPdf": "PDF Downloaden",
     "recordPaymentBtn": "Betaling Registreren",
     "recordPaymentTitle": "{{term}} Registreren",
     "balanceDueLine": "{{number}} — Openstaand Saldo: {{amount}}",
@@ -320,7 +341,10 @@
       "service": "dienst",
       "other": "overig"
     },
-    "defaultLaborDescription": "Arbeid"
+    "defaultLaborDescription": "Arbeid",
+    "emailBtn": "Naar klant e-mailen",
+    "emailedToast": "Factuur verzonden naar {{email}}.",
+    "noCustomerEmail": "Geen e-mailadres bekend"
   },
   "payments": {
     "countOne": "{{count}} betaling",
@@ -397,7 +421,18 @@
     "you": "Jij",
     "userRequired": "Naam, e-mail, rol en een wachtwoord van minimaal 8 tekens zijn verplicht.",
     "userCreatedToast": "Gebruiker toegevoegd.",
-    "userUpdatedToast": "Gebruiker bijgewerkt."
+    "userUpdatedToast": "Gebruiker bijgewerkt.",
+    "logo": "Logo",
+    "uploadLogo": "Afbeelding kiezen",
+    "removeLogo": "Verwijderen",
+    "logoHint": "PNG of JPEG, maximaal 40 kB. Wordt op facturen afgedrukt.",
+    "logoTooLarge": "Kies een PNG- of JPEG-afbeelding van maximaal 40 kB.",
+    "logoSavedToast": "Logo opgeslagen.",
+    "logoRemovedToast": "Logo verwijderd.",
+    "inviteHint": "Laat leeg om een uitnodiging per e-mail te sturen.",
+    "inviteSentToast": "Uitnodiging verzonden.",
+    "inviteFailedToast": "Gebruiker toegevoegd, maar de uitnodiging kon niet worden verzonden.",
+    "resendInvite": "Uitnodiging opnieuw sturen"
   },
   "status": {
     "received": "Ontvangen",
@@ -413,5 +448,14 @@
     "partial": "Gedeeltelijk",
     "overdue": "Achterstallig",
     "void": "Ongeldig"
+  },
+  "track": {
+    "title": "Orderstatus",
+    "notFound": "We konden die order niet vinden. Controleer de link of neem contact op met de winkel.",
+    "hello": "Hallo {{name}},",
+    "received": "Ontvangen op {{date}}",
+    "estimated": "Verwachte afronding: {{date}}",
+    "updates": "Updates",
+    "questions": "Vragen? Neem contact op met {{company}}"
   }
 }

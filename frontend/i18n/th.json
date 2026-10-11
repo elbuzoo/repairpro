@@ -45,7 +45,8 @@
       "normal": "ปกติ",
       "high": "สูง",
       "urgent": "ด่วน"
-    }
+    },
+    "exportCsv": "ส่งออก CSV"
   },
   "auth": {
     "tagline": "ระบบจัดการซ่อมเครื่องใช้ไฟฟ้า",
@@ -112,31 +113,41 @@
     "backToSignIn": "กลับไปหน้าเข้าสู่ระบบ",
     "changePassword": "เปลี่ยนรหัสผ่าน",
     "currentPassword": "รหัสผ่านปัจจุบัน",
-    "passwordChanged": "เปลี่ยนรหัสผ่านแล้ว"
+    "passwordChanged": "เปลี่ยนรหัสผ่านแล้ว",
+    "agreeTerms": "เมื่อสร้างบัญชี แสดงว่าคุณยอมรับ:",
+    "terms": "ข้อกำหนดการให้บริการ",
+    "privacy": "นโยบายความเป็นส่วนตัว"
   },
   "nav": {
     "dashboard": "แดชบอร์ด",
     "inventory": "คลังสินค้า",
     "reports": "รายงาน",
     "settings": "ตั้งค่า",
-    "logout": "ออกจากระบบ"
+    "logout": "ออกจากระบบ",
+    "menu": "เมนู",
+    "theme": "โหมดมืด",
+    "searchAll": "ค้นหาทั้งหมด…",
+    "noResults": "ไม่พบรายการ"
   },
   "dashboard": {
     "loadingDashboard": "กำลังโหลดแดชบอร์ด…",
     "failedToLoad": "ไม่สามารถโหลดแดชบอร์ดได้: {{message}}",
     "monthRevenue": "รายได้เดือนนี้",
-    "collectedPayments": "💰 ยอดชำระที่รับแล้ว",
+    "collectedPayments": "ยอดชำระที่รับแล้ว",
     "accountsReceivable": "ลูกหนี้การค้า",
-    "outstandingInvoices": "📄 ใบแจ้งหนี้ค้างชำระ",
+    "outstandingInvoices": "ใบแจ้งหนี้ค้างชำระ",
     "openWorkOrders": "ใบสั่งงานที่เปิดอยู่",
-    "activeRepairs": "🔧 งานซ่อมที่กำลังดำเนินการ",
+    "activeRepairs": "งานซ่อมที่กำลังดำเนินการ",
     "totalCustomers": "จำนวนลูกค้าทั้งหมด",
-    "registeredClients": "👥 ลูกค้าที่ลงทะเบียน",
+    "registeredClients": "ลูกค้าที่ลงทะเบียน",
     "monthlyRevenue": "รายได้รายเดือน — {{year}}",
     "noRevenueData": "ยังไม่มีข้อมูลรายได้สำหรับปีนี้",
     "orderStatus": "สถานะคำสั่งงาน",
     "noWorkOrdersYet": "ยังไม่มีใบสั่งงาน",
-    "recentWorkOrders": "ใบสั่งงานล่าสุด"
+    "recentWorkOrders": "ใบสั่งงานล่าสุด",
+    "needsAttention": "ต้องดำเนินการ",
+    "allClear": "ขณะนี้ไม่มีรายการที่ต้องดำเนินการ",
+    "attLowStock": "สต็อกเหลือน้อย"
   },
   "customers": {
     "loadingCustomers": "กำลังโหลดลูกค้า…",
@@ -202,7 +213,17 @@
     "activityLog": "บันทึกกิจกรรม",
     "addNotePlaceholder": "เพิ่มบันทึก…",
     "addNoteBtn": "เพิ่ม",
-    "systemAuthor": "ระบบ"
+    "systemAuthor": "ระบบ",
+    "openOver7Days": "เปิดค้างเกิน 7 วัน",
+    "printTicket": "พิมพ์ใบรับงาน",
+    "copyTrackingLink": "คัดลอกลิงก์ติดตาม",
+    "trackingLinkCopied": "คัดลอกลิงก์ติดตามแล้ว",
+    "emailTrackingLink": "ส่งลิงก์ให้ลูกค้า",
+    "trackingLinkEmailed": "ส่งลิงก์ติดตามไปที่ {{email}} แล้ว",
+    "visibleToCustomer": "ลูกค้ามองเห็น",
+    "ticketTitle": "ใบรับงานบริการ",
+    "trackOnline": "ตรวจสอบสถานะออนไลน์:",
+    "signature": "ลายเซ็นลูกค้า"
   },
   "technicians": {
     "activeCountOne": "ช่างที่ปฏิบัติงาน {{count}} คน",
@@ -220,7 +241,7 @@
   "inventory": {
     "countOne": "{{count}} ชิ้น",
     "countOther": "{{count}} ชิ้น",
-    "lowStockSuffix": " · ⚠ สินค้าใกล้หมด {{count}} รายการ",
+    "lowStockSuffix": " · สินค้าใกล้หมด {{count}} รายการ",
     "searchPlaceholder": "ค้นหาอะไหล่, SKU, ยี่ห้อ…",
     "lowStockOnly": "แสดงเฉพาะสินค้าใกล้หมด",
     "skuHeader": "SKU",
@@ -295,7 +316,7 @@
     "balanceDue": "ยอดคงค้าง",
     "paidInFull": "ชำระครบถ้วนแล้ว",
     "paymentHistory": "ประวัติการชำระเงิน",
-    "downloadPdf": "📄 ดาวน์โหลด PDF",
+    "downloadPdf": "ดาวน์โหลด PDF",
     "recordPaymentBtn": "บันทึกการชำระเงิน",
     "recordPaymentTitle": "บันทึก{{term}}",
     "balanceDueLine": "{{number}} — ยอดคงค้าง: {{amount}}",
@@ -320,7 +341,10 @@
       "service": "บริการ",
       "other": "อื่นๆ"
     },
-    "defaultLaborDescription": "ค่าแรง"
+    "defaultLaborDescription": "ค่าแรง",
+    "emailBtn": "ส่งอีเมลถึงลูกค้า",
+    "emailedToast": "ส่งใบแจ้งหนี้ไปที่ {{email}} แล้ว",
+    "noCustomerEmail": "ไม่มีที่อยู่อีเมล"
   },
   "payments": {
     "countOne": "{{count}} รายการชำระเงิน",
@@ -397,7 +421,18 @@
     "you": "คุณ",
     "userRequired": "ต้องระบุชื่อ อีเมล บทบาท และรหัสผ่านอย่างน้อย 8 ตัวอักษร",
     "userCreatedToast": "เพิ่มผู้ใช้แล้ว",
-    "userUpdatedToast": "อัปเดตผู้ใช้แล้ว"
+    "userUpdatedToast": "อัปเดตผู้ใช้แล้ว",
+    "logo": "โลโก้",
+    "uploadLogo": "เลือกรูปภาพ",
+    "removeLogo": "ลบ",
+    "logoHint": "PNG หรือ JPEG ไม่เกิน 40 KB พิมพ์บนใบแจ้งหนี้",
+    "logoTooLarge": "เลือกรูปภาพ PNG หรือ JPEG ขนาดไม่เกิน 40 KB",
+    "logoSavedToast": "บันทึกโลโก้แล้ว",
+    "logoRemovedToast": "ลบโลโก้แล้ว",
+    "inviteHint": "เว้นว่างไว้เพื่อส่งคำเชิญทางอีเมลแทน",
+    "inviteSentToast": "ส่งคำเชิญแล้ว",
+    "inviteFailedToast": "เพิ่มผู้ใช้แล้ว แต่ส่งอีเมลคำเชิญไม่สำเร็จ",
+    "resendInvite": "ส่งคำเชิญอีกครั้ง"
   },
   "status": {
     "received": "รับเรื่องแล้ว",
@@ -413,5 +448,14 @@
     "partial": "ชำระบางส่วน",
     "overdue": "เกินกำหนด",
     "void": "ยกเลิกใบแจ้งหนี้"
+  },
+  "track": {
+    "title": "สถานะคำสั่งงาน",
+    "notFound": "ไม่พบคำสั่งงานนี้ โปรดตรวจสอบลิงก์หรือติดต่อร้าน",
+    "hello": "สวัสดี {{name}}",
+    "received": "รับงานเมื่อ {{date}}",
+    "estimated": "คาดว่าจะเสร็จ: {{date}}",
+    "updates": "ความคืบหน้า",
+    "questions": "มีคำถาม? ติดต่อ {{company}}"
   }
 }

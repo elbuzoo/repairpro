@@ -45,7 +45,8 @@
       "normal": "सामान्य",
       "high": "उच्च",
       "urgent": "अत्यावश्यक"
-    }
+    },
+    "exportCsv": "CSV निर्यात करें"
   },
   "auth": {
     "tagline": "उपकरण मरम्मत प्रबंधन",
@@ -112,31 +113,41 @@
     "backToSignIn": "साइन इन पर वापस जाएँ",
     "changePassword": "पासवर्ड बदलें",
     "currentPassword": "वर्तमान पासवर्ड",
-    "passwordChanged": "पासवर्ड बदल दिया गया।"
+    "passwordChanged": "पासवर्ड बदल दिया गया।",
+    "agreeTerms": "खाता बनाकर आप इनसे सहमत होते हैं:",
+    "terms": "सेवा की शर्तें",
+    "privacy": "गोपनीयता नीति"
   },
   "nav": {
     "dashboard": "डैशबोर्ड",
     "inventory": "इन्वेंटरी",
     "reports": "रिपोर्ट",
     "settings": "सेटिंग्स",
-    "logout": "लॉगआउट"
+    "logout": "लॉगआउट",
+    "menu": "मेनू",
+    "theme": "डार्क मोड",
+    "searchAll": "सब कुछ खोजें…",
+    "noResults": "कोई मिलान नहीं।"
   },
   "dashboard": {
     "loadingDashboard": "डैशबोर्ड लोड हो रहा है…",
     "failedToLoad": "डैशबोर्ड लोड करने में विफल: {{message}}",
     "monthRevenue": "इस महीने का राजस्व",
-    "collectedPayments": "💰 प्राप्त भुगतान",
+    "collectedPayments": "प्राप्त भुगतान",
     "accountsReceivable": "प्राप्य खाते",
-    "outstandingInvoices": "📄 बकाया चालान",
+    "outstandingInvoices": "बकाया चालान",
     "openWorkOrders": "खुले वर्क ऑर्डर",
-    "activeRepairs": "🔧 सक्रिय मरम्मत",
+    "activeRepairs": "सक्रिय मरम्मत",
     "totalCustomers": "कुल ग्राहक",
-    "registeredClients": "👥 पंजीकृत ग्राहक",
+    "registeredClients": "पंजीकृत ग्राहक",
     "monthlyRevenue": "मासिक राजस्व — {{year}}",
     "noRevenueData": "इस वर्ष के लिए अभी तक कोई राजस्व डेटा नहीं है।",
     "orderStatus": "ऑर्डर स्थिति",
     "noWorkOrdersYet": "अभी तक कोई वर्क ऑर्डर नहीं है।",
-    "recentWorkOrders": "हाल के वर्क ऑर्डर"
+    "recentWorkOrders": "हाल के वर्क ऑर्डर",
+    "needsAttention": "ध्यान देना ज़रूरी",
+    "allClear": "अभी किसी चीज़ पर ध्यान देने की ज़रूरत नहीं है।",
+    "attLowStock": "कम स्टॉक"
   },
   "customers": {
     "loadingCustomers": "ग्राहक लोड हो रहे हैं…",
@@ -202,7 +213,17 @@
     "activityLog": "गतिविधि लॉग",
     "addNotePlaceholder": "एक टिप्पणी जोड़ें…",
     "addNoteBtn": "जोड़ें",
-    "systemAuthor": "सिस्टम"
+    "systemAuthor": "सिस्टम",
+    "openOver7Days": "7 दिन से अधिक समय से खुले",
+    "printTicket": "टिकट प्रिंट करें",
+    "copyTrackingLink": "ट्रैकिंग लिंक कॉपी करें",
+    "trackingLinkCopied": "ट्रैकिंग लिंक कॉपी हो गया।",
+    "emailTrackingLink": "ग्राहक को लिंक भेजें",
+    "trackingLinkEmailed": "ट्रैकिंग लिंक {{email}} पर भेज दिया गया।",
+    "visibleToCustomer": "ग्राहक को दिखेगा",
+    "ticketTitle": "सेवा टिकट",
+    "trackOnline": "स्थिति ऑनलाइन देखें:",
+    "signature": "ग्राहक के हस्ताक्षर"
   },
   "technicians": {
     "activeCountOne": "{{count}} सक्रिय तकनीशियन",
@@ -220,7 +241,7 @@
   "inventory": {
     "countOne": "{{count}} पुर्जा",
     "countOther": "{{count}} पुर्जे",
-    "lowStockSuffix": " · ⚠ {{count}} कम स्टॉक",
+    "lowStockSuffix": " · {{count}} कम स्टॉक",
     "searchPlaceholder": "पुर्जे, SKU, ब्रांड खोजें…",
     "lowStockOnly": "केवल कम स्टॉक",
     "skuHeader": "SKU",
@@ -295,7 +316,7 @@
     "balanceDue": "बकाया राशि",
     "paidInFull": "पूरा भुगतान किया गया",
     "paymentHistory": "भुगतान इतिहास",
-    "downloadPdf": "📄 PDF डाउनलोड करें",
+    "downloadPdf": "PDF डाउनलोड करें",
     "recordPaymentBtn": "भुगतान दर्ज करें",
     "recordPaymentTitle": "{{term}} दर्ज करें",
     "balanceDueLine": "{{number}} — बकाया राशि: {{amount}}",
@@ -320,7 +341,10 @@
       "service": "सेवा",
       "other": "अन्य"
     },
-    "defaultLaborDescription": "श्रम"
+    "defaultLaborDescription": "श्रम",
+    "emailBtn": "ग्राहक को ईमेल करें",
+    "emailedToast": "इनवॉइस {{email}} पर भेज दिया गया।",
+    "noCustomerEmail": "कोई ईमेल पता दर्ज नहीं"
   },
   "payments": {
     "countOne": "{{count}} भुगतान",
@@ -397,7 +421,18 @@
     "you": "आप",
     "userRequired": "नाम, ईमेल, भूमिका और कम से कम 8 अक्षरों का पासवर्ड आवश्यक है।",
     "userCreatedToast": "उपयोगकर्ता जोड़ा गया।",
-    "userUpdatedToast": "उपयोगकर्ता अपडेट किया गया।"
+    "userUpdatedToast": "उपयोगकर्ता अपडेट किया गया।",
+    "logo": "लोगो",
+    "uploadLogo": "चित्र चुनें",
+    "removeLogo": "हटाएँ",
+    "logoHint": "PNG या JPEG, अधिकतम 40 KB। इनवॉइस पर छपता है।",
+    "logoTooLarge": "40 KB या उससे छोटा PNG या JPEG चित्र चुनें।",
+    "logoSavedToast": "लोगो सहेजा गया।",
+    "logoRemovedToast": "लोगो हटाया गया।",
+    "inviteHint": "ईमेल से निमंत्रण भेजने के लिए खाली छोड़ें।",
+    "inviteSentToast": "निमंत्रण भेज दिया गया।",
+    "inviteFailedToast": "उपयोगकर्ता जोड़ा गया, लेकिन निमंत्रण ईमेल नहीं भेजा जा सका।",
+    "resendInvite": "निमंत्रण फिर भेजें"
   },
   "status": {
     "received": "प्राप्त",
@@ -413,5 +448,14 @@
     "partial": "आंशिक",
     "overdue": "अतिदेय",
     "void": "शून्य"
+  },
+  "track": {
+    "title": "ऑर्डर की स्थिति",
+    "notFound": "हमें वह ऑर्डर नहीं मिला। लिंक जाँचें या दुकान से संपर्क करें।",
+    "hello": "नमस्ते {{name}},",
+    "received": "{{date}} को प्राप्त",
+    "estimated": "अनुमानित पूर्णता: {{date}}",
+    "updates": "अपडेट",
+    "questions": "कोई सवाल? {{company}} से संपर्क करें"
   }
 }

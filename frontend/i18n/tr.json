@@ -45,7 +45,8 @@
       "normal": "Normal",
       "high": "Yüksek",
       "urgent": "Acil"
-    }
+    },
+    "exportCsv": "CSV dışa aktar"
   },
   "auth": {
     "tagline": "Beyaz Eşya Tamir Yönetimi",
@@ -112,31 +113,41 @@
     "backToSignIn": "Girişe dön",
     "changePassword": "Şifreyi değiştir",
     "currentPassword": "Mevcut şifre",
-    "passwordChanged": "Şifre değiştirildi."
+    "passwordChanged": "Şifre değiştirildi.",
+    "agreeTerms": "Hesap oluşturarak şunları kabul edersiniz:",
+    "terms": "Hizmet Şartları",
+    "privacy": "Gizlilik Politikası"
   },
   "nav": {
     "dashboard": "Panel",
     "inventory": "Stok",
     "reports": "Raporlar",
     "settings": "Ayarlar",
-    "logout": "Çıkış Yap"
+    "logout": "Çıkış Yap",
+    "menu": "Menü",
+    "theme": "Koyu mod",
+    "searchAll": "Her yerde ara…",
+    "noResults": "Eşleşme yok."
   },
   "dashboard": {
     "loadingDashboard": "Panel yükleniyor…",
     "failedToLoad": "Panel yüklenemedi: {{message}}",
     "monthRevenue": "Bu Ayın Geliri",
-    "collectedPayments": "💰 Tahsil edilen ödemeler",
+    "collectedPayments": "Tahsil edilen ödemeler",
     "accountsReceivable": "Alacaklar",
-    "outstandingInvoices": "📄 Ödenmemiş faturalar",
+    "outstandingInvoices": "Ödenmemiş faturalar",
     "openWorkOrders": "Açık İş Emirleri",
-    "activeRepairs": "🔧 Devam eden tamirler",
+    "activeRepairs": "Devam eden tamirler",
     "totalCustomers": "Toplam Müşteri",
-    "registeredClients": "👥 Kayıtlı müşteriler",
+    "registeredClients": "Kayıtlı müşteriler",
     "monthlyRevenue": "Aylık Gelir — {{year}}",
     "noRevenueData": "Bu yıl için henüz gelir verisi yok.",
     "orderStatus": "Sipariş Durumu",
     "noWorkOrdersYet": "Henüz iş emri yok.",
-    "recentWorkOrders": "Son İş Emirleri"
+    "recentWorkOrders": "Son İş Emirleri",
+    "needsAttention": "İlgilenilmesi gerekenler",
+    "allClear": "Şu anda ilgilenilmesi gereken bir şey yok.",
+    "attLowStock": "Düşük stok"
   },
   "customers": {
     "loadingCustomers": "Müşteriler yükleniyor…",
@@ -202,7 +213,17 @@
     "activityLog": "Etkinlik Günlüğü",
     "addNotePlaceholder": "Not ekle…",
     "addNoteBtn": "Ekle",
-    "systemAuthor": "Sistem"
+    "systemAuthor": "Sistem",
+    "openOver7Days": "7 günden uzun süredir açık",
+    "printTicket": "Fiş yazdır",
+    "copyTrackingLink": "Takip bağlantısını kopyala",
+    "trackingLinkCopied": "Takip bağlantısı kopyalandı.",
+    "emailTrackingLink": "Bağlantıyı müşteriye gönder",
+    "trackingLinkEmailed": "Takip bağlantısı {{email}} adresine gönderildi.",
+    "visibleToCustomer": "Müşteriye görünür",
+    "ticketTitle": "Servis fişi",
+    "trackOnline": "Durumu çevrimiçi kontrol edin:",
+    "signature": "Müşteri imzası"
   },
   "technicians": {
     "activeCountOne": "{{count}} aktif teknisyen",
@@ -220,7 +241,7 @@
   "inventory": {
     "countOne": "{{count}} parça",
     "countOther": "{{count}} parça",
-    "lowStockSuffix": " · ⚠ {{count}} düşük stok",
+    "lowStockSuffix": " · {{count}} düşük stok",
     "searchPlaceholder": "Parça, SKU, marka ara…",
     "lowStockOnly": "Sadece düşük stok",
     "skuHeader": "SKU",
@@ -295,7 +316,7 @@
     "balanceDue": "Kalan Bakiye",
     "paidInFull": "Tamamen Ödendi",
     "paymentHistory": "Ödeme Geçmişi",
-    "downloadPdf": "📄 PDF İndir",
+    "downloadPdf": "PDF İndir",
     "recordPaymentBtn": "Ödeme Kaydet",
     "recordPaymentTitle": "{{term}} Kaydet",
     "balanceDueLine": "{{number}} — Kalan Bakiye: {{amount}}",
@@ -320,7 +341,10 @@
       "service": "hizmet",
       "other": "diğer"
     },
-    "defaultLaborDescription": "İşçilik"
+    "defaultLaborDescription": "İşçilik",
+    "emailBtn": "Müşteriye e-posta gönder",
+    "emailedToast": "Fatura {{email}} adresine gönderildi.",
+    "noCustomerEmail": "Kayıtlı e-posta adresi yok"
   },
   "payments": {
     "countOne": "{{count}} ödeme",
@@ -397,7 +421,18 @@
     "you": "Siz",
     "userRequired": "Ad, e-posta, rol ve en az 8 karakterlik bir şifre gereklidir.",
     "userCreatedToast": "Kullanıcı eklendi.",
-    "userUpdatedToast": "Kullanıcı güncellendi."
+    "userUpdatedToast": "Kullanıcı güncellendi.",
+    "logo": "Logo",
+    "uploadLogo": "Görsel seç",
+    "removeLogo": "Kaldır",
+    "logoHint": "PNG veya JPEG, en fazla 40 KB. Faturalara yazdırılır.",
+    "logoTooLarge": "En fazla 40 KB boyutunda bir PNG veya JPEG görseli seçin.",
+    "logoSavedToast": "Logo kaydedildi.",
+    "logoRemovedToast": "Logo kaldırıldı.",
+    "inviteHint": "E-postayla davet göndermek için boş bırakın.",
+    "inviteSentToast": "Davet gönderildi.",
+    "inviteFailedToast": "Kullanıcı eklendi ancak davet e-postası gönderilemedi.",
+    "resendInvite": "Daveti yeniden gönder"
   },
   "status": {
     "received": "Alındı",
@@ -413,5 +448,14 @@
     "partial": "Kısmi",
     "overdue": "Vadesi Geçmiş",
     "void": "Geçersiz"
+  },
+  "track": {
+    "title": "Sipariş durumu",
+    "notFound": "Bu siparişi bulamadık. Bağlantıyı kontrol edin veya işletmeyle iletişime geçin.",
+    "hello": "Merhaba {{name}},",
+    "received": "Teslim alındı: {{date}}",
+    "estimated": "Tahmini tamamlanma: {{date}}",
+    "updates": "Güncellemeler",
+    "questions": "Sorularınız mı var? {{company}} ile iletişime geçin"
   }
 }

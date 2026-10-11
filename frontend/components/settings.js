@@ -1,7 +1,7 @@
 /**
  * RepairPro - Settings View
  */
-import { api, toast, terms, escapeHtml, t, locale, loadVerticalConfig, navigateTo, getCurrentUser, openModal, closeModal, formatDate } from '../app.js';
+import { api, toast, terms, escapeHtml, icon, t, locale, loadVerticalConfig, navigateTo, getCurrentUser, openModal, closeModal, formatDate } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -18,12 +18,13 @@ export async function render(container) {
   const isAdmin = me?.role === 'admin';
 
   container.innerHTML = `
-    <div class="page-header">
-      <div><h2>${t('settings.title')}</h2><p>${t('settings.subtitle')}</p></div>
+    <div class="toolbar">
+      <span class="toolbar-status">${t('settings.subtitle')}</span>
     </div>
 
+    <div class="page-narrow">
     <!-- Company Info -->
-    <div class="card" style="margin-bottom:20px;">
+    <div class="card">
       <div class="card-header">
         <div class="card-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -98,14 +99,24 @@ export async function render(container) {
             <option value="ar" ${co.language === 'ar' ? 'selected' : ''}>${t('auth.languages.ar')}</option>
           </select>
         </div>
-        <div style="display:flex;justify-content:flex-end;">
+        <div class="form-group">
+          <label class="form-label">${t('settings.logo')}</label>
+          <div class="logo-row">
+            <div class="logo-preview" id="logo-preview"></div>
+            <input type="file" id="logo-file" accept="image/png,image/jpeg" hidden>
+            <button class="btn btn-secondary btn-sm" id="logo-choose-btn">${t('settings.uploadLogo')}</button>
+            <button class="btn btn-secondary btn-sm" id="logo-remove-btn">${t('settings.removeLogo')}</button>
+          </div>
+          <div class="form-hint">${t('settings.logoHint')}</div>
+        </div>
+        <div class="form-actions">
           <button class="btn btn-primary" id="save-company-btn">${t('settings.saveCompanyBtn')}</button>
         </div>
       </div>
     </div>
 
     <!-- Invoice Settings -->
-    <div class="card" style="margin-bottom:20px;">
+    <div class="card">
       <div class="card-header">
         <div class="card-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
@@ -123,14 +134,14 @@ export async function render(container) {
             <textarea class="form-textarea" id="inv-notes" rows="2">${data.settings?.invoice_notes ? escapeHtml(data.settings.invoice_notes) : t('settings.defaultInvoiceNotesValue')}</textarea>
           </div>
         </div>
-        <div style="display:flex;justify-content:flex-end;">
+        <div class="form-actions">
           <button class="btn btn-primary" id="save-invoice-btn">${t('settings.saveInvoiceBtn')}</button>
         </div>
       </div>
     </div>
 
     <!-- Team (the users API is admin-only) -->
-    ${isAdmin ? `<div class="card" id="team-card" style="margin-bottom:20px;"></div>` : ''}
+    ${isAdmin ? `<div class="card" id="team-card"></div>` : ''}
 
     <!-- System Info -->
     <div class="card">
@@ -143,21 +154,59 @@ export async function render(container) {
       <div class="card-body">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
           <div>
-            <div class="form-label" style="margin-bottom:3px;">${t('settings.application')}</div>
+            <div class="field-label">${t('settings.application')}</div>
             <div style="font-size:13.5px;color:var(--gray-700);">RepairPro v1.0.0</div>
           </div>
           <div>
-            <div class="form-label" style="margin-bottom:3px;">${t('settings.database')}</div>
+            <div class="field-label">${t('settings.database')}</div>
             <div style="font-size:13.5px;color:var(--gray-700);">${t('settings.databaseValue')}</div>
           </div>
           <div>
-            <div class="form-label" style="margin-bottom:3px;">${t('settings.api')}</div>
+            <div class="field-label">${t('settings.api')}</div>
             <div style="font-size:13.5px;color:var(--gray-700);">${t('settings.apiValue')}</div>
           </div>
         </div>
       </div>
     </div>
+    </div>
   `;
+
+  // ── Logo (stored as a small PNG/JPEG data URL, printed on invoice PDFs) ─────
+  const LOGO_MAX_BYTES = 40 * 1024;
+  const logoPreview = container.querySelector('#logo-preview');
+  const logoRemove  = container.querySelector('#logo-remove-btn');
+  const showLogo = (dataUrl) => {
+    logoPreview.innerHTML = '';
+    if (dataUrl) {
+      const img = document.createElement('img');
+      img.src = dataUrl;
+      img.alt = '';
+      logoPreview.appendChild(img);
+    }
+    logoRemove.hidden = !dataUrl;
+  };
+  const saveLogo = async (value) => {
+    try {
+      await api('/settings/logo', { method: 'PUT', body: JSON.stringify({ value }) });
+      showLogo(value);
+      toast(value ? t('settings.logoSavedToast') : t('settings.logoRemovedToast'));
+    } catch (err) { toast(err.message, 'error'); }
+  };
+  showLogo(data.settings?.logo);
+  container.querySelector('#logo-choose-btn').addEventListener('click', () => container.querySelector('#logo-file').click());
+  logoRemove.addEventListener('click', () => saveLogo(''));
+  container.querySelector('#logo-file').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > LOGO_MAX_BYTES) {
+      toast(t('settings.logoTooLarge'), 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => saveLogo(reader.result);
+    reader.readAsDataURL(file);
+  });
 
   container.querySelector('#save-company-btn').addEventListener('click', async () => {
     try {
@@ -214,23 +263,26 @@ export async function render(container) {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           ${t('settings.team')}
         </div>
-        <button class="btn btn-primary btn-sm" id="add-user-btn">+ ${t('settings.addUser')}</button>
+        <button class="btn btn-primary btn-sm" id="add-user-btn">${icon('plus')} ${t('settings.addUser')}</button>
       </div>
       <div class="table-wrapper">
         <table>
           <thead><tr>
             <th>${t('common.name')}</th><th>${t('common.email')}</th><th>${t('settings.role')}</th>
-            <th>${t('common.status')}</th><th>${t('settings.lastLogin')}</th><th></th>
+            <th>${t('common.status')}</th><th>${t('settings.lastLogin')}</th><th>${t('common.actions')}</th>
           </tr></thead>
           <tbody>
             ${users.map(u => `
               <tr>
-                <td>${escapeHtml(u.first_name)} ${escapeHtml(u.last_name)}${u.id === me.id ? ` <span class="badge badge-blue">${t('settings.you')}</span>` : ''}</td>
+                <td class="td-primary">${escapeHtml(u.first_name)} ${escapeHtml(u.last_name)}${u.id === me.id ? ` <span class="badge badge-blue">${t('settings.you')}</span>` : ''}</td>
                 <td>${escapeHtml(u.email)}</td>
                 <td>${escapeHtml(u.role_display_name)}</td>
                 <td><span class="badge ${u.is_active ? 'badge-green' : 'badge-gray'}">${u.is_active ? t('settings.active') : t('settings.inactive')}</span></td>
                 <td>${u.last_login_at ? formatDate(u.last_login_at) : t('settings.never')}</td>
-                <td style="text-align:end;"><button class="btn btn-secondary btn-sm edit-user-btn" data-id="${u.id}">${t('common.edit')}</button></td>
+                <td><div class="row-actions">
+                  <button class="btn btn-secondary btn-xs edit-user-btn" data-id="${u.id}">${t('common.edit')}</button>
+                  ${!u.last_login_at && u.is_active && u.id !== me.id ? `<button class="btn btn-secondary btn-xs resend-invite-btn" data-id="${u.id}">${t('settings.resendInvite')}</button>` : ''}
+                </div></td>
               </tr>`).join('')}
           </tbody>
         </table>
@@ -238,6 +290,16 @@ export async function render(container) {
     `;
 
     card.querySelector('#add-user-btn').addEventListener('click', () => openUserForm(roles));
+    card.querySelectorAll('.resend-invite-btn').forEach(b => {
+      b.addEventListener('click', async () => {
+        b.disabled = true;
+        try {
+          await api(`/users/${b.dataset.id}/invite`, { method: 'POST' });
+          toast(t('settings.inviteSentToast'));
+        } catch (err) { toast(err.message, 'error'); }
+        b.disabled = false;
+      });
+    });
     card.querySelectorAll('.edit-user-btn').forEach(b => {
       b.addEventListener('click', () => openUserForm(roles, users.find(u => u.id == b.dataset.id)));
     });
@@ -262,15 +324,15 @@ export async function render(container) {
           </select></div>
         ${isEdit ? `
         <div class="form-group">
-          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+          <label class="check-label">
             <input type="checkbox" id="uf-active" ${user.is_active ? 'checked' : ''} ${isSelf ? 'disabled' : ''}> ${t('settings.active')}
           </label>
         </div>` : `
         <div class="form-group"><label class="form-label">${t('settings.tempPassword')}</label>
           <input class="form-input" type="password" id="uf-password" autocomplete="new-password">
-          <div class="form-hint">${t('auth.passwordHint')}</div></div>`}
+          <div class="form-hint">${t('settings.inviteHint')}</div></div>`}
       </div>
-      <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
+      <div class="modal-footer">
         <button class="btn btn-secondary" id="uf-cancel">${t('common.cancel')}</button>
         <button class="btn btn-primary" id="uf-save">${isEdit ? t('common.save') : t('common.create')}</button>
       </div>
@@ -292,13 +354,15 @@ export async function render(container) {
       }
 
       const invalid = !payload.first_name || !payload.last_name ||
-        (!isEdit && (!payload.email || payload.password.length < 8));
+        (!isEdit && (!payload.email || (payload.password !== '' && payload.password.length < 8)));
       if (invalid) { toast(t('settings.userRequired'), 'error'); return; }
 
       try {
+        let created;
         if (isEdit) await api(`/users/${user.id}`, { method: 'PUT', body: JSON.stringify(payload) });
-        else        await api('/users', { method: 'POST', body: JSON.stringify(payload) });
-        toast(isEdit ? t('settings.userUpdatedToast') : t('settings.userCreatedToast'));
+        else        created = await api('/users', { method: 'POST', body: JSON.stringify(payload) });
+        if (created?.invited && !created.invitation_sent) toast(t('settings.inviteFailedToast'), 'error');
+        else toast(isEdit ? t('settings.userUpdatedToast') : created?.invited ? t('settings.inviteSentToast') : t('settings.userCreatedToast'));
         closeModal(); loadTeam();
       } catch (err) { toast(err.message, 'error'); }
     });

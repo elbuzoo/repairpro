@@ -54,6 +54,15 @@ router.put('/company', requirePermission('settings', 'rw'), async (req, res, nex
 router.put('/:key', requirePermission('settings', 'rw'), async (req, res, next) => {
   try {
     const { value } = req.body;
+    if (req.params.key === 'logo' && value) {
+      // Stored as a data URL in a TEXT column and embedded in invoice PDFs.
+      if (typeof value !== 'string' || !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(value)) {
+        return res.status(400).json({ error: 'The logo must be a PNG or JPEG image.' });
+      }
+      if (value.length > 60000) {
+        return res.status(400).json({ error: 'The logo must be 40 KB or smaller.' });
+      }
+    }
     await query(
       `INSERT INTO settings (company_id, setting_key, setting_value) VALUES (?,?,?)
        ON DUPLICATE KEY UPDATE setting_value=?`,

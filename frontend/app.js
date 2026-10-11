@@ -79,6 +79,16 @@ function detectPreAuthLocale() {
   return SUPPORTED_LOCALES.find(l => nav.startsWith(l)) || 'en';
 }
 
+// ── Theme ──────────────────────────────────────────────────────────────────────
+// Light is the default; dark is a per-browser choice made with the sidebar toggle.
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+}
+function savedTheme() {
+  return localStorage.getItem('rp_theme') === 'dark' ? 'dark' : 'light';
+}
+applyTheme(savedTheme());
+
 // ── Auth State ─────────────────────────────────────────────────────────────────
 let currentUser  = null;
 let accessToken  = localStorage.getItem('rp_access_token');
@@ -159,7 +169,18 @@ export function toast(message, type = 'success', duration = 3500) {
 }
 
 // ── Modal ──────────────────────────────────────────────────────────────────────
+const MODAL_CLOSE_MS = 110; // matches --fast in styles.css
+let modalCloseTimer = null;
+let modalReturnFocus = null;
+
 export function openModal(title, bodyHTML, options = {}) {
+  const overlay = document.getElementById('modal-overlay');
+  const wasOpen = overlay.style.display !== 'none' && !overlay.classList.contains('is-closing');
+
+  // A close still animating out is cancelled, not left to hide the new dialog.
+  clearTimeout(modalCloseTimer);
+  overlay.classList.remove('is-closing');
+
   document.getElementById('modal-title').textContent = title;
   const body = document.getElementById('modal-body');
   body.innerHTML = bodyHTML;
@@ -167,13 +188,69 @@ export function openModal(title, bodyHTML, options = {}) {
   const modal = document.getElementById('modal');
   modal.className = `modal${options.size === 'lg' ? ' modal-lg' : options.size === 'sm' ? ' modal-sm' : ''}`;
 
-  document.getElementById('modal-overlay').style.display = 'flex';
+  overlay.style.display = 'flex';
+  if (!wasOpen) {
+    if (!modalReturnFocus) modalReturnFocus = document.activeElement;
+    modal.focus();
+  }
   return body;
 }
 
 export function closeModal() {
-  document.getElementById('modal-overlay').style.display = 'none';
-  document.getElementById('modal-body').innerHTML = '';
+  const overlay = document.getElementById('modal-overlay');
+  if (overlay.style.display === 'none') return;
+
+  const finish = () => {
+    overlay.style.display = 'none';
+    overlay.classList.remove('is-closing');
+    document.getElementById('modal-body').innerHTML = '';
+  };
+  clearTimeout(modalCloseTimer);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    finish();
+  } else {
+    overlay.classList.add('is-closing');
+    modalCloseTimer = setTimeout(finish, MODAL_CLOSE_MS);
+  }
+
+  if (modalReturnFocus?.isConnected) modalReturnFocus.focus();
+  modalReturnFocus = null;
+}
+
+function isModalOpen() {
+  const overlay = document.getElementById('modal-overlay');
+  return overlay.style.display !== 'none' && !overlay.classList.contains('is-closing');
+}
+
+// Keeps Tab inside the open dialog.
+function trapModalFocus(e) {
+  const modal = document.getElementById('modal');
+  const focusable = [...modal.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+    .filter(el => !el.disabled && el.offsetParent !== null);
+  if (focusable.length === 0) { e.preventDefault(); return; }
+  const first = focusable[0];
+  const last  = focusable[focusable.length - 1];
+  if (!modal.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  else if (e.shiftKey && (document.activeElement === first || document.activeElement === modal)) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+
+// ── Icons ──────────────────────────────────────────────────────────────────────
+// Line icons for view markup, drawn in the same style as the sidebar's.
+const ICON_PATHS = {
+  plus:    '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  search:  '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  users:   '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  wrench:  '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  file:    '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  card:    '<rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+  package: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+  alert:   '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  check:   '<polyline points="20 6 9 17 4 12"/>'
+};
+
+export function icon(name) {
+  return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ''}</svg>`;
 }
 
 // ── Auth ───────────────────────────────────────────────────────────────────────
@@ -303,6 +380,11 @@ function applyTerminology() {
   if (currentView && viewMeta[currentView]) {
     document.getElementById('page-title').textContent = viewMeta[currentView].title;
   }
+
+  // The collapsed sidebar shows icons only, so each item also carries its label as a tooltip.
+  document.querySelectorAll('.nav-item[data-view]').forEach(item => {
+    item.title = viewMeta[item.getAttribute('data-view')]?.title || '';
+  });
 }
 
 // ── View Registry ──────────────────────────────────────────────────────────────
@@ -320,25 +402,34 @@ const viewMeta = {
 
 let currentView = null;
 
-export async function navigateTo(viewName) {
+// params: optional starting filters for the view, e.g. { search: 'INV-2026-0004' }.
+export async function navigateTo(viewName, params = {}) {
   if (!viewMeta[viewName]) return;
 
   // Update nav
   document.querySelectorAll('.nav-item').forEach(item => {
-    item.classList.toggle('active', item.getAttribute('data-view') === viewName);
+    const active = item.getAttribute('data-view') === viewName;
+    item.classList.toggle('active', active);
+    if (active) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
   });
+  document.getElementById('sidebar').classList.remove('mobile-open');
 
   currentView = viewName;
   document.getElementById('page-title').textContent = viewMeta[viewName].title;
 
   const content = document.getElementById('main-content');
+  content.classList.remove('view-enter');
+  content.scrollTop = 0;
   content.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>${t('common.loading')}</p></div>`;
 
   try {
     const module = await import(viewMeta[viewName].module);
     if (typeof module.render === 'function') {
-      await module.render(content);
+      await module.render(content, params);
     }
+    // Fade the finished view in once per navigation (not on in-view refreshes).
+    if (currentView === viewName) content.classList.add('view-enter');
   } catch (err) {
     console.error('View load error:', err);
     content.innerHTML = `
@@ -367,7 +458,8 @@ export function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => HTML_ESCAPE_MAP[ch]);
 }
 
-export function statusBadge(statusKey) {
+// fallbackLabel: shown when the key has no dictionary entry (a status a company named itself).
+export function statusBadge(statusKey, fallbackLabel) {
   const classMap = {
     received: 'badge-blue', diagnosed: 'badge-purple', waiting_parts: 'badge-yellow',
     in_repair: 'badge-cyan', ready: 'badge-green', delivered: 'badge-gray', cancelled: 'badge-red',
@@ -376,9 +468,57 @@ export function statusBadge(statusKey) {
   };
   const dictKey = `status.${statusKey}`;
   const translated = resolveKey(dict, dictKey) !== undefined || resolveKey(enDict, dictKey) !== undefined;
-  const label = translated ? t(dictKey) : statusKey;
+  const label = translated ? t(dictKey) : escapeHtml(fallbackLabel ?? statusKey);
   const cls = classMap[statusKey] || 'badge-gray';
   return `<span class="badge ${cls}">${label}</span>`;
+}
+
+// Saves rows as a CSV file. Text that a spreadsheet would run as a formula
+// (leading = + - @) is prefixed with an apostrophe; real numbers are left alone.
+export function downloadCsv(filename, headers, rows) {
+  const cell = (v) => {
+    let s = String(v ?? '');
+    if (typeof v !== 'number' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const csv = [headers, ...rows].map(row => row.map(cell).join(',')).join('\r\n');
+  // The BOM makes Excel read the file as UTF-8.
+  const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function isoDate(d) {
+  return d ? new Date(d).toISOString().slice(0, 10) : '';
+}
+
+// Payment methods are stored as snake_case enum values.
+export function paymentMethodLabel(method) {
+  if (method === 'other') return t('invoices.itemTypes.other');
+  const key = `invoices.methods.${String(method || '').replace(/_(\w)/g, (_, c) => c.toUpperCase())}`;
+  const label = t(key);
+  return label === key ? String(method || '').replace(/_/g, ' ') : label;
+}
+
+// List views rebuild their whole markup when a search runs, which would drop
+// focus out of the search box mid-typing. Call before re-rendering, then call
+// the returned function afterwards to put focus (and anything typed) back.
+export function holdInputFocus(id) {
+  const el = document.activeElement;
+  if (!el || el.id !== id) return () => {};
+  const value = el.value;
+  return (container) => {
+    const next = container.querySelector(`#${id}`);
+    if (!next) return;
+    next.value = value;
+    next.focus();
+    next.setSelectionRange?.(value.length, value.length);
+  };
 }
 
 export function priorityBadge(p) {
@@ -594,7 +734,7 @@ onDomReady(async () => {
         <div class="form-hint">${t('auth.passwordHint')}</div></div>
       <div class="form-group"><label class="form-label">${t('auth.confirmPassword')}</label>
         <input class="form-input" type="password" id="cp-confirm" autocomplete="new-password"></div>
-      <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
+      <div class="modal-footer">
         <button class="btn btn-secondary" id="cp-cancel">${t('common.cancel')}</button>
         <button class="btn btn-primary" id="cp-save">${t('common.save')}</button>
       </div>
@@ -626,6 +766,12 @@ onDomReady(async () => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChangePasswordForm(); }
   });
 
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('rp_theme', next);
+    applyTheme(next);
+  });
+
   // ── Sidebar nav ──────────────────────────────────────────────────────────────
   document.querySelectorAll('.nav-item[data-view]').forEach(item => {
     item.addEventListener('click', (e) => {
@@ -644,10 +790,105 @@ onDomReady(async () => {
     }
   });
 
+  // ── Global search (title bar) ────────────────────────────────────────────────
+  // Runs the three list endpoints' own search in parallel, so results respect
+  // the caller's permissions and company exactly as those views do.
+  {
+    const box   = document.getElementById('global-search');
+    const input = document.getElementById('global-search-input');
+    const panel = document.getElementById('global-search-results');
+    let timer, requestId = 0, results = [], active = -1;
+
+    const close = () => { panel.hidden = true; results = []; active = -1; };
+    const setActive = (i) => {
+      active = i;
+      panel.querySelectorAll('.search-result').forEach((el, n) => el.classList.toggle('active', n === i));
+    };
+    const pick = (i) => {
+      const hit = results[i];
+      if (!hit) return;
+      input.value = '';
+      close();
+      input.blur();
+      navigateTo(hit.view, { search: hit.search });
+    };
+
+    async function run(q) {
+      const mine = ++requestId;
+      const on   = (module) => !enabledModules || enabledModules.includes(module);
+      const list = (url) => api(url).then(r => r?.data || []).catch(() => []);
+      const e    = encodeURIComponent(q);
+      const [customers, orders, invoices] = await Promise.all([
+        on('customers')  ? list(`/customers?search=${e}&limit=5`)   : [],
+        on('workOrders') ? list(`/work-orders?search=${e}&limit=5`) : [],
+        on('invoices')   ? list(`/invoices?search=${e}&limit=5`)    : []
+      ]);
+      if (mine !== requestId) return; // a newer search is already under way
+
+      const groups = [
+        [pluralTerm('customer'),  customers.map(c => ({ view: 'customers',  search: c.last_name,      primary: `${c.first_name} ${c.last_name}`, secondary: c.phone || c.email || '' }))],
+        [pluralTerm('workOrder'), orders.map(o    => ({ view: 'workorders', search: o.order_number,   primary: o.order_number,   secondary: o.customer_name }))],
+        [pluralTerm('invoice'),   invoices.map(i  => ({ view: 'invoices',   search: i.invoice_number, primary: i.invoice_number, secondary: i.customer_name }))]
+      ].filter(([, hits]) => hits.length);
+
+      results = groups.flatMap(([, hits]) => hits);
+      let n = 0;
+      panel.innerHTML = results.length === 0
+        ? `<div class="search-empty">${t('nav.noResults')}</div>`
+        : groups.map(([label, hits]) => `
+            <div class="search-group">${escapeHtml(label)}</div>
+            ${hits.map(hit => `
+              <button type="button" class="search-result" data-index="${n++}">
+                <span class="search-result-primary">${escapeHtml(hit.primary)}</span>
+                <span class="search-result-secondary">${escapeHtml(hit.secondary)}</span>
+              </button>`).join('')}`).join('');
+      panel.hidden = false;
+      active = -1;
+    }
+
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      const q = input.value.trim();
+      if (q.length < 2) { requestId++; close(); return; }
+      timer = setTimeout(() => run(q), 250);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' && results.length) { e.preventDefault(); setActive((active + 1) % results.length); }
+      else if (e.key === 'ArrowUp' && results.length) { e.preventDefault(); setActive((active - 1 + results.length) % results.length); }
+      else if (e.key === 'Enter') { e.preventDefault(); pick(active >= 0 ? active : 0); }
+      else if (e.key === 'Escape') { e.stopPropagation(); input.value = ''; requestId++; close(); input.blur(); }
+    });
+    panel.addEventListener('click', (e) => {
+      const hit = e.target.closest('.search-result');
+      if (hit) pick(Number(hit.dataset.index));
+    });
+    document.addEventListener('click', (e) => { if (!box.contains(e.target)) close(); });
+    // Ctrl+K (or Cmd+K) jumps to the search box from anywhere in the app.
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && document.getElementById('app-shell').style.display !== 'none') {
+        e.preventDefault();
+        input.focus();
+        input.select();
+      }
+    });
+  }
+
+  document.getElementById('sidebar-scrim').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.remove('mobile-open');
+  });
+
   // ── Modal close ──────────────────────────────────────────────────────────────
   document.getElementById('modal-close').addEventListener('click', closeModal);
   document.getElementById('modal-overlay').addEventListener('click', (e) => {
     if (e.target === document.getElementById('modal-overlay')) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (isModalOpen()) closeModal();
+      else document.getElementById('sidebar').classList.remove('mobile-open');
+    } else if (e.key === 'Tab' && isModalOpen()) {
+      trapModalFocus(e);
+    }
   });
 
   // ── Emailed reset link ────────────────────────────────────────────────────────

@@ -45,7 +45,8 @@
       "normal": "普通",
       "high": "高",
       "urgent": "紧急"
-    }
+    },
+    "exportCsv": "导出 CSV"
   },
   "auth": {
     "tagline": "家电维修管理",
@@ -112,31 +113,41 @@
     "backToSignIn": "返回登录",
     "changePassword": "修改密码",
     "currentPassword": "当前密码",
-    "passwordChanged": "密码已修改。"
+    "passwordChanged": "密码已修改。",
+    "agreeTerms": "创建账户即表示您同意：",
+    "terms": "服务条款",
+    "privacy": "隐私政策"
   },
   "nav": {
     "dashboard": "仪表盘",
     "inventory": "库存",
     "reports": "报表",
     "settings": "设置",
-    "logout": "退出登录"
+    "logout": "退出登录",
+    "menu": "菜单",
+    "theme": "深色模式",
+    "searchAll": "全局搜索…",
+    "noResults": "没有匹配项。"
   },
   "dashboard": {
     "loadingDashboard": "正在加载仪表盘…",
     "failedToLoad": "仪表盘加载失败：{{message}}",
     "monthRevenue": "本月收入",
-    "collectedPayments": "💰 已收款项",
+    "collectedPayments": "已收款项",
     "accountsReceivable": "应收账款",
-    "outstandingInvoices": "📄 待付发票",
+    "outstandingInvoices": "待付发票",
     "openWorkOrders": "进行中的工单",
-    "activeRepairs": "🔧 正在维修",
+    "activeRepairs": "正在维修",
     "totalCustomers": "客户总数",
-    "registeredClients": "👥 已注册客户",
+    "registeredClients": "已注册客户",
     "monthlyRevenue": "月度收入 — {{year}}",
     "noRevenueData": "今年暂无收入数据。",
     "orderStatus": "工单状态",
     "noWorkOrdersYet": "暂无工单。",
-    "recentWorkOrders": "最近的工单"
+    "recentWorkOrders": "最近的工单",
+    "needsAttention": "需要处理",
+    "allClear": "目前没有需要处理的事项。",
+    "attLowStock": "库存不足"
   },
   "customers": {
     "loadingCustomers": "正在加载客户…",
@@ -202,7 +213,17 @@
     "activityLog": "活动记录",
     "addNotePlaceholder": "添加备注…",
     "addNoteBtn": "添加",
-    "systemAuthor": "系统"
+    "systemAuthor": "系统",
+    "openOver7Days": "已开立超过 7 天",
+    "printTicket": "打印工单",
+    "copyTrackingLink": "复制跟踪链接",
+    "trackingLinkCopied": "跟踪链接已复制。",
+    "emailTrackingLink": "将链接发送给客户",
+    "trackingLinkEmailed": "跟踪链接已发送至 {{email}}。",
+    "visibleToCustomer": "客户可见",
+    "ticketTitle": "服务工单",
+    "trackOnline": "在线查看状态：",
+    "signature": "客户签名"
   },
   "technicians": {
     "activeCountOne": "{{count}} 位在职技术员",
@@ -220,7 +241,7 @@
   "inventory": {
     "countOne": "{{count}} 件配件",
     "countOther": "{{count}} 件配件",
-    "lowStockSuffix": " · ⚠ {{count}} 件库存不足",
+    "lowStockSuffix": " · {{count}} 件库存不足",
     "searchPlaceholder": "搜索配件、SKU、品牌…",
     "lowStockOnly": "仅显示库存不足",
     "skuHeader": "SKU",
@@ -295,7 +316,7 @@
     "balanceDue": "欠款余额",
     "paidInFull": "已全部付清",
     "paymentHistory": "付款记录",
-    "downloadPdf": "📄 下载 PDF",
+    "downloadPdf": "下载 PDF",
     "recordPaymentBtn": "记录付款",
     "recordPaymentTitle": "记录{{term}}",
     "balanceDueLine": "{{number}} — 欠款余额：{{amount}}",
@@ -320,7 +341,10 @@
       "service": "服务",
       "other": "其他"
     },
-    "defaultLaborDescription": "人工费"
+    "defaultLaborDescription": "人工费",
+    "emailBtn": "发送邮件给客户",
+    "emailedToast": "发票已发送至 {{email}}。",
+    "noCustomerEmail": "未登记电子邮箱"
   },
   "payments": {
     "countOne": "{{count}} 笔付款",
@@ -397,7 +421,18 @@
     "you": "您",
     "userRequired": "姓名、邮箱、角色和至少 8 位的密码为必填项。",
     "userCreatedToast": "用户已添加。",
-    "userUpdatedToast": "用户已更新。"
+    "userUpdatedToast": "用户已更新。",
+    "logo": "徽标",
+    "uploadLogo": "选择图片",
+    "removeLogo": "移除",
+    "logoHint": "PNG 或 JPEG，最大 40 KB。将打印在发票上。",
+    "logoTooLarge": "请选择不超过 40 KB 的 PNG 或 JPEG 图片。",
+    "logoSavedToast": "徽标已保存。",
+    "logoRemovedToast": "徽标已移除。",
+    "inviteHint": "留空则通过邮件发送邀请。",
+    "inviteSentToast": "邀请已发送。",
+    "inviteFailedToast": "用户已添加，但邀请邮件发送失败。",
+    "resendInvite": "重新发送邀请"
   },
   "status": {
     "received": "已接收",
@@ -413,5 +448,14 @@
     "partial": "部分付款",
     "overdue": "已逾期",
     "void": "已作废"
+  },
+  "track": {
+    "title": "订单状态",
+    "notFound": "找不到该订单。请检查链接或联系门店。",
+    "hello": "{{name}}，您好：",
+    "received": "接收日期：{{date}}",
+    "estimated": "预计完成日期：{{date}}",
+    "updates": "最新进展",
+    "questions": "有疑问？请联系 {{company}}"
   }
 }

@@ -5,6 +5,9 @@
 import { Router } from 'express';
 import { authenticate, requirePermission } from '../middleware/auth.js';
 import { query } from '../services/db.js';
+import { sendMail } from '../services/mailer.js';
+import { trackingPath } from '../services/tracking.js';
+import { appUrl } from '../services/passwordTokens.js';
 
 const router = Router();
 router.use(authenticate);
@@ -12,13 +15,17 @@ router.use(authenticate);
 // ── List work orders ───────────────────────────────────────────────────────────
 router.get('/', requirePermission('work_orders', 'r'), async (req, res, next) => {
   try {
-    const { status, technician_id, search, page = 1, limit = 25 } = req.query;
+    const { status, technician_id, search, stale, page = 1, limit = 25 } = req.query;
     const offset = (Number(page) - 1) * Number(limit);
     const params = [req.user.company_id];
     let where = 'wo.company_id = ?';
 
     if (status) { where += ' AND rs.name = ?'; params.push(status); }
     if (technician_id) { where += ' AND wo.technician_id = ?'; params.push(technician_id); }
+    // Still open more than a week after intake (same rule as the dashboard count).
+    if (stale === 'true') {
+      where += ` AND rs.name NOT IN ('delivered','cancelled') AND wo.intake_date < CURDATE() - INTERVAL 7 DAY`;
+    }
     if (search) {
       where += ` AND (wo.order_number LIKE ? OR c.first_name LIKE ? OR c.last_name LIKE ?)`;
       const s = `%${search}%`;
@@ -106,11 +113,15 @@ router.post('/', requirePermission('work_orders', 'rw'), async (req, res, next) 
 
     // Generate order number: WO-YYYY-NNNN
     const year = new Date().getFullYear();
+    // Sequence comes from the numbers already issued this year, not from
+    // intake dates: a backdated order would otherwise go uncounted and every
+    // later order would be handed the same number (409 on each create).
     const [countRows] = await query(
-      `SELECT COUNT(*) AS cnt FROM work_orders WHERE company_id = ? AND YEAR(intake_date) = ?`,
-      [req.user.company_id, year]
+      `SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX(order_number, '-', -1) AS UNSIGNED)), 0) AS last
+       FROM work_orders WHERE company_id = ? AND order_number LIKE ?`,
+      [req.user.company_id, `WO-${year}-%`]
     );
-    const seq = String(countRows[0].cnt + 1).padStart(4, '0');
+    const seq = String(Number(countRows[0].last) + 1).padStart(4, '0');
     const orderNumber = `WO-${year}-${seq}`;
 
     const [result] = await query(
@@ -165,7 +176,45 @@ router.get('/:id', requirePermission('work_orders', 'r'), async (req, res, next)
       [req.params.id]
     );
 
-    res.json({ ...rows[0], notes });
+    res.json({ ...rows[0], notes, tracking_path: trackingPath(rows[0].id) });
+  } catch (err) { next(err); }
+});
+
+// ── Email the customer their tracking link ─────────────────────────────────────
+router.post('/:id/send-tracking', requirePermission('work_orders', 'rw'), async (req, res, next) => {
+  try {
+    const [rows] = await query(
+      `SELECT wo.id, wo.order_number, c.first_name, c.email AS customer_email,
+              comp.name AS company_name, comp.email AS company_email, comp.phone AS company_phone
+       FROM work_orders wo
+       JOIN customers c ON c.id = wo.customer_id
+       JOIN companies comp ON comp.id = wo.company_id
+       WHERE wo.id = ? AND wo.company_id = ?`,
+      [req.params.id, req.user.company_id]
+    );
+    const wo = rows[0];
+    if (!wo) return res.status(404).json({ error: 'Work order not found.' });
+    if (!wo.customer_email) {
+      return res.status(400).json({ error: 'This customer has no email address on file.' });
+    }
+
+    try {
+      await sendMail({
+        to: wo.customer_email,
+        replyTo: wo.company_email || undefined,
+        subject: `Track your order ${wo.order_number} with ${wo.company_name}`,
+        text: `Hello ${wo.first_name},\n\n` +
+              `You can check the status of order ${wo.order_number} at any time here:\n` +
+              `${appUrl()}${trackingPath(wo.id)}\n\n` +
+              `If you have any questions, reply to this email` +
+              (wo.company_phone ? ` or call ${wo.company_phone}` : '') + `.\n\n` +
+              `${wo.company_name}`
+      });
+    } catch (err) {
+      console.error('[work-orders] Failed to email tracking link:', err.message);
+      return res.status(502).json({ error: 'The email could not be sent. Check the email settings and try again.' });
+    }
+    res.json({ message: 'Tracking link emailed.', to: wo.customer_email });
   } catch (err) { next(err); }
 });
 

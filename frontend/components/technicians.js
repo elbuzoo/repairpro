@@ -1,7 +1,7 @@
 /**
  * RepairPro - Technicians View
  */
-import { api, toast, openModal, closeModal, pluralTerm, terms, escapeHtml, t } from '../app.js';
+import { api, toast, openModal, closeModal, terms, escapeHtml, icon, t } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -10,44 +10,40 @@ export async function render(container) {
     const { data: techs } = await api('/technicians').catch(() => ({ data: [] }));
 
     container.innerHTML = `
-      <div class="page-header">
-        <div><h2>${pluralTerm('technician')}</h2><p>${techs.length === 1 ? t('technicians.activeCountOne', { count: techs.length }) : t('technicians.activeCountOther', { count: techs.length })}</p></div>
-        <button class="btn btn-primary" id="add-tech-btn">+ ${t('common.add')} ${terms.technician}</button>
+      <div class="toolbar">
+        <span class="toolbar-status">${techs.length === 1 ? t('technicians.activeCountOne', { count: techs.length }) : t('technicians.activeCountOther', { count: techs.length })}</span>
+        <div class="toolbar-right">
+          <button class="btn btn-primary" id="add-tech-btn">${icon('plus')} ${t('common.add')} ${terms.technician}</button>
+        </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">
+      <div class="card-grid">
         ${techs.length === 0
-          ? `<div class="card card-body"><div class="empty-state"><div class="empty-state-icon">🔧</div><h3>${t('technicians.emptyTitle')}</h3></div></div>`
+          ? `<div class="card" style="grid-column:1/-1;"><div class="empty-state"><div class="empty-state-icon">${icon('wrench')}</div><h3>${t('technicians.emptyTitle')}</h3></div></div>`
           : techs.map(tech => {
               const specs = tech.specializations || [];
               return `
-                <div class="card">
-                  <div class="card-body">
-                    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
-                      <div style="display:flex;gap:10px;align-items:center;">
-                        <div style="width:44px;height:44px;background:var(--blue-600);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:18px;font-weight:700;">
-                          ${escapeHtml(tech.first_name[0])}${escapeHtml(tech.last_name[0])}
-                        </div>
-                        <div>
-                          <div style="font-weight:600;font-size:15px;">${escapeHtml(tech.first_name)} ${escapeHtml(tech.last_name)}</div>
-                          <div style="font-size:12px;color:var(--gray-500);">${escapeHtml(tech.email) || '—'}</div>
-                        </div>
-                      </div>
-                      <button class="btn btn-secondary btn-xs edit-tech-btn" data-id="${tech.id}">${t('common.edit')}</button>
+                <div class="card tech-card">
+                  <div class="tech-card-head">
+                    <div class="monogram">${escapeHtml(tech.first_name[0])}${escapeHtml(tech.last_name[0])}</div>
+                    <div class="tech-card-id">
+                      <div class="tech-name">${escapeHtml(tech.first_name)} ${escapeHtml(tech.last_name)}</div>
+                      <div class="tech-email">${escapeHtml(tech.email) || '—'}</div>
                     </div>
+                    <button class="btn btn-secondary btn-xs edit-tech-btn" data-id="${tech.id}">${t('common.edit')}</button>
+                  </div>
 
-                    <div style="display:flex;gap:16px;margin-bottom:12px;">
-                      <div><div style="font-size:11px;color:var(--gray-400);text-transform:uppercase;letter-spacing:.5px;">${t('technicians.jobsLabel')}</div>
-                        <div style="font-family:var(--font-mono);font-weight:700;font-size:18px;">${tech.total_jobs || 0}</div></div>
-                      <div><div style="font-size:11px;color:var(--gray-400);text-transform:uppercase;letter-spacing:.5px;">${t('technicians.doneLabel')}</div>
-                        <div style="font-family:var(--font-mono);font-weight:700;font-size:18px;color:var(--green-600);">${tech.completed_jobs || 0}</div></div>
-                      <div><div style="font-size:11px;color:var(--gray-400);text-transform:uppercase;letter-spacing:.5px;">${t('technicians.activeLabel')}</div>
-                        <div style="font-family:var(--font-mono);font-weight:700;font-size:18px;color:var(--blue-600);">${tech.active_jobs || 0}</div></div>
-                    </div>
+                  <div class="stat-row">
+                    <div><div class="stat-label">${t('technicians.jobsLabel')}</div>
+                      <div class="stat-value">${tech.total_jobs || 0}</div></div>
+                    <div><div class="stat-label">${t('technicians.doneLabel')}</div>
+                      <div class="stat-value green">${tech.completed_jobs || 0}</div></div>
+                    <div><div class="stat-label">${t('technicians.activeLabel')}</div>
+                      <div class="stat-value blue">${tech.active_jobs || 0}</div></div>
+                  </div>
 
-                    <div style="display:flex;flex-wrap:wrap;gap:4px;">
-                      ${specs.map(s => `<span class="badge badge-blue">${escapeHtml(s)}</span>`).join('')}
-                    </div>
+                  <div class="tag-list">
+                    ${specs.map(s => `<span class="badge badge-gray">${escapeHtml(s)}</span>`).join('')}
                   </div>
                 </div>`;
             }).join('')
@@ -81,16 +77,16 @@ export async function render(container) {
       </div>
       <div class="form-group">
         <label class="form-label">${t('technicians.specializations')}</label>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <div class="check-list">
           ${allSpecs.map(s => `
-            <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;">
+            <label class="check-label">
               <input type="checkbox" class="spec-check" value="${s}" ${specs.includes(s)?'checked':''}> ${s}
             </label>`).join('')}
         </div>
       </div>
       <div class="form-group"><label class="form-label">${t('common.notes')}</label>
         <textarea class="form-textarea" id="tf-notes">${escapeHtml(tech?.notes)}</textarea></div>
-      <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
+      <div class="modal-footer">
         <button class="btn btn-secondary" id="tf-cancel">${t('common.cancel')}</button>
         <button class="btn btn-primary" id="tf-save">${isEdit ? t('common.save') : t('common.create')}</button>
       </div>

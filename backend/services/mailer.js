@@ -26,11 +26,12 @@ function getTransporter() {
 }
 
 /**
- * @param {{to: string, subject: string, text: string}} message
+ * @param {{to: string, subject: string, text: string, replyTo?: string,
+ *          attachments?: {filename: string, content: Buffer, contentType?: string}[]}} message
  */
-export async function sendMail({ to, subject, text }) {
+export async function sendMail({ to, subject, text, replyTo, attachments }) {
   if (process.env.NODE_ENV === 'test') {
-    outbox.push({ to, subject, text });
+    outbox.push({ to, subject, text, replyTo, attachments });
     return;
   }
   if (!process.env.SMTP_HOST) {
@@ -39,6 +40,6 @@ export async function sendMail({ to, subject, text }) {
   }
   await getTransporter().sendMail({
     from: process.env.EMAIL_FROM || 'RepairPro <noreply@localhost>',
-    to, subject, text
+    to, subject, text, replyTo, attachments
   });
 }

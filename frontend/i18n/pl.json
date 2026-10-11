@@ -45,7 +45,8 @@
       "normal": "Normalny",
       "high": "Wysoki",
       "urgent": "Pilny"
-    }
+    },
+    "exportCsv": "Eksportuj CSV"
   },
   "auth": {
     "tagline": "Zarządzanie Naprawą AGD",
@@ -112,31 +113,41 @@
     "backToSignIn": "Wróć do logowania",
     "changePassword": "Zmień hasło",
     "currentPassword": "Obecne hasło",
-    "passwordChanged": "Hasło zostało zmienione."
+    "passwordChanged": "Hasło zostało zmienione.",
+    "agreeTerms": "Tworząc konto, akceptujesz:",
+    "terms": "Regulamin",
+    "privacy": "Polityka prywatności"
   },
   "nav": {
     "dashboard": "Panel",
     "inventory": "Magazyn",
     "reports": "Raporty",
     "settings": "Ustawienia",
-    "logout": "Wyloguj"
+    "logout": "Wyloguj",
+    "menu": "Menu",
+    "theme": "Tryb ciemny",
+    "searchAll": "Szukaj wszędzie…",
+    "noResults": "Brak wyników."
   },
   "dashboard": {
     "loadingDashboard": "Ładowanie panelu…",
     "failedToLoad": "Nie udało się załadować panelu: {{message}}",
     "monthRevenue": "Przychód w Tym Miesiącu",
-    "collectedPayments": "💰 Otrzymane płatności",
+    "collectedPayments": "Otrzymane płatności",
     "accountsReceivable": "Należności",
-    "outstandingInvoices": "📄 Nieopłacone faktury",
+    "outstandingInvoices": "Nieopłacone faktury",
     "openWorkOrders": "Otwarte Zlecenia",
-    "activeRepairs": "🔧 Aktywne naprawy",
+    "activeRepairs": "Aktywne naprawy",
     "totalCustomers": "Łączna Liczba Klientów",
-    "registeredClients": "👥 Zarejestrowani klienci",
+    "registeredClients": "Zarejestrowani klienci",
     "monthlyRevenue": "Przychód Miesięczny — {{year}}",
     "noRevenueData": "Brak jeszcze danych o przychodach za ten rok.",
     "orderStatus": "Status Zleceń",
     "noWorkOrdersYet": "Brak jeszcze zleceń.",
-    "recentWorkOrders": "Ostatnie Zlecenia"
+    "recentWorkOrders": "Ostatnie Zlecenia",
+    "needsAttention": "Wymaga uwagi",
+    "allClear": "Obecnie nic nie wymaga uwagi.",
+    "attLowStock": "Niski stan magazynowy"
   },
   "customers": {
     "loadingCustomers": "Ładowanie klientów…",
@@ -202,7 +213,17 @@
     "activityLog": "Dziennik Aktywności",
     "addNotePlaceholder": "Dodaj notatkę…",
     "addNoteBtn": "Dodaj",
-    "systemAuthor": "System"
+    "systemAuthor": "System",
+    "openOver7Days": "Otwarte ponad 7 dni",
+    "printTicket": "Drukuj potwierdzenie",
+    "copyTrackingLink": "Kopiuj link do śledzenia",
+    "trackingLinkCopied": "Skopiowano link do śledzenia.",
+    "emailTrackingLink": "Wyślij link do klienta",
+    "trackingLinkEmailed": "Link do śledzenia wysłano na {{email}}.",
+    "visibleToCustomer": "Widoczne dla klienta",
+    "ticketTitle": "Potwierdzenie przyjęcia",
+    "trackOnline": "Sprawdź status online:",
+    "signature": "Podpis klienta"
   },
   "technicians": {
     "activeCountOne": "{{count}} aktywny technik",
@@ -220,7 +241,7 @@
   "inventory": {
     "countOne": "{{count}} część",
     "countOther": "Części: {{count}}",
-    "lowStockSuffix": " · ⚠ niski stan: {{count}}",
+    "lowStockSuffix": " · niski stan: {{count}}",
     "searchPlaceholder": "Szukaj części, SKU, marki…",
     "lowStockOnly": "Tylko niski stan",
     "skuHeader": "SKU",
@@ -295,7 +316,7 @@
     "balanceDue": "Zaległa Kwota",
     "paidInFull": "Opłacona w Całości",
     "paymentHistory": "Historia Płatności",
-    "downloadPdf": "📄 Pobierz PDF",
+    "downloadPdf": "Pobierz PDF",
     "recordPaymentBtn": "Zarejestruj Płatność",
     "recordPaymentTitle": "Zarejestruj: {{term}}",
     "balanceDueLine": "{{number}} — Zaległa Kwota: {{amount}}",
@@ -320,7 +341,10 @@
       "service": "usługa",
       "other": "inne"
     },
-    "defaultLaborDescription": "Robocizna"
+    "defaultLaborDescription": "Robocizna",
+    "emailBtn": "Wyślij e-mailem do klienta",
+    "emailedToast": "Fakturę wysłano na {{email}}.",
+    "noCustomerEmail": "Brak adresu e-mail"
   },
   "payments": {
     "countOne": "{{count}} płatność",
@@ -397,7 +421,18 @@
     "you": "Ty",
     "userRequired": "Wymagane są imię i nazwisko, e-mail, rola oraz hasło o długości co najmniej 8 znaków.",
     "userCreatedToast": "Dodano użytkownika.",
-    "userUpdatedToast": "Zaktualizowano użytkownika."
+    "userUpdatedToast": "Zaktualizowano użytkownika.",
+    "logo": "Logo",
+    "uploadLogo": "Wybierz obraz",
+    "removeLogo": "Usuń",
+    "logoHint": "PNG lub JPEG, do 40 KB. Drukowane na fakturach.",
+    "logoTooLarge": "Wybierz obraz PNG lub JPEG o rozmiarze do 40 KB.",
+    "logoSavedToast": "Logo zapisane.",
+    "logoRemovedToast": "Logo usunięte.",
+    "inviteHint": "Pozostaw puste, aby wysłać zaproszenie e-mailem.",
+    "inviteSentToast": "Zaproszenie wysłane.",
+    "inviteFailedToast": "Dodano użytkownika, ale nie udało się wysłać zaproszenia.",
+    "resendInvite": "Wyślij zaproszenie ponownie"
   },
   "status": {
     "received": "Przyjęte",
@@ -413,5 +448,14 @@
     "partial": "Częściowa",
     "overdue": "Przeterminowana",
     "void": "Unieważniona"
+  },
+  "track": {
+    "title": "Status zlecenia",
+    "notFound": "Nie znaleziono zlecenia. Sprawdź link lub skontaktuj się z serwisem.",
+    "hello": "Dzień dobry, {{name}},",
+    "received": "Przyjęto {{date}}",
+    "estimated": "Przewidywane zakończenie: {{date}}",
+    "updates": "Aktualności",
+    "questions": "Pytania? Skontaktuj się z {{company}}"
   }
 }

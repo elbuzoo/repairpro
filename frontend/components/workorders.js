@@ -1,13 +1,14 @@
 /**
  * RepairPro - Work Orders View
  */
-import { api, formatCurrency, formatDate, statusBadge, priorityBadge, toast, openModal, closeModal, pluralTerm, terms, enabledModules, escapeHtml, t } from '../app.js';
+import { api, formatCurrency, formatDate, statusBadge, priorityBadge, toast, openModal, closeModal, terms, enabledModules, escapeHtml, icon, holdInputFocus, getCurrentUser, t } from '../app.js';
 
-export async function render(container) {
+export async function render(container, params = {}) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
 
   let filterStatus = '';
-  let search = '';
+  let search = params.search || '';
+  let staleOnly = !!params.stale;
   let STATUSES = [];
   try {
     ({ data: STATUSES } = await api('/work-orders/statuses'));
@@ -22,6 +23,7 @@ export async function render(container) {
       const params = new URLSearchParams({ limit: 100 });
       if (filterStatus) params.append('status', filterStatus);
       if (search)       params.append('search', search);
+      if (staleOnly)    params.append('stale', 'true');
       data = await api(`/work-orders?${params}`);
     } catch (err) {
       container.innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
@@ -31,29 +33,26 @@ export async function render(container) {
     const orders = data.data || [];
     const showTechnicians = !enabledModules || enabledModules.includes('technicians');
     const colCount = showTechnicians ? 9 : 8;
+    const restoreFocus = holdInputFocus('wo-search');
 
     container.innerHTML = `
-      <div class="page-header">
-        <div>
-          <h2>${pluralTerm('workOrder')}</h2>
-          <p>${orders.length === 1 ? t('workOrders.foundOne', { count: orders.length }) : t('workOrders.foundOther', { count: orders.length })}</p>
-        </div>
-        <button class="btn btn-primary" id="new-wo-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          ${t('common.new')} ${terms.workOrder}
-        </button>
-      </div>
-
       <div class="toolbar">
         <div class="toolbar-left">
           <div class="search-input-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" class="form-input" id="wo-search" placeholder="${t('workOrders.searchPlaceholder')}" value="${search}">
+            <input type="text" class="form-input" id="wo-search" placeholder="${t('workOrders.searchPlaceholder')}" aria-label="${t('workOrders.searchPlaceholder')}" value="${escapeHtml(search)}">
           </div>
-          <select class="form-select" id="wo-status-filter" style="width:auto;">
+          <select class="form-select" id="wo-status-filter" style="width:auto;" aria-label="${t('common.status')}">
             <option value="">${t('workOrders.allStatuses')}</option>
             ${STATUSES.map(s => `<option value="${s.key}" ${filterStatus===s.key?'selected':''}>${s.label}</option>`).join('')}
           </select>
+          <label class="check-label">
+            <input type="checkbox" id="wo-stale-filter" ${staleOnly ? 'checked' : ''}> ${t('workOrders.openOver7Days')}
+          </label>
+        </div>
+        <div class="toolbar-right">
+          <span class="toolbar-status">${orders.length === 1 ? t('workOrders.foundOne', { count: orders.length }) : t('workOrders.foundOther', { count: orders.length })}</span>
+          <button class="btn btn-primary" id="new-wo-btn">${icon('plus')} ${t('common.new')} ${terms.workOrder}</button>
         </div>
       </div>
 
@@ -76,7 +75,7 @@ export async function render(container) {
             <tbody>
               ${orders.length === 0
                 ? `<tr><td colspan="${colCount}"><div class="empty-state">
-                    <div class="empty-state-icon">🔧</div>
+                    <div class="empty-state-icon">${icon('wrench')}</div>
                     <h3>${t('workOrders.emptyTitle')}</h3>
                     <p>${t('workOrders.emptyDesc')}</p>
                    </div></td></tr>`
@@ -85,11 +84,11 @@ export async function render(container) {
                     <td class="td-mono td-primary">${wo.order_number}</td>
                     <td>
                       <div style="font-weight:500;">${escapeHtml(wo.customer_name)}</div>
-                      <div style="font-size:12px;color:var(--gray-400);">${escapeHtml(wo.customer_phone)}</div>
+                      <div class="td-sub">${escapeHtml(wo.customer_phone)}</div>
                     </td>
                     <td style="color:var(--gray-600);">
                       ${wo.appliance_brand ? `${escapeHtml(wo.appliance_brand)} ${escapeHtml(wo.appliance_model)}` : '—'}
-                      ${wo.appliance_category ? `<div style="font-size:11px;color:var(--gray-400);">${escapeHtml(wo.appliance_category)}</div>` : ''}
+                      ${wo.appliance_category ? `<div class="td-sub">${escapeHtml(wo.appliance_category)}</div>` : ''}
                     </td>
                     ${showTechnicians ? `<td style="color:var(--gray-600);">${escapeHtml(wo.technician_name) || '—'}</td>` : ''}
                     <td>${priorityBadge(wo.priority)}</td>
@@ -107,6 +106,8 @@ export async function render(container) {
       </div>
     `;
 
+    restoreFocus(container);
+
     // Events
     let st;
     container.querySelector('#wo-search').addEventListener('input', (e) => {
@@ -116,6 +117,10 @@ export async function render(container) {
 
     container.querySelector('#wo-status-filter').addEventListener('change', (e) => {
       filterStatus = e.target.value; loadAndRender();
+    });
+
+    container.querySelector('#wo-stale-filter').addEventListener('change', (e) => {
+      staleOnly = e.target.checked; loadAndRender();
     });
 
     container.querySelector('#new-wo-btn').addEventListener('click', () => openNewWOModal());
@@ -198,7 +203,7 @@ export async function render(container) {
             <input class="form-input" id="nw-model" placeholder="${t('workOrders.modelPlaceholder')}">
           </div>
         </div>` : ''}
-        <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
+        <div class="modal-footer">
           <button class="btn btn-secondary" id="nw-cancel">${t('common.cancel')}</button>
           <button class="btn btn-primary" id="nw-save">${t('common.create')} ${terms.workOrder}</button>
         </div>
@@ -267,33 +272,39 @@ export async function render(container) {
         <!-- Header info -->
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--gray-200);">
           <div>
-            <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">${terms.customer}</div>
+            <div class="field-label">${terms.customer}</div>
             <div style="font-weight:600;font-size:15px;">${escapeHtml(wo.customer_name)}</div>
             <div style="font-size:13px;color:var(--gray-500);">${escapeHtml(wo.customer_phone)} ${wo.customer_email ? '· '+escapeHtml(wo.customer_email) : ''}</div>
           </div>
           <div>
-            <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">${terms.appliance}</div>
+            <div class="field-label">${terms.appliance}</div>
             <div style="font-weight:600;">${wo.brand ? `${escapeHtml(wo.brand)} ${escapeHtml(wo.model)}` : '—'}</div>
             <div style="font-size:13px;color:var(--gray-500);">${escapeHtml(wo.appliance_category)}</div>
           </div>
           <div>
-            <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">${t('common.status')}</div>
+            <div class="field-label">${t('common.status')}</div>
             ${statusBadge(wo.status_key)}
           </div>
           <div>
-            <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">${t('workOrders.priorityHeader')}</div>
+            <div class="field-label">${t('workOrders.priorityHeader')}</div>
             ${priorityBadge(wo.priority)}
           </div>
           <div>
-            <div style="font-size:13px;color:var(--gray-500);margin-bottom:2px;">${t('workOrders.intakeDate')}</div>
+            <div class="field-label">${t('workOrders.intakeDate')}</div>
             <div style="font-weight:500;">${formatDate(wo.intake_date)}</div>
           </div>
+        </div>
+
+        <div class="inline-actions">
+          <button class="btn btn-secondary btn-sm" id="wo-print-btn">${t('workOrders.printTicket')}</button>
+          <button class="btn btn-secondary btn-sm" id="wo-copy-link-btn">${t('workOrders.copyTrackingLink')}</button>
+          <button class="btn btn-secondary btn-sm" id="wo-email-link-btn" ${wo.customer_email ? '' : 'disabled'} title="${escapeHtml(wo.customer_email) || t('invoices.noCustomerEmail')}">${t('workOrders.emailTrackingLink')}</button>
         </div>
 
         <!-- Problem & Diagnosis -->
         <div class="form-grid-2" style="margin-bottom:16px;">
           <div>
-            <div class="form-label" style="margin-bottom:4px;">${t('workOrders.problemReported')}</div>
+            <div class="field-label">${t('workOrders.problemReported')}</div>
             <div style="font-size:13.5px;color:var(--gray-700);line-height:1.5;">${escapeHtml(wo.problem_description)}</div>
           </div>
           <div class="form-group">
@@ -339,41 +350,44 @@ export async function render(container) {
         </div>
 
         <!-- Total preview -->
-        <div style="background:var(--blue-50);border:1px solid var(--blue-100);border-radius:8px;padding:12px 16px;display:flex;gap:24px;margin-bottom:20px;flex-wrap:wrap;">
+        <div class="stat-row is-boxed">
           <div>
-            <div style="font-size:11px;color:var(--blue-600);font-weight:500;text-transform:uppercase;letter-spacing:.5px;">${t('workOrders.laborTotal')}</div>
-            <div class="td-mono" id="tot-labor" style="font-size:16px;font-weight:700;color:var(--gray-900);">${formatCurrency(wo.labor_cost)}</div>
+            <div class="stat-label">${t('workOrders.laborTotal')}</div>
+            <div class="stat-value" id="tot-labor">${formatCurrency(wo.labor_cost)}</div>
           </div>
           <div>
-            <div style="font-size:11px;color:var(--blue-600);font-weight:500;text-transform:uppercase;letter-spacing:.5px;">${t('workOrders.partsTotal')}</div>
-            <div class="td-mono" id="tot-parts" style="font-size:16px;font-weight:700;color:var(--gray-900);">${formatCurrency(wo.parts_cost)}</div>
+            <div class="stat-label">${t('workOrders.partsTotal')}</div>
+            <div class="stat-value" id="tot-parts">${formatCurrency(wo.parts_cost)}</div>
           </div>
           <div>
-            <div style="font-size:11px;color:var(--blue-600);font-weight:500;text-transform:uppercase;letter-spacing:.5px;">${t('common.total')}</div>
-            <div class="td-mono" id="tot-total" style="font-size:16px;font-weight:700;color:var(--blue-700);">${formatCurrency(wo.total_cost)}</div>
+            <div class="stat-label">${t('common.total')}</div>
+            <div class="stat-value blue" id="tot-total">${formatCurrency(wo.total_cost)}</div>
           </div>
         </div>
 
         <!-- Activity Notes -->
         <div style="margin-bottom:16px;">
-          <div style="font-weight:600;font-size:14px;margin-bottom:10px;">${t('workOrders.activityLog')}</div>
+          <div class="section-title">${t('workOrders.activityLog')}</div>
           <div id="notes-list">
             ${(wo.notes || []).map(n => `
               <div class="note-item">
                 <div class="note-avatar">${escapeHtml((n.author || 'S').charAt(0))}</div>
                 <div class="note-content">
-                  <div class="note-meta">${n.author ? escapeHtml(n.author) : t('workOrders.systemAuthor')} · ${formatDate(n.created_at)}</div>
+                  <div class="note-meta">${n.author ? escapeHtml(n.author) : t('workOrders.systemAuthor')} · ${formatDate(n.created_at)}${n.is_customer_visible ? ` <span class="badge badge-blue">${t('workOrders.visibleToCustomer')}</span>` : ''}</div>
                   <div class="note-text">${escapeHtml(n.note)}</div>
                 </div>
               </div>`).join('')}
           </div>
-          <div style="display:flex;gap:8px;margin-top:12px;">
-            <input class="form-input" id="new-note" placeholder="${t('workOrders.addNotePlaceholder')}" style="flex:1;">
+          <div class="inline-form">
+            <input class="form-input" id="new-note" placeholder="${t('workOrders.addNotePlaceholder')}" aria-label="${t('workOrders.addNotePlaceholder')}">
             <button class="btn btn-secondary" id="add-note-btn">${t('workOrders.addNoteBtn')}</button>
           </div>
+          <label class="check-label" style="margin-top:8px;">
+            <input type="checkbox" id="new-note-visible"> ${t('workOrders.visibleToCustomer')}
+          </label>
         </div>
 
-        <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
+        <div class="modal-footer">
           <button class="btn btn-secondary" id="wo-cancel">${t('common.close')}</button>
           <button class="btn btn-primary" id="wo-save">${t('common.saveChanges')}</button>
         </div>
@@ -394,6 +408,31 @@ export async function render(container) {
 
       body.querySelector('#wo-cancel').addEventListener('click', closeModal);
 
+      const trackingUrl = `${location.origin}${wo.tracking_path}`;
+      body.querySelector('#wo-copy-link-btn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(trackingUrl);
+        } catch {
+          // Clipboard access can be refused (permissions, non-HTTPS): fall back to a selection copy.
+          const field = document.createElement('input');
+          field.value = trackingUrl;
+          body.appendChild(field);
+          field.select();
+          document.execCommand('copy');
+          field.remove();
+        }
+        toast(t('workOrders.trackingLinkCopied'));
+      });
+      body.querySelector('#wo-email-link-btn').addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        try {
+          const sent = await api(`/work-orders/${woId}/send-tracking`, { method: 'POST' });
+          toast(t('workOrders.trackingLinkEmailed', { email: sent.to }));
+        } catch (err) { toast(err.message, 'error'); }
+        e.target.disabled = false;
+      });
+      body.querySelector('#wo-print-btn').addEventListener('click', () => printTicket(wo, trackingUrl));
+
       body.querySelector('#wo-save').addEventListener('click', async () => {
         try {
           await api(`/work-orders/${woId}`, {
@@ -413,6 +452,10 @@ export async function render(container) {
         } catch (err) { toast(err.message, 'error'); }
       });
 
+      body.querySelector('#new-note').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); body.querySelector('#add-note-btn').click(); }
+      });
+
       body.querySelector('#add-note-btn').addEventListener('click', async () => {
         const noteInput = body.querySelector('#new-note');
         const noteText  = noteInput.value.trim();
@@ -420,7 +463,7 @@ export async function render(container) {
         try {
           await api(`/work-orders/${woId}/notes`, {
             method: 'POST',
-            body: JSON.stringify({ note: noteText })
+            body: JSON.stringify({ note: noteText, is_customer_visible: body.querySelector('#new-note-visible').checked })
           });
           noteInput.value = '';
           // Refresh notes
@@ -429,7 +472,7 @@ export async function render(container) {
             <div class="note-item">
               <div class="note-avatar">${escapeHtml((n.author || 'S').charAt(0))}</div>
               <div class="note-content">
-                <div class="note-meta">${n.author ? escapeHtml(n.author) : t('workOrders.systemAuthor')} · ${formatDate(n.created_at)}</div>
+                <div class="note-meta">${n.author ? escapeHtml(n.author) : t('workOrders.systemAuthor')} · ${formatDate(n.created_at)}${n.is_customer_visible ? ` <span class="badge badge-blue">${t('workOrders.visibleToCustomer')}</span>` : ''}</div>
                 <div class="note-text">${escapeHtml(n.note)}</div>
               </div>
             </div>`).join('');
@@ -442,4 +485,40 @@ export async function render(container) {
   }
 
   await loadAndRender();
+}
+
+// Drop-off ticket: fills #print-area and prints it. styles.css hides everything
+// else while body.printing-ticket is set, so no new window is needed.
+function printTicket(wo, trackingUrl) {
+  const row = (label, value) => value ? `<tr><th>${label}</th><td>${value}</td></tr>` : '';
+  const area = document.getElementById('print-area');
+  area.innerHTML = `
+    <div class="ticket">
+      <div class="ticket-head">
+        <div>
+          <div class="ticket-company">${escapeHtml(getCurrentUser()?.companyName || '')}</div>
+          <div>${t('workOrders.ticketTitle')}</div>
+        </div>
+        <div class="ticket-number">${escapeHtml(wo.order_number)}</div>
+      </div>
+      <table class="ticket-table">
+        ${row(terms.customer, escapeHtml(wo.customer_name))}
+        ${row(t('common.phone'), escapeHtml(wo.customer_phone))}
+        ${row(terms.appliance, [wo.brand, wo.model].filter(Boolean).map(escapeHtml).join(' '))}
+        ${row(t('customers.serialHeader'), escapeHtml(wo.serial_number))}
+        ${row(t('workOrders.intakeDate'), formatDate(wo.intake_date))}
+        ${row(t('workOrders.estCompletion'), wo.estimated_completion ? formatDate(wo.estimated_completion) : '')}
+        ${row(t('workOrders.problemReported'), escapeHtml(wo.problem_description))}
+      </table>
+      <p class="ticket-track">${t('workOrders.trackOnline')}<br><strong>${escapeHtml(trackingUrl)}</strong></p>
+      <div class="ticket-sign"><span>${t('workOrders.signature')}</span><span>${t('common.date')}</span></div>
+    </div>`;
+  document.body.classList.add('printing-ticket');
+  const done = () => {
+    document.body.classList.remove('printing-ticket');
+    area.innerHTML = '';
+    window.removeEventListener('afterprint', done);
+  };
+  window.addEventListener('afterprint', done);
+  window.print();
 }

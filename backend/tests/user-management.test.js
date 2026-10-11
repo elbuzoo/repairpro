@@ -81,7 +81,8 @@ describe('Listing', () => {
 describe('Creating a user', () => {
   it('rejects missing or non-string required fields', async () => {
     for (const overrides of [
-      { first_name: '' }, { last_name: undefined }, { email: 12345 }, { password: undefined }
+      // A missing password is no longer an error: it means "send an invitation" (suite #21).
+      { first_name: '' }, { last_name: undefined }, { email: 12345 }, { password: 12345678 }
     ]) {
       const res = await createUser(companyA, overrides);
       assert.equal(res.status, 400, JSON.stringify(overrides));

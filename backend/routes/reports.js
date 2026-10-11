@@ -56,7 +56,29 @@ router.get('/dashboard', requirePermission('reports', 'r'), async (req, res, nex
       [cid]
     );
 
+    const [[overdue]] = await query(
+      `SELECT COUNT(*) AS count, COALESCE(SUM(amount_due),0) AS amount FROM invoices
+       WHERE company_id=? AND (status='overdue' OR (status IN ('sent','partial') AND due_date < CURDATE()))`,
+      [cid]
+    );
+    const [[lowStock]] = await query(
+      'SELECT COUNT(*) AS count FROM inventory WHERE company_id=? AND is_active=1 AND quantity_on_hand <= reorder_level',
+      [cid]
+    );
+    const [[stale]] = await query(
+      `SELECT COUNT(*) AS count FROM work_orders wo
+       JOIN repair_statuses rs ON rs.id=wo.status_id
+       WHERE wo.company_id=? AND rs.name NOT IN ('delivered','cancelled')
+         AND wo.intake_date < CURDATE() - INTERVAL 7 DAY`,
+      [cid]
+    );
+
     res.json({
+      attention: {
+        overdueInvoices: { count: overdue.count, amount: Number(overdue.amount) },
+        lowStock:        lowStock.count,
+        staleWorkOrders: stale.count
+      },
       monthRevenue:    rev.month_revenue,
       totalAR:         ar.total_ar,
       openWorkOrders:  woOpen.open_orders,

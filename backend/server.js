@@ -25,6 +25,7 @@ import reportRoutes      from './routes/reports.js';
 import settingsRoutes    from './routes/settings.js';
 import verticalRoutes    from './routes/verticals.js';
 import userRoutes        from './routes/users.js';
+import publicRoutes      from './routes/public.js';
 import { errorHandler }  from './middleware/errorHandler.js';
 import { notFound }      from './middleware/notFound.js';
 import { missingProductionConfig, trustProxySetting, clientIpHeader } from './config/env.js';
@@ -118,6 +119,7 @@ app.use('/api/reports',     reportRoutes);
 app.use('/api/settings',    settingsRoutes);
 app.use('/api/verticals',   verticalRoutes);
 app.use('/api/users',       userRoutes);
+app.use('/api/public',      publicRoutes);
 
 // Any unmatched /api/* request is a real 404 -- must come before the SPA
 // catch-all below, which otherwise serves index.html (200) for any
@@ -127,6 +129,10 @@ app.use('/api', notFound);
 // ── Serve Frontend ─────────────────────────────────────────────────────────────
 const frontendBuild = path.join(__dirname, '../frontend');
 app.use(express.static(frontendBuild));
+// Customer-facing status page; the token in the path is read by track.js.
+app.get('/track/:token', (req, res) => {
+  res.sendFile(path.join(frontendBuild, 'track.html'));
+});
 app.get('*', (req, res) => {
   res.sendFile(path.join(frontendBuild, 'index.html'));
 });

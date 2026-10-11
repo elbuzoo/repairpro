@@ -45,7 +45,8 @@
       "normal": "Звичайний",
       "high": "Високий",
       "urgent": "Терміновий"
-    }
+    },
+    "exportCsv": "Експорт у CSV"
   },
   "auth": {
     "tagline": "Управління ремонтом побутової техніки",
@@ -112,31 +113,41 @@
     "backToSignIn": "Повернутися до входу",
     "changePassword": "Змінити пароль",
     "currentPassword": "Поточний пароль",
-    "passwordChanged": "Пароль змінено."
+    "passwordChanged": "Пароль змінено.",
+    "agreeTerms": "Створюючи обліковий запис, ви приймаєте:",
+    "terms": "Умови використання",
+    "privacy": "Політика конфіденційності"
   },
   "nav": {
     "dashboard": "Панель керування",
     "inventory": "Склад",
     "reports": "Звіти",
     "settings": "Налаштування",
-    "logout": "Вийти"
+    "logout": "Вийти",
+    "menu": "Меню",
+    "theme": "Темна тема",
+    "searchAll": "Пошук усюди…",
+    "noResults": "Нічого не знайдено."
   },
   "dashboard": {
     "loadingDashboard": "Завантаження панелі керування…",
     "failedToLoad": "Не вдалося завантажити панель керування: {{message}}",
     "monthRevenue": "Дохід за цей місяць",
-    "collectedPayments": "💰 Отримані платежі",
+    "collectedPayments": "Отримані платежі",
     "accountsReceivable": "Дебіторська заборгованість",
-    "outstandingInvoices": "📄 Несплачені рахунки",
+    "outstandingInvoices": "Несплачені рахунки",
     "openWorkOrders": "Відкриті замовлення на роботу",
-    "activeRepairs": "🔧 Активні ремонти",
+    "activeRepairs": "Активні ремонти",
     "totalCustomers": "Усього клієнтів",
-    "registeredClients": "👥 Зареєстровані клієнти",
+    "registeredClients": "Зареєстровані клієнти",
     "monthlyRevenue": "Місячний дохід — {{year}}",
     "noRevenueData": "Даних про дохід за цей рік ще немає.",
     "orderStatus": "Статус замовлення",
     "noWorkOrdersYet": "Ще немає замовлень на роботу.",
-    "recentWorkOrders": "Останні замовлення на роботу"
+    "recentWorkOrders": "Останні замовлення на роботу",
+    "needsAttention": "Потребує уваги",
+    "allClear": "Зараз ніщо не потребує уваги.",
+    "attLowStock": "Мало на складі"
   },
   "customers": {
     "loadingCustomers": "Завантаження клієнтів…",
@@ -202,7 +213,17 @@
     "activityLog": "Журнал активності",
     "addNotePlaceholder": "Додати примітку…",
     "addNoteBtn": "Додати",
-    "systemAuthor": "Система"
+    "systemAuthor": "Система",
+    "openOver7Days": "Відкриті понад 7 днів",
+    "printTicket": "Друк квитанції",
+    "copyTrackingLink": "Копіювати посилання для відстеження",
+    "trackingLinkCopied": "Посилання для відстеження скопійовано.",
+    "emailTrackingLink": "Надіслати посилання клієнту",
+    "trackingLinkEmailed": "Посилання для відстеження надіслано на {{email}}.",
+    "visibleToCustomer": "Видно клієнту",
+    "ticketTitle": "Квитанція про прийом",
+    "trackOnline": "Перевірити статус онлайн:",
+    "signature": "Підпис клієнта"
   },
   "technicians": {
     "activeCountOne": "{{count}} активний технік",
@@ -220,7 +241,7 @@
   "inventory": {
     "countOne": "{{count}} запчастина",
     "countOther": "{{count}} запчастин",
-    "lowStockSuffix": " · ⚠ {{count}} низький запас",
+    "lowStockSuffix": " · {{count}} низький запас",
     "searchPlaceholder": "Пошук запчастин, SKU, марки…",
     "lowStockOnly": "Лише низький запас",
     "skuHeader": "SKU",
@@ -295,7 +316,7 @@
     "balanceDue": "Заборгованість",
     "paidInFull": "Сплачено повністю",
     "paymentHistory": "Історія платежів",
-    "downloadPdf": "📄 Завантажити PDF",
+    "downloadPdf": "Завантажити PDF",
     "recordPaymentBtn": "Записати платіж",
     "recordPaymentTitle": "Записати {{term}}",
     "balanceDueLine": "{{number}} — Заборгованість: {{amount}}",
@@ -320,7 +341,10 @@
       "service": "послуга",
       "other": "інше"
     },
-    "defaultLaborDescription": "Робота"
+    "defaultLaborDescription": "Робота",
+    "emailBtn": "Надіслати клієнту поштою",
+    "emailedToast": "Рахунок надіслано на {{email}}.",
+    "noCustomerEmail": "Електронну адресу не вказано"
   },
   "payments": {
     "countOne": "{{count}} платіж",
@@ -397,7 +421,18 @@
     "you": "Ви",
     "userRequired": "Потрібні ім'я, електронна адреса, роль і пароль щонайменше з 8 символів.",
     "userCreatedToast": "Користувача додано.",
-    "userUpdatedToast": "Користувача оновлено."
+    "userUpdatedToast": "Користувача оновлено.",
+    "logo": "Логотип",
+    "uploadLogo": "Вибрати зображення",
+    "removeLogo": "Видалити",
+    "logoHint": "PNG або JPEG, до 40 КБ. Друкується на рахунках.",
+    "logoTooLarge": "Виберіть зображення PNG або JPEG розміром до 40 КБ.",
+    "logoSavedToast": "Логотип збережено.",
+    "logoRemovedToast": "Логотип видалено.",
+    "inviteHint": "Залиште порожнім, щоб надіслати запрошення поштою.",
+    "inviteSentToast": "Запрошення надіслано.",
+    "inviteFailedToast": "Користувача додано, але запрошення надіслати не вдалося.",
+    "resendInvite": "Надіслати запрошення ще раз"
   },
   "status": {
     "received": "Отримано",
@@ -413,5 +448,14 @@
     "partial": "Частково",
     "overdue": "Прострочено",
     "void": "Анульовано"
+  },
+  "track": {
+    "title": "Статус замовлення",
+    "notFound": "Замовлення не знайдено. Перевірте посилання або зверніться до майстерні.",
+    "hello": "Вітаємо, {{name}}!",
+    "received": "Прийнято {{date}}",
+    "estimated": "Очікувана готовність: {{date}}",
+    "updates": "Новини",
+    "questions": "Є запитання? Зверніться до {{company}}"
   }
 }

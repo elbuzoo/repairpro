@@ -45,7 +45,8 @@
       "normal": "Bình Thường",
       "high": "Cao",
       "urgent": "Khẩn Cấp"
-    }
+    },
+    "exportCsv": "Xuất CSV"
   },
   "auth": {
     "tagline": "Quản Lý Sửa Chữa Thiết Bị Gia Dụng",
@@ -112,31 +113,41 @@
     "backToSignIn": "Quay lại đăng nhập",
     "changePassword": "Đổi mật khẩu",
     "currentPassword": "Mật khẩu hiện tại",
-    "passwordChanged": "Đã đổi mật khẩu."
+    "passwordChanged": "Đã đổi mật khẩu.",
+    "agreeTerms": "Khi tạo tài khoản, bạn đồng ý với:",
+    "terms": "Điều khoản dịch vụ",
+    "privacy": "Chính sách quyền riêng tư"
   },
   "nav": {
     "dashboard": "Bảng Điều Khiển",
     "inventory": "Kho Hàng",
     "reports": "Báo Cáo",
     "settings": "Cài Đặt",
-    "logout": "Đăng Xuất"
+    "logout": "Đăng Xuất",
+    "menu": "Trình đơn",
+    "theme": "Chế độ tối",
+    "searchAll": "Tìm kiếm tất cả…",
+    "noResults": "Không có kết quả."
   },
   "dashboard": {
     "loadingDashboard": "Đang tải bảng điều khiển…",
     "failedToLoad": "Không thể tải bảng điều khiển: {{message}}",
     "monthRevenue": "Doanh Thu Tháng Này",
-    "collectedPayments": "💰 Khoản đã thu",
+    "collectedPayments": "Khoản đã thu",
     "accountsReceivable": "Công Nợ Phải Thu",
-    "outstandingInvoices": "📄 Hóa đơn chưa thanh toán",
+    "outstandingInvoices": "Hóa đơn chưa thanh toán",
     "openWorkOrders": "Đơn Sửa Chữa Đang Xử Lý",
-    "activeRepairs": "🔧 Đang sửa chữa",
+    "activeRepairs": "Đang sửa chữa",
     "totalCustomers": "Tổng Số Khách Hàng",
-    "registeredClients": "👥 Khách hàng đã đăng ký",
+    "registeredClients": "Khách hàng đã đăng ký",
     "monthlyRevenue": "Doanh Thu Theo Tháng — {{year}}",
     "noRevenueData": "Chưa có dữ liệu doanh thu cho năm nay.",
     "orderStatus": "Trạng Thái Đơn Hàng",
     "noWorkOrdersYet": "Chưa có đơn sửa chữa nào.",
-    "recentWorkOrders": "Đơn Sửa Chữa Gần Đây"
+    "recentWorkOrders": "Đơn Sửa Chữa Gần Đây",
+    "needsAttention": "Cần xử lý",
+    "allClear": "Hiện không có gì cần xử lý.",
+    "attLowStock": "Sắp hết hàng"
   },
   "customers": {
     "loadingCustomers": "Đang tải khách hàng…",
@@ -202,7 +213,17 @@
     "activityLog": "Nhật Ký Hoạt Động",
     "addNotePlaceholder": "Thêm ghi chú…",
     "addNoteBtn": "Thêm",
-    "systemAuthor": "Hệ Thống"
+    "systemAuthor": "Hệ Thống",
+    "openOver7Days": "Mở quá 7 ngày",
+    "printTicket": "In phiếu",
+    "copyTrackingLink": "Sao chép liên kết theo dõi",
+    "trackingLinkCopied": "Đã sao chép liên kết theo dõi.",
+    "emailTrackingLink": "Gửi liên kết cho khách hàng",
+    "trackingLinkEmailed": "Đã gửi liên kết theo dõi đến {{email}}.",
+    "visibleToCustomer": "Hiển thị cho khách hàng",
+    "ticketTitle": "Phiếu tiếp nhận",
+    "trackOnline": "Kiểm tra trạng thái trực tuyến:",
+    "signature": "Chữ ký khách hàng"
   },
   "technicians": {
     "activeCountOne": "{{count}} kỹ thuật viên đang hoạt động",
@@ -220,7 +241,7 @@
   "inventory": {
     "countOne": "{{count}} linh kiện",
     "countOther": "{{count}} linh kiện",
-    "lowStockSuffix": " · ⚠ {{count}} sắp hết hàng",
+    "lowStockSuffix": " · {{count}} sắp hết hàng",
     "searchPlaceholder": "Tìm linh kiện, SKU, hãng…",
     "lowStockOnly": "Chỉ hiện sắp hết hàng",
     "skuHeader": "SKU",
@@ -295,7 +316,7 @@
     "balanceDue": "Số Dư Còn Nợ",
     "paidInFull": "Đã Thanh Toán Đủ",
     "paymentHistory": "Lịch Sử Thanh Toán",
-    "downloadPdf": "📄 Tải PDF",
+    "downloadPdf": "Tải PDF",
     "recordPaymentBtn": "Ghi Nhận Thanh Toán",
     "recordPaymentTitle": "Ghi Nhận {{term}}",
     "balanceDueLine": "{{number}} — Số Dư Còn Nợ: {{amount}}",
@@ -320,7 +341,10 @@
       "service": "dịch vụ",
       "other": "khác"
     },
-    "defaultLaborDescription": "Nhân Công"
+    "defaultLaborDescription": "Nhân Công",
+    "emailBtn": "Gửi email cho khách hàng",
+    "emailedToast": "Đã gửi hóa đơn đến {{email}}.",
+    "noCustomerEmail": "Chưa có địa chỉ email"
   },
   "payments": {
     "countOne": "{{count}} khoản thanh toán",
@@ -397,7 +421,18 @@
     "you": "Bạn",
     "userRequired": "Cần có họ tên, email, vai trò và mật khẩu ít nhất 8 ký tự.",
     "userCreatedToast": "Đã thêm người dùng.",
-    "userUpdatedToast": "Đã cập nhật người dùng."
+    "userUpdatedToast": "Đã cập nhật người dùng.",
+    "logo": "Logo",
+    "uploadLogo": "Chọn ảnh",
+    "removeLogo": "Xóa",
+    "logoHint": "PNG hoặc JPEG, tối đa 40 KB. Được in trên hóa đơn.",
+    "logoTooLarge": "Hãy chọn ảnh PNG hoặc JPEG không quá 40 KB.",
+    "logoSavedToast": "Đã lưu logo.",
+    "logoRemovedToast": "Đã xóa logo.",
+    "inviteHint": "Để trống để gửi lời mời qua email.",
+    "inviteSentToast": "Đã gửi lời mời.",
+    "inviteFailedToast": "Đã thêm người dùng nhưng không gửi được email mời.",
+    "resendInvite": "Gửi lại lời mời"
   },
   "status": {
     "received": "Đã Tiếp Nhận",
@@ -413,5 +448,14 @@
     "partial": "Thanh Toán Một Phần",
     "overdue": "Quá Hạn",
     "void": "Đã Hủy Bỏ"
+  },
+  "track": {
+    "title": "Trạng thái đơn",
+    "notFound": "Không tìm thấy đơn này. Hãy kiểm tra liên kết hoặc liên hệ cửa hàng.",
+    "hello": "Xin chào {{name}},",
+    "received": "Tiếp nhận ngày {{date}}",
+    "estimated": "Dự kiến hoàn thành: {{date}}",
+    "updates": "Cập nhật",
+    "questions": "Có thắc mắc? Liên hệ {{company}}"
   }
 }

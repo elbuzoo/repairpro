@@ -45,7 +45,8 @@
       "normal": "Normală",
       "high": "Ridicată",
       "urgent": "Urgentă"
-    }
+    },
+    "exportCsv": "Exportă CSV"
   },
   "auth": {
     "tagline": "Gestionarea reparațiilor de electrocasnice",
@@ -112,31 +113,41 @@
     "backToSignIn": "Înapoi la autentificare",
     "changePassword": "Schimbă parola",
     "currentPassword": "Parola actuală",
-    "passwordChanged": "Parola a fost schimbată."
+    "passwordChanged": "Parola a fost schimbată.",
+    "agreeTerms": "Prin crearea unui cont accepți:",
+    "terms": "Termenii serviciului",
+    "privacy": "Politica de confidențialitate"
   },
   "nav": {
     "dashboard": "Tablou de bord",
     "inventory": "Inventar",
     "reports": "Rapoarte",
     "settings": "Setări",
-    "logout": "Deconectare"
+    "logout": "Deconectare",
+    "menu": "Meniu",
+    "theme": "Mod întunecat",
+    "searchAll": "Caută peste tot…",
+    "noResults": "Niciun rezultat."
   },
   "dashboard": {
     "loadingDashboard": "Se încarcă tabloul de bord…",
     "failedToLoad": "Nu s-a putut încărca tabloul de bord: {{message}}",
     "monthRevenue": "Venitul lunii curente",
-    "collectedPayments": "💰 Plăți încasate",
+    "collectedPayments": "Plăți încasate",
     "accountsReceivable": "Creanțe",
-    "outstandingInvoices": "📄 Facturi restante",
+    "outstandingInvoices": "Facturi restante",
     "openWorkOrders": "Comenzi de lucru deschise",
-    "activeRepairs": "🔧 Reparații active",
+    "activeRepairs": "Reparații active",
     "totalCustomers": "Total clienți",
-    "registeredClients": "👥 Clienți înregistrați",
+    "registeredClients": "Clienți înregistrați",
     "monthlyRevenue": "Venit lunar — {{year}}",
     "noRevenueData": "Nu există încă date despre venituri pentru acest an.",
     "orderStatus": "Starea comenzii",
     "noWorkOrdersYet": "Nu există încă comenzi de lucru.",
-    "recentWorkOrders": "Comenzi de lucru recente"
+    "recentWorkOrders": "Comenzi de lucru recente",
+    "needsAttention": "Necesită atenție",
+    "allClear": "Momentan nimic nu necesită atenție.",
+    "attLowStock": "Stoc redus"
   },
   "customers": {
     "loadingCustomers": "Se încarcă clienții…",
@@ -202,7 +213,17 @@
     "activityLog": "Jurnal de activitate",
     "addNotePlaceholder": "Adaugă o notă…",
     "addNoteBtn": "Adaugă",
-    "systemAuthor": "Sistem"
+    "systemAuthor": "Sistem",
+    "openOver7Days": "Deschise de peste 7 zile",
+    "printTicket": "Tipărește bonul",
+    "copyTrackingLink": "Copiază linkul de urmărire",
+    "trackingLinkCopied": "Linkul de urmărire a fost copiat.",
+    "emailTrackingLink": "Trimite linkul clientului",
+    "trackingLinkEmailed": "Linkul de urmărire a fost trimis la {{email}}.",
+    "visibleToCustomer": "Vizibil pentru client",
+    "ticketTitle": "Bon de primire",
+    "trackOnline": "Verifică starea online:",
+    "signature": "Semnătura clientului"
   },
   "technicians": {
     "activeCountOne": "{{count}} tehnician activ",
@@ -220,7 +241,7 @@
   "inventory": {
     "countOne": "{{count}} piesă",
     "countOther": "{{count}} piese",
-    "lowStockSuffix": " · ⚠ {{count}} stoc redus",
+    "lowStockSuffix": " · {{count}} stoc redus",
     "searchPlaceholder": "Caută piese, SKU, marcă…",
     "lowStockOnly": "Doar stoc redus",
     "skuHeader": "SKU",
@@ -295,7 +316,7 @@
     "balanceDue": "Sold restant",
     "paidInFull": "Plătită integral",
     "paymentHistory": "Istoricul plăților",
-    "downloadPdf": "📄 Descarcă PDF",
+    "downloadPdf": "Descarcă PDF",
     "recordPaymentBtn": "Înregistrează plata",
     "recordPaymentTitle": "Înregistrează {{term}}",
     "balanceDueLine": "{{number}} — Sold restant: {{amount}}",
@@ -320,7 +341,10 @@
       "service": "serviciu",
       "other": "altele"
     },
-    "defaultLaborDescription": "Manoperă"
+    "defaultLaborDescription": "Manoperă",
+    "emailBtn": "Trimite clientului prin e-mail",
+    "emailedToast": "Factura a fost trimisă la {{email}}.",
+    "noCustomerEmail": "Nicio adresă de e-mail înregistrată"
   },
   "payments": {
     "countOne": "{{count}} plată",
@@ -397,7 +421,18 @@
     "you": "Tu",
     "userRequired": "Numele, e-mailul, rolul și o parolă de cel puțin 8 caractere sunt obligatorii.",
     "userCreatedToast": "Utilizator adăugat.",
-    "userUpdatedToast": "Utilizator actualizat."
+    "userUpdatedToast": "Utilizator actualizat.",
+    "logo": "Siglă",
+    "uploadLogo": "Alege imaginea",
+    "removeLogo": "Elimină",
+    "logoHint": "PNG sau JPEG, cel mult 40 KB. Se tipărește pe facturi.",
+    "logoTooLarge": "Alege o imagine PNG sau JPEG de cel mult 40 KB.",
+    "logoSavedToast": "Sigla a fost salvată.",
+    "logoRemovedToast": "Sigla a fost eliminată.",
+    "inviteHint": "Lasă gol pentru a trimite o invitație prin e-mail.",
+    "inviteSentToast": "Invitația a fost trimisă.",
+    "inviteFailedToast": "Utilizatorul a fost adăugat, dar invitația nu a putut fi trimisă.",
+    "resendInvite": "Retrimite invitația"
   },
   "status": {
     "received": "Primită",
@@ -413,5 +448,14 @@
     "partial": "Parțial",
     "overdue": "Restantă",
     "void": "Nulă"
+  },
+  "track": {
+    "title": "Starea comenzii",
+    "notFound": "Nu am găsit comanda. Verifică linkul sau contactează atelierul.",
+    "hello": "Bună, {{name}},",
+    "received": "Primit la {{date}}",
+    "estimated": "Finalizare estimată: {{date}}",
+    "updates": "Noutăți",
+    "questions": "Întrebări? Contactează {{company}}"
   }
 }

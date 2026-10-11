@@ -45,7 +45,8 @@
       "normal": "Normal",
       "high": "High",
       "urgent": "Urgent"
-    }
+    },
+    "exportCsv": "Export CSV"
   },
   "auth": {
     "tagline": "Appliance Repair Management",
@@ -112,31 +113,41 @@
     "backToSignIn": "Back to sign in",
     "changePassword": "Change Password",
     "currentPassword": "Current password",
-    "passwordChanged": "Password changed."
+    "passwordChanged": "Password changed.",
+    "agreeTerms": "By creating an account you agree to:",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy"
   },
   "nav": {
     "dashboard": "Dashboard",
     "inventory": "Inventory",
     "reports": "Reports",
     "settings": "Settings",
-    "logout": "Logout"
+    "logout": "Logout",
+    "menu": "Menu",
+    "theme": "Dark mode",
+    "searchAll": "Search everything…",
+    "noResults": "No matches."
   },
   "dashboard": {
     "loadingDashboard": "Loading dashboard…",
     "failedToLoad": "Failed to load dashboard: {{message}}",
     "monthRevenue": "This Month's Revenue",
-    "collectedPayments": "💰 Collected payments",
+    "collectedPayments": "Collected payments",
     "accountsReceivable": "Accounts Receivable",
-    "outstandingInvoices": "📄 Outstanding invoices",
+    "outstandingInvoices": "Outstanding invoices",
     "openWorkOrders": "Open Work Orders",
-    "activeRepairs": "🔧 Active repairs",
+    "activeRepairs": "Active repairs",
     "totalCustomers": "Total Customers",
-    "registeredClients": "👥 Registered clients",
+    "registeredClients": "Registered clients",
     "monthlyRevenue": "Monthly Revenue — {{year}}",
     "noRevenueData": "No revenue data yet for this year.",
     "orderStatus": "Order Status",
     "noWorkOrdersYet": "No work orders yet.",
-    "recentWorkOrders": "Recent Work Orders"
+    "recentWorkOrders": "Recent Work Orders",
+    "needsAttention": "Needs attention",
+    "allClear": "Nothing needs attention right now.",
+    "attLowStock": "Low stock"
   },
   "customers": {
     "loadingCustomers": "Loading customers…",
@@ -202,7 +213,17 @@
     "activityLog": "Activity Log",
     "addNotePlaceholder": "Add a note…",
     "addNoteBtn": "Add",
-    "systemAuthor": "System"
+    "systemAuthor": "System",
+    "openOver7Days": "Open more than 7 days",
+    "printTicket": "Print Ticket",
+    "copyTrackingLink": "Copy Tracking Link",
+    "trackingLinkCopied": "Tracking link copied.",
+    "emailTrackingLink": "Email Link to Customer",
+    "trackingLinkEmailed": "Tracking link emailed to {{email}}.",
+    "visibleToCustomer": "Visible to customer",
+    "ticketTitle": "Service ticket",
+    "trackOnline": "Check the status online:",
+    "signature": "Customer signature"
   },
   "technicians": {
     "activeCountOne": "{{count}} active technician",
@@ -220,7 +241,7 @@
   "inventory": {
     "countOne": "{{count}} part",
     "countOther": "{{count}} parts",
-    "lowStockSuffix": " · ⚠ {{count}} low stock",
+    "lowStockSuffix": " · {{count}} low stock",
     "searchPlaceholder": "Search parts, SKU, brand…",
     "lowStockOnly": "Low stock only",
     "skuHeader": "SKU",
@@ -295,7 +316,7 @@
     "balanceDue": "Balance Due",
     "paidInFull": "Paid in Full",
     "paymentHistory": "Payment History",
-    "downloadPdf": "📄 Download PDF",
+    "downloadPdf": "Download PDF",
     "recordPaymentBtn": "Record Payment",
     "recordPaymentTitle": "Record {{term}}",
     "balanceDueLine": "{{number}} — Balance Due: {{amount}}",
@@ -320,7 +341,10 @@
       "service": "service",
       "other": "other"
     },
-    "defaultLaborDescription": "Labor"
+    "defaultLaborDescription": "Labor",
+    "emailBtn": "Email to Customer",
+    "emailedToast": "Invoice emailed to {{email}}.",
+    "noCustomerEmail": "No email address on file"
   },
   "payments": {
     "countOne": "{{count}} payment",
@@ -397,7 +421,18 @@
     "you": "You",
     "userRequired": "Name, email, role and a password of at least 8 characters are required.",
     "userCreatedToast": "User added.",
-    "userUpdatedToast": "User updated."
+    "userUpdatedToast": "User updated.",
+    "logo": "Logo",
+    "uploadLogo": "Choose Image",
+    "removeLogo": "Remove",
+    "logoHint": "PNG or JPEG, up to 40 KB. Printed on invoices.",
+    "logoTooLarge": "Choose a PNG or JPEG image of 40 KB or less.",
+    "logoSavedToast": "Logo saved.",
+    "logoRemovedToast": "Logo removed.",
+    "inviteHint": "Leave blank to email an invitation instead.",
+    "inviteSentToast": "Invitation emailed.",
+    "inviteFailedToast": "User added, but the invitation email could not be sent.",
+    "resendInvite": "Resend Invite"
   },
   "status": {
     "received": "Received",
@@ -413,5 +448,14 @@
     "partial": "Partial",
     "overdue": "Overdue",
     "void": "Void"
+  },
+  "track": {
+    "title": "Order status",
+    "notFound": "We could not find that order. Check the link, or contact the shop.",
+    "hello": "Hello {{name}},",
+    "received": "Received {{date}}",
+    "estimated": "Estimated completion: {{date}}",
+    "updates": "Updates",
+    "questions": "Questions? Contact {{company}}"
   }
 }

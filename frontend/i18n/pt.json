@@ -45,7 +45,8 @@
       "normal": "Normal",
       "high": "Alta",
       "urgent": "Urgente"
-    }
+    },
+    "exportCsv": "Exportar CSV"
   },
   "auth": {
     "tagline": "Gestão de Reparo de Eletrodomésticos",
@@ -112,31 +113,41 @@
     "backToSignIn": "Voltar para o login",
     "changePassword": "Alterar senha",
     "currentPassword": "Senha atual",
-    "passwordChanged": "Senha alterada."
+    "passwordChanged": "Senha alterada.",
+    "agreeTerms": "Ao criar uma conta, você concorda com:",
+    "terms": "Termos de Serviço",
+    "privacy": "Política de Privacidade"
   },
   "nav": {
     "dashboard": "Painel",
     "inventory": "Estoque",
     "reports": "Relatórios",
     "settings": "Configurações",
-    "logout": "Sair"
+    "logout": "Sair",
+    "menu": "Menu",
+    "theme": "Modo escuro",
+    "searchAll": "Pesquisar em tudo…",
+    "noResults": "Nenhum resultado."
   },
   "dashboard": {
     "loadingDashboard": "Carregando painel…",
     "failedToLoad": "Falha ao carregar o painel: {{message}}",
     "monthRevenue": "Receita Deste Mês",
-    "collectedPayments": "💰 Pagamentos recebidos",
+    "collectedPayments": "Pagamentos recebidos",
     "accountsReceivable": "Contas a Receber",
-    "outstandingInvoices": "📄 Faturas pendentes",
+    "outstandingInvoices": "Faturas pendentes",
     "openWorkOrders": "Ordens de Serviço Abertas",
-    "activeRepairs": "🔧 Reparos ativos",
+    "activeRepairs": "Reparos ativos",
     "totalCustomers": "Total de Clientes",
-    "registeredClients": "👥 Clientes cadastrados",
+    "registeredClients": "Clientes cadastrados",
     "monthlyRevenue": "Receita Mensal — {{year}}",
     "noRevenueData": "Ainda não há dados de receita para este ano.",
     "orderStatus": "Status das Ordens",
     "noWorkOrdersYet": "Ainda não há ordens de serviço.",
-    "recentWorkOrders": "Ordens de Serviço Recentes"
+    "recentWorkOrders": "Ordens de Serviço Recentes",
+    "needsAttention": "Requer atenção",
+    "allClear": "Nada requer atenção no momento.",
+    "attLowStock": "Estoque baixo"
   },
   "customers": {
     "loadingCustomers": "Carregando clientes…",
@@ -202,7 +213,17 @@
     "activityLog": "Registro de Atividades",
     "addNotePlaceholder": "Adicionar uma observação…",
     "addNoteBtn": "Adicionar",
-    "systemAuthor": "Sistema"
+    "systemAuthor": "Sistema",
+    "openOver7Days": "Abertas há mais de 7 dias",
+    "printTicket": "Imprimir comprovante",
+    "copyTrackingLink": "Copiar link de acompanhamento",
+    "trackingLinkCopied": "Link de acompanhamento copiado.",
+    "emailTrackingLink": "Enviar link ao cliente",
+    "trackingLinkEmailed": "Link de acompanhamento enviado para {{email}}.",
+    "visibleToCustomer": "Visível para o cliente",
+    "ticketTitle": "Comprovante de serviço",
+    "trackOnline": "Consulte o status on-line:",
+    "signature": "Assinatura do cliente"
   },
   "technicians": {
     "activeCountOne": "{{count}} técnico ativo",
@@ -220,7 +241,7 @@
   "inventory": {
     "countOne": "{{count}} peça",
     "countOther": "{{count}} peças",
-    "lowStockSuffix": " · ⚠ {{count}} com estoque baixo",
+    "lowStockSuffix": " · {{count}} com estoque baixo",
     "searchPlaceholder": "Buscar peças, SKU, marca…",
     "lowStockOnly": "Apenas estoque baixo",
     "skuHeader": "SKU",
@@ -295,7 +316,7 @@
     "balanceDue": "Saldo Devedor",
     "paidInFull": "Pago Integralmente",
     "paymentHistory": "Histórico de Pagamentos",
-    "downloadPdf": "📄 Baixar PDF",
+    "downloadPdf": "Baixar PDF",
     "recordPaymentBtn": "Registrar Pagamento",
     "recordPaymentTitle": "Registrar {{term}}",
     "balanceDueLine": "{{number}} — Saldo Devedor: {{amount}}",
@@ -320,7 +341,10 @@
       "service": "serviço",
       "other": "outro"
     },
-    "defaultLaborDescription": "Mão de Obra"
+    "defaultLaborDescription": "Mão de Obra",
+    "emailBtn": "Enviar por e-mail ao cliente",
+    "emailedToast": "Fatura enviada para {{email}}.",
+    "noCustomerEmail": "Nenhum e-mail cadastrado"
   },
   "payments": {
     "countOne": "{{count}} pagamento",
@@ -397,7 +421,18 @@
     "you": "Você",
     "userRequired": "Nome, e-mail, função e uma senha de pelo menos 8 caracteres são obrigatórios.",
     "userCreatedToast": "Usuário adicionado.",
-    "userUpdatedToast": "Usuário atualizado."
+    "userUpdatedToast": "Usuário atualizado.",
+    "logo": "Logotipo",
+    "uploadLogo": "Escolher imagem",
+    "removeLogo": "Remover",
+    "logoHint": "PNG ou JPEG, até 40 KB. Impresso nas faturas.",
+    "logoTooLarge": "Escolha uma imagem PNG ou JPEG de até 40 KB.",
+    "logoSavedToast": "Logotipo salvo.",
+    "logoRemovedToast": "Logotipo removido.",
+    "inviteHint": "Deixe em branco para enviar um convite por e-mail.",
+    "inviteSentToast": "Convite enviado.",
+    "inviteFailedToast": "Usuário adicionado, mas não foi possível enviar o convite.",
+    "resendInvite": "Reenviar convite"
   },
   "status": {
     "received": "Recebido",
@@ -413,5 +448,14 @@
     "partial": "Parcial",
     "overdue": "Vencido",
     "void": "Anulado"
+  },
+  "track": {
+    "title": "Status do pedido",
+    "notFound": "Não encontramos esse pedido. Verifique o link ou entre em contato com a loja.",
+    "hello": "Olá, {{name}},",
+    "received": "Recebido em {{date}}",
+    "estimated": "Previsão de conclusão: {{date}}",
+    "updates": "Atualizações",
+    "questions": "Dúvidas? Fale com {{company}}"
   }
 }

@@ -11,6 +11,30 @@ now that the mechanism is validated beyond appliance_repair alone.
 
 ## Current Task
 
+**2026-10-11 — `REPAIRPRO-CONTINUE` session.** User picked "Deploy now" and
+has since signed in to DigitalOcean in Chrome, but no domain name, database
+or Brevo key has been given yet — deployment is still not started. The user
+then asked for a full visual redesign (classic-Macintosh-inspired corporate
+look, cross-platform). Done the same session, frontend only: new
+`frontend/styles.css` design system, restructured shell in `index.html`,
+shared helpers in `app.js`, all nine views converted, emoji removed from
+markup and from all 21 dictionaries, new `nav.menu` key. Details in
+CLAUDE.md "Frontend design system". 256/256, lint clean, live-verified in
+Chrome on the demo company (only write: re-saving unchanged invoice
+settings). **Not committed — ask before committing/pushing.** Open
+follow-ups: test in Firefox/Safari/Edge and on a phone.
+
+Same session, later: the user asked "what else can we add" and then "work on
+all of them one by one". Built and verified: invoice emailing, restyled
+invoice PDF + logo, customer tracking page, staff invitations, customer-notes
+fix, dashboard "needs attention", CSV export, global search, printable
+ticket, dark theme, draft terms/privacy pages. Also fixed a numbering bug
+(backdated order/invoice blocked all later creates). Details in CLAUDE.md
+"Launch features, round 2". Suite #21 added; 276/276, lint clean.
+**Still not committed.** Not built: pricing page and subscription billing —
+waiting on the user's price / trial / lapse decisions. Deployment still
+waiting on domain, `repairpro-db` and the Brevo key.
+
 **2026-10-10, later session — direction change: the user's goal is now to
 launch and earn from the product.** Asked "what's next to finish this
 project and start making money"; agreed order is (1) staff user management

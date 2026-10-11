@@ -2,17 +2,21 @@
  * RepairPro - Staff User Routes
  * GET  /api/users
  * GET  /api/users/roles
- * POST /api/users
+ * POST /api/users             (no password = email an invitation)
+ * POST /api/users/:id/invite  (send the invitation again)
  * PUT  /api/users/:id
  *
  * No seeded role other than admin carries a `users` permission, so these
  * are admin-only unless a role is explicitly granted `users: 'r'|'rw'`.
  */
 
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import bcrypt from 'bcrypt';
 import { authenticate, requirePermission } from '../middleware/auth.js';
 import { query } from '../services/db.js';
+import { sendMail } from '../services/mailer.js';
+import { passwordLink } from '../services/passwordTokens.js';
 
 const router = Router();
 router.use(authenticate);
@@ -29,6 +33,29 @@ const USER_SELECT = `
 async function getUser(id, companyId) {
   const [rows] = await query(`${USER_SELECT} WHERE u.id = ? AND u.company_id = ?`, [id, companyId]);
   return rows[0];
+}
+
+// Emails a link that lets the new user choose their own password.
+async function sendInvitation(userId, companyId, invitedBy) {
+  const [rows] = await query(
+    `SELECT u.id, u.email, u.first_name, u.password_hash, c.name AS company_name
+     FROM users u JOIN companies c ON c.id = u.company_id
+     WHERE u.id = ? AND u.company_id = ?`,
+    [userId, companyId]
+  );
+  const user = rows[0];
+  const link = passwordLink(user, 'invite');
+  if (process.env.NODE_ENV === 'development') {
+    console.log(`[users] Invitation link for ${user.email}: ${link}`);
+  }
+  await sendMail({
+    to: user.email,
+    subject: `You have been invited to ${user.company_name} on RepairPro`,
+    text: `Hello ${user.first_name},\n\n` +
+          `${invitedBy} has added you to ${user.company_name} on RepairPro.\n\n` +
+          `Open this link to choose your password and sign in (valid for 7 days):\n${link}\n\n` +
+          `If you were not expecting this, you can ignore this email.`
+  });
 }
 
 // Roles are a global table, not tenant-owned.
@@ -58,10 +85,12 @@ router.post('/', requirePermission('users', 'rw'), async (req, res, next) => {
   try {
     const { first_name, last_name, email, password, role_id } = req.body;
 
-    if (![first_name, last_name, email].every(isNonEmptyString) || typeof password !== 'string') {
-      return res.status(400).json({ error: 'First name, last name, email, and password are required.' });
+    // No password means "invite": the user picks their own from an emailed link.
+    const invite = password === undefined || password === null || password === '';
+    if (![first_name, last_name, email].every(isNonEmptyString) || (!invite && typeof password !== 'string')) {
+      return res.status(400).json({ error: 'First name, last name, and email are required.' });
     }
-    if (password.length < 8) {
+    if (!invite && password.length < 8) {
       return res.status(400).json({ error: 'Password must be at least 8 characters.' });
     }
 
@@ -77,14 +106,48 @@ router.post('/', requirePermission('users', 'rw'), async (req, res, next) => {
       return res.status(409).json({ error: 'A user with this email already exists.' });
     }
 
-    const passwordHash = await bcrypt.hash(password, 10);
+    // An invited user gets a random password nobody knows until they set their own.
+    const passwordHash = await bcrypt.hash(invite ? crypto.randomBytes(32).toString('hex') : password, 10);
     const [result] = await query(
       `INSERT INTO users (company_id, role_id, first_name, last_name, email, password_hash)
        VALUES (?, ?, ?, ?, ?, ?)`,
       [req.user.company_id, role.id, first_name.trim(), last_name.trim(), normalizedEmail, passwordHash]
     );
 
-    res.status(201).json(await getUser(result.insertId, req.user.company_id));
+    let invitationSent = false;
+    if (invite) {
+      try {
+        await sendInvitation(result.insertId, req.user.company_id, `${req.user.first_name} ${req.user.last_name}`);
+        invitationSent = true;
+      } catch (err) {
+        // The account exists either way; the admin can resend from the Team list.
+        console.error('[users] Failed to send invitation:', err.message);
+      }
+    }
+
+    res.status(201).json({
+      ...(await getUser(result.insertId, req.user.company_id)),
+      ...(invite ? { invited: true, invitation_sent: invitationSent } : {})
+    });
+  } catch (err) { next(err); }
+});
+
+router.post('/:id/invite', requirePermission('users', 'rw'), async (req, res, next) => {
+  try {
+    const existing = await getUser(req.params.id, req.user.company_id);
+    if (!existing) return res.status(404).json({ error: 'User not found.' });
+    if (existing.last_login_at) {
+      return res.status(400).json({ error: 'This user has already signed in. They can use "Forgot password?" instead.' });
+    }
+    if (!existing.is_active) return res.status(400).json({ error: 'This user is deactivated.' });
+
+    try {
+      await sendInvitation(existing.id, req.user.company_id, `${req.user.first_name} ${req.user.last_name}`);
+    } catch (err) {
+      console.error('[users] Failed to send invitation:', err.message);
+      return res.status(502).json({ error: 'The invitation email could not be sent.' });
+    }
+    res.json({ message: 'Invitation sent.' });
   } catch (err) { next(err); }
 });
 

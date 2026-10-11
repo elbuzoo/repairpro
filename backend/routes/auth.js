@@ -16,6 +16,7 @@ import jwt from 'jsonwebtoken';
 import { query, transaction } from '../services/db.js';
 import { authenticate, JWT_SECRET } from '../middleware/auth.js';
 import { sendMail } from '../services/mailer.js';
+import { resetSecret, passwordLink, PASSWORD_TOKEN_TYPES } from '../services/passwordTokens.js';
 import { TARGET_BUSINESS_TYPES, getVerticalConfig } from '../config/verticals/index.js';
 
 const router = Router();
@@ -233,10 +234,7 @@ router.post('/refresh', async (req, res, next) => {
 });
 
 // ── Password reset ─────────────────────────────────────────────────────────────
-// The reset token is a JWT signed with JWT_SECRET + the user's current
-// password hash, so it stops verifying the moment the password changes
-// (single use) without needing a token column on `users`.
-const resetSecret = (user) => JWT_SECRET + user.password_hash;
+// Token format: see services/passwordTokens.js.
 
 const RESET_INVALID = 'This reset link is invalid or has expired.';
 
@@ -254,11 +252,7 @@ router.post('/forgot-password', async (req, res, next) => {
     const user = rows[0];
 
     if (user) {
-      const token = jwt.sign({ userId: user.id, type: 'reset' }, resetSecret(user), { expiresIn: '1h' });
-      // In the URL fragment, not the query string: a fragment is never sent
-      // to the server, so the token stays out of access logs and Referer.
-      const appUrl = process.env.APP_URL || `http://localhost:${process.env.PORT || 3001}`;
-      const link = `${appUrl}/#reset=${token}`;
+      const link = passwordLink(user, 'reset');
 
       if (process.env.NODE_ENV === 'development') {
         console.log(`[auth] Password reset link for ${user.email}: ${link}`);
@@ -306,7 +300,8 @@ router.post('/reset-password', async (req, res, next) => {
     } catch {
       return res.status(400).json({ error: RESET_INVALID });
     }
-    if (verified.type !== 'reset') return res.status(400).json({ error: RESET_INVALID });
+    // An invitation is the same mechanism with a longer life.
+    if (!PASSWORD_TOKEN_TYPES.includes(verified.type)) return res.status(400).json({ error: RESET_INVALID });
 
     const passwordHash = await bcrypt.hash(password, 10);
     // Clearing the refresh hash signs out every existing session.

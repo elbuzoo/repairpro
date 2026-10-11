@@ -45,7 +45,8 @@
       "normal": "Обычный",
       "high": "Высокий",
       "urgent": "Срочный"
-    }
+    },
+    "exportCsv": "Экспорт в CSV"
   },
   "auth": {
     "tagline": "Управление ремонтом бытовой техники",
@@ -112,31 +113,41 @@
     "backToSignIn": "Вернуться ко входу",
     "changePassword": "Сменить пароль",
     "currentPassword": "Текущий пароль",
-    "passwordChanged": "Пароль изменён."
+    "passwordChanged": "Пароль изменён.",
+    "agreeTerms": "Создавая аккаунт, вы принимаете:",
+    "terms": "Условия использования",
+    "privacy": "Политика конфиденциальности"
   },
   "nav": {
     "dashboard": "Панель",
     "inventory": "Склад",
     "reports": "Отчёты",
     "settings": "Настройки",
-    "logout": "Выйти"
+    "logout": "Выйти",
+    "menu": "Меню",
+    "theme": "Тёмная тема",
+    "searchAll": "Поиск по всему…",
+    "noResults": "Ничего не найдено."
   },
   "dashboard": {
     "loadingDashboard": "Загрузка панели…",
     "failedToLoad": "Не удалось загрузить панель: {{message}}",
     "monthRevenue": "Доход за Этот Месяц",
-    "collectedPayments": "💰 Полученные платежи",
+    "collectedPayments": "Полученные платежи",
     "accountsReceivable": "Дебиторская Задолженность",
-    "outstandingInvoices": "📄 Неоплаченные счета",
+    "outstandingInvoices": "Неоплаченные счета",
     "openWorkOrders": "Открытые Заказы",
-    "activeRepairs": "🔧 Активные ремонты",
+    "activeRepairs": "Активные ремонты",
     "totalCustomers": "Всего Клиентов",
-    "registeredClients": "👥 Зарегистрированные клиенты",
+    "registeredClients": "Зарегистрированные клиенты",
     "monthlyRevenue": "Доход по Месяцам — {{year}}",
     "noRevenueData": "Данных о доходах за этот год пока нет.",
     "orderStatus": "Статус Заказов",
     "noWorkOrdersYet": "Заказов пока нет.",
-    "recentWorkOrders": "Недавние Заказы"
+    "recentWorkOrders": "Недавние Заказы",
+    "needsAttention": "Требует внимания",
+    "allClear": "Сейчас ничего не требует внимания.",
+    "attLowStock": "Мало на складе"
   },
   "customers": {
     "loadingCustomers": "Загрузка клиентов…",
@@ -202,7 +213,17 @@
     "activityLog": "Журнал Активности",
     "addNotePlaceholder": "Добавить заметку…",
     "addNoteBtn": "Добавить",
-    "systemAuthor": "Система"
+    "systemAuthor": "Система",
+    "openOver7Days": "Открыты более 7 дней",
+    "printTicket": "Печать квитанции",
+    "copyTrackingLink": "Копировать ссылку для отслеживания",
+    "trackingLinkCopied": "Ссылка для отслеживания скопирована.",
+    "emailTrackingLink": "Отправить ссылку клиенту",
+    "trackingLinkEmailed": "Ссылка для отслеживания отправлена на {{email}}.",
+    "visibleToCustomer": "Видно клиенту",
+    "ticketTitle": "Квитанция о приёме",
+    "trackOnline": "Проверить статус онлайн:",
+    "signature": "Подпись клиента"
   },
   "technicians": {
     "activeCountOne": "{{count}} активный техник",
@@ -220,7 +241,7 @@
   "inventory": {
     "countOne": "{{count}} деталь",
     "countOther": "Деталей: {{count}}",
-    "lowStockSuffix": " · ⚠ мало на складе: {{count}}",
+    "lowStockSuffix": " · мало на складе: {{count}}",
     "searchPlaceholder": "Поиск деталей, SKU, марки…",
     "lowStockOnly": "Только с низким остатком",
     "skuHeader": "SKU",
@@ -295,7 +316,7 @@
     "balanceDue": "Задолженность",
     "paidInFull": "Оплачено Полностью",
     "paymentHistory": "История Платежей",
-    "downloadPdf": "📄 Скачать PDF",
+    "downloadPdf": "Скачать PDF",
     "recordPaymentBtn": "Записать Платёж",
     "recordPaymentTitle": "Записать {{term}}",
     "balanceDueLine": "{{number}} — Задолженность: {{amount}}",
@@ -320,7 +341,10 @@
       "service": "услуга",
       "other": "другое"
     },
-    "defaultLaborDescription": "Работа"
+    "defaultLaborDescription": "Работа",
+    "emailBtn": "Отправить клиенту по почте",
+    "emailedToast": "Счёт отправлен на {{email}}.",
+    "noCustomerEmail": "Адрес электронной почты не указан"
   },
   "payments": {
     "countOne": "{{count}} платёж",
@@ -397,7 +421,18 @@
     "you": "Вы",
     "userRequired": "Требуются имя, адрес электронной почты, роль и пароль не короче 8 символов.",
     "userCreatedToast": "Пользователь добавлен.",
-    "userUpdatedToast": "Пользователь обновлён."
+    "userUpdatedToast": "Пользователь обновлён.",
+    "logo": "Логотип",
+    "uploadLogo": "Выбрать изображение",
+    "removeLogo": "Удалить",
+    "logoHint": "PNG или JPEG, до 40 КБ. Печатается на счетах.",
+    "logoTooLarge": "Выберите изображение PNG или JPEG размером не более 40 КБ.",
+    "logoSavedToast": "Логотип сохранён.",
+    "logoRemovedToast": "Логотип удалён.",
+    "inviteHint": "Оставьте пустым, чтобы отправить приглашение по почте.",
+    "inviteSentToast": "Приглашение отправлено.",
+    "inviteFailedToast": "Пользователь добавлен, но приглашение отправить не удалось.",
+    "resendInvite": "Отправить приглашение ещё раз"
   },
   "status": {
     "received": "Принято",
@@ -413,5 +448,14 @@
     "partial": "Частично",
     "overdue": "Просрочен",
     "void": "Аннулирован"
+  },
+  "track": {
+    "title": "Статус заказа",
+    "notFound": "Заказ не найден. Проверьте ссылку или свяжитесь с мастерской.",
+    "hello": "Здравствуйте, {{name}}!",
+    "received": "Принято {{date}}",
+    "estimated": "Ожидаемая готовность: {{date}}",
+    "updates": "Новости",
+    "questions": "Вопросы? Свяжитесь с {{company}}"
   }
 }

@@ -45,7 +45,8 @@
       "normal": "通常",
       "high": "高",
       "urgent": "緊急"
-    }
+    },
+    "exportCsv": "CSV をエクスポート"
   },
   "auth": {
     "tagline": "家電修理管理",
@@ -112,31 +113,41 @@
     "backToSignIn": "ログインに戻る",
     "changePassword": "パスワードを変更",
     "currentPassword": "現在のパスワード",
-    "passwordChanged": "パスワードを変更しました。"
+    "passwordChanged": "パスワードを変更しました。",
+    "agreeTerms": "アカウントを作成すると、次に同意したことになります：",
+    "terms": "利用規約",
+    "privacy": "プライバシーポリシー"
   },
   "nav": {
     "dashboard": "ダッシュボード",
     "inventory": "在庫",
     "reports": "レポート",
     "settings": "設定",
-    "logout": "ログアウト"
+    "logout": "ログアウト",
+    "menu": "メニュー",
+    "theme": "ダークモード",
+    "searchAll": "すべてを検索…",
+    "noResults": "該当なし。"
   },
   "dashboard": {
     "loadingDashboard": "ダッシュボードを読み込み中…",
     "failedToLoad": "ダッシュボードの読み込みに失敗しました：{{message}}",
     "monthRevenue": "今月の収益",
-    "collectedPayments": "💰 入金済みの支払い",
+    "collectedPayments": "入金済みの支払い",
     "accountsReceivable": "売掛金",
-    "outstandingInvoices": "📄 未払いの請求書",
+    "outstandingInvoices": "未払いの請求書",
     "openWorkOrders": "対応中の作業指示書",
-    "activeRepairs": "🔧 対応中の修理",
+    "activeRepairs": "対応中の修理",
     "totalCustomers": "顧客総数",
-    "registeredClients": "👥 登録済み顧客",
+    "registeredClients": "登録済み顧客",
     "monthlyRevenue": "月別収益 — {{year}}",
     "noRevenueData": "今年の収益データはまだありません。",
     "orderStatus": "注文ステータス",
     "noWorkOrdersYet": "作業指示書はまだありません。",
-    "recentWorkOrders": "最近の作業指示書"
+    "recentWorkOrders": "最近の作業指示書",
+    "needsAttention": "要対応",
+    "allClear": "現在、対応が必要な項目はありません。",
+    "attLowStock": "在庫不足"
   },
   "customers": {
     "loadingCustomers": "顧客を読み込み中…",
@@ -202,7 +213,17 @@
     "activityLog": "活動履歴",
     "addNotePlaceholder": "メモを追加…",
     "addNoteBtn": "追加",
-    "systemAuthor": "システム"
+    "systemAuthor": "システム",
+    "openOver7Days": "受付から 7 日超",
+    "printTicket": "受付票を印刷",
+    "copyTrackingLink": "追跡リンクをコピー",
+    "trackingLinkCopied": "追跡リンクをコピーしました。",
+    "emailTrackingLink": "リンクを顧客に送信",
+    "trackingLinkEmailed": "追跡リンクを {{email}} に送信しました。",
+    "visibleToCustomer": "顧客に表示",
+    "ticketTitle": "受付票",
+    "trackOnline": "オンラインで状況を確認：",
+    "signature": "お客様署名"
   },
   "technicians": {
     "activeCountOne": "在籍中の技術者 {{count}} 名",
@@ -220,7 +241,7 @@
   "inventory": {
     "countOne": "{{count}} 点の部品",
     "countOther": "{{count}} 点の部品",
-    "lowStockSuffix": " · ⚠ 在庫僅少 {{count}} 件",
+    "lowStockSuffix": " · 在庫僅少 {{count}} 件",
     "searchPlaceholder": "部品、SKU、ブランドで検索…",
     "lowStockOnly": "在庫僅少のみ表示",
     "skuHeader": "SKU",
@@ -295,7 +316,7 @@
     "balanceDue": "未払い残高",
     "paidInFull": "全額支払済み",
     "paymentHistory": "支払い履歴",
-    "downloadPdf": "📄 PDFをダウンロード",
+    "downloadPdf": "PDFをダウンロード",
     "recordPaymentBtn": "支払いを記録",
     "recordPaymentTitle": "{{term}}を記録",
     "balanceDueLine": "{{number}} — 未払い残高：{{amount}}",
@@ -320,7 +341,10 @@
       "service": "サービス",
       "other": "その他"
     },
-    "defaultLaborDescription": "工賃"
+    "defaultLaborDescription": "工賃",
+    "emailBtn": "顧客にメール送信",
+    "emailedToast": "請求書を {{email}} に送信しました。",
+    "noCustomerEmail": "メールアドレス未登録"
   },
   "payments": {
     "countOne": "{{count}} 件の支払い",
@@ -397,7 +421,18 @@
     "you": "自分",
     "userRequired": "氏名、メールアドレス、役割、8文字以上のパスワードは必須です。",
     "userCreatedToast": "ユーザーを追加しました。",
-    "userUpdatedToast": "ユーザーを更新しました。"
+    "userUpdatedToast": "ユーザーを更新しました。",
+    "logo": "ロゴ",
+    "uploadLogo": "画像を選択",
+    "removeLogo": "削除",
+    "logoHint": "PNG または JPEG、40 KB まで。請求書に印刷されます。",
+    "logoTooLarge": "40 KB 以下の PNG または JPEG 画像を選択してください。",
+    "logoSavedToast": "ロゴを保存しました。",
+    "logoRemovedToast": "ロゴを削除しました。",
+    "inviteHint": "空欄のままにすると、招待メールを送信します。",
+    "inviteSentToast": "招待を送信しました。",
+    "inviteFailedToast": "ユーザーを追加しましたが、招待メールを送信できませんでした。",
+    "resendInvite": "招待を再送信"
   },
   "status": {
     "received": "受付済み",
@@ -413,5 +448,14 @@
     "partial": "一部入金",
     "overdue": "期限超過",
     "void": "無効"
+  },
+  "track": {
+    "title": "ご依頼の状況",
+    "notFound": "ご依頼が見つかりません。リンクを確認するか、店舗にお問い合わせください。",
+    "hello": "{{name}} 様",
+    "received": "受付日：{{date}}",
+    "estimated": "完了予定日：{{date}}",
+    "updates": "お知らせ",
+    "questions": "ご質問は {{company}} まで"
   }
 }

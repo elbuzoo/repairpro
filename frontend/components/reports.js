@@ -23,12 +23,12 @@ export async function render(container) {
   const maxCollected = Math.max(...sales.map(m => m.collected), 1);
 
   container.innerHTML = `
-    <div class="page-header">
-      <div><h2>${t('reports.title')}</h2><p>${t('reports.subtitle', { year: new Date().getFullYear() })}</p></div>
+    <div class="toolbar">
+      <span class="toolbar-status">${t('reports.subtitle', { year: new Date().getFullYear() })}</span>
     </div>
 
     <!-- Summary KPIs -->
-    <div class="kpi-grid" style="margin-bottom:24px;">
+    <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">${t('reports.totalInvoiced')}</div>
         <div class="kpi-value">${formatCurrency(totalInvoiced)}</div>
@@ -51,7 +51,7 @@ export async function render(container) {
       </div>
     </div>
 
-    <div class="dash-grid" style="margin-bottom:24px;">
+    <div class="dash-grid">
       <!-- Monthly Sales Chart -->
       <div class="card">
         <div class="card-header">
@@ -65,7 +65,7 @@ export async function render(container) {
                   const pct = Math.round((Number(m.collected) / maxCollected) * 100);
                   return `
                     <div class="bar-col">
-                      <div class="bar" style="height:${pct}%;background:var(--blue-500);" title="${formatCurrency(m.collected)}"></div>
+                      <div class="bar" style="height:${pct}%;" title="${formatCurrency(m.collected)}"></div>
                       <div class="bar-label">${m.month}</div>
                     </div>`;
                 }).join('')}
@@ -98,7 +98,7 @@ export async function render(container) {
           ${techs.length === 0
             ? `<div class="empty-state"><p>${t('reports.noTechnicianData')}</p></div>`
             : techs.map(tc => `
-                <div style="padding:12px 0;border-bottom:1px solid var(--gray-100);">
+                <div style="padding:10px 0;border-bottom:1px solid var(--gray-100);">
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
                     <div style="font-weight:600;">${escapeHtml(tc.technician)}</div>
                     <span class="badge badge-green">${t('reports.doneBadge', { count: tc.completed || 0 })}</span>
@@ -107,10 +107,10 @@ export async function render(container) {
                     <span>${t('reports.totalJobs', { count: `<strong style="color:var(--gray-800);">${tc.total_jobs || 0}</strong>` })}</span>
                     <span>${t('reports.avgValue', { amount: `<strong style="color:var(--gray-800);">${formatCurrency(tc.avg_job_value || 0)}</strong>` })}</span>
                   </div>
-                  <div style="margin-top:8px;height:6px;background:var(--gray-100);border-radius:3px;overflow:hidden;">
-                    <div style="height:100%;background:var(--blue-500);border-radius:3px;width:${tc.total_jobs > 0 ? Math.round((tc.completed/tc.total_jobs)*100) : 0}%;transition:width .4s;"></div>
+                  <div class="meter" style="margin-top:8px;">
+                    <span style="width:${tc.total_jobs > 0 ? Math.round((tc.completed/tc.total_jobs)*100) : 0}%;"></span>
                   </div>
-                  <div style="font-size:11px;color:var(--gray-400);margin-top:3px;">
+                  <div class="td-sub" style="margin-top:3px;">
                     ${t('reports.completionRate', { percent: tc.total_jobs > 0 ? Math.round((tc.completed/tc.total_jobs)*100) : 0 })}
                   </div>
                 </div>`).join('')

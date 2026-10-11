@@ -45,7 +45,8 @@
       "normal": "Normal",
       "high": "Hög",
       "urgent": "Brådskande"
-    }
+    },
+    "exportCsv": "Exportera CSV"
   },
   "auth": {
     "tagline": "Hantering av apparatreparationer",
@@ -112,31 +113,41 @@
     "backToSignIn": "Tillbaka till inloggning",
     "changePassword": "Byt lösenord",
     "currentPassword": "Nuvarande lösenord",
-    "passwordChanged": "Lösenordet har ändrats."
+    "passwordChanged": "Lösenordet har ändrats.",
+    "agreeTerms": "Genom att skapa ett konto godkänner du:",
+    "terms": "Användarvillkor",
+    "privacy": "Integritetspolicy"
   },
   "nav": {
     "dashboard": "Översikt",
     "inventory": "Lager",
     "reports": "Rapporter",
     "settings": "Inställningar",
-    "logout": "Logga ut"
+    "logout": "Logga ut",
+    "menu": "Meny",
+    "theme": "Mörkt läge",
+    "searchAll": "Sök överallt…",
+    "noResults": "Inga träffar."
   },
   "dashboard": {
     "loadingDashboard": "Läser in översikt…",
     "failedToLoad": "Kunde inte läsa in översikten: {{message}}",
     "monthRevenue": "Denna månads intäkt",
-    "collectedPayments": "💰 Inkomna betalningar",
+    "collectedPayments": "Inkomna betalningar",
     "accountsReceivable": "Kundfordringar",
-    "outstandingInvoices": "📄 Obetalda fakturor",
+    "outstandingInvoices": "Obetalda fakturor",
     "openWorkOrders": "Öppna arbetsordrar",
-    "activeRepairs": "🔧 Pågående reparationer",
+    "activeRepairs": "Pågående reparationer",
     "totalCustomers": "Totalt antal kunder",
-    "registeredClients": "👥 Registrerade kunder",
+    "registeredClients": "Registrerade kunder",
     "monthlyRevenue": "Månatlig intäkt — {{year}}",
     "noRevenueData": "Ingen intäktsdata för detta år ännu.",
     "orderStatus": "Orderstatus",
     "noWorkOrdersYet": "Inga arbetsordrar ännu.",
-    "recentWorkOrders": "Senaste arbetsordrar"
+    "recentWorkOrders": "Senaste arbetsordrar",
+    "needsAttention": "Kräver åtgärd",
+    "allClear": "Inget kräver åtgärd just nu.",
+    "attLowStock": "Lågt lager"
   },
   "customers": {
     "loadingCustomers": "Läser in kunder…",
@@ -202,7 +213,17 @@
     "activityLog": "Aktivitetslogg",
     "addNotePlaceholder": "Lägg till en anteckning…",
     "addNoteBtn": "Lägg till",
-    "systemAuthor": "System"
+    "systemAuthor": "System",
+    "openOver7Days": "Öppna i mer än 7 dagar",
+    "printTicket": "Skriv ut kvitto",
+    "copyTrackingLink": "Kopiera spårningslänk",
+    "trackingLinkCopied": "Spårningslänken kopierades.",
+    "emailTrackingLink": "Skicka länk till kund",
+    "trackingLinkEmailed": "Spårningslänken skickades till {{email}}.",
+    "visibleToCustomer": "Synlig för kund",
+    "ticketTitle": "Inlämningskvitto",
+    "trackOnline": "Följ statusen online:",
+    "signature": "Kundens underskrift"
   },
   "technicians": {
     "activeCountOne": "{{count}} aktiv tekniker",
@@ -220,7 +241,7 @@
   "inventory": {
     "countOne": "{{count}} del",
     "countOther": "{{count}} delar",
-    "lowStockSuffix": " · ⚠ {{count}} lågt lager",
+    "lowStockSuffix": " · {{count}} lågt lager",
     "searchPlaceholder": "Sök delar, SKU, märke…",
     "lowStockOnly": "Endast lågt lager",
     "skuHeader": "SKU",
@@ -295,7 +316,7 @@
     "balanceDue": "Utestående belopp",
     "paidInFull": "Fullt betald",
     "paymentHistory": "Betalningshistorik",
-    "downloadPdf": "📄 Ladda ner PDF",
+    "downloadPdf": "Ladda ner PDF",
     "recordPaymentBtn": "Registrera betalning",
     "recordPaymentTitle": "Registrera {{term}}",
     "balanceDueLine": "{{number}} — Utestående belopp: {{amount}}",
@@ -320,7 +341,10 @@
       "service": "tjänst",
       "other": "övrigt"
     },
-    "defaultLaborDescription": "Arbete"
+    "defaultLaborDescription": "Arbete",
+    "emailBtn": "E-posta till kund",
+    "emailedToast": "Fakturan skickades till {{email}}.",
+    "noCustomerEmail": "Ingen e-postadress registrerad"
   },
   "payments": {
     "countOne": "{{count}} betalning",
@@ -397,7 +421,18 @@
     "you": "Du",
     "userRequired": "Namn, e-post, roll och ett lösenord på minst 8 tecken krävs.",
     "userCreatedToast": "Användare tillagd.",
-    "userUpdatedToast": "Användare uppdaterad."
+    "userUpdatedToast": "Användare uppdaterad.",
+    "logo": "Logotyp",
+    "uploadLogo": "Välj bild",
+    "removeLogo": "Ta bort",
+    "logoHint": "PNG eller JPEG, högst 40 kB. Skrivs ut på fakturor.",
+    "logoTooLarge": "Välj en PNG- eller JPEG-bild på högst 40 kB.",
+    "logoSavedToast": "Logotypen sparades.",
+    "logoRemovedToast": "Logotypen togs bort.",
+    "inviteHint": "Lämna tomt för att skicka en inbjudan via e-post.",
+    "inviteSentToast": "Inbjudan skickad.",
+    "inviteFailedToast": "Användaren lades till, men inbjudan kunde inte skickas.",
+    "resendInvite": "Skicka inbjudan igen"
   },
   "status": {
     "received": "Mottagen",
@@ -413,5 +448,14 @@
     "partial": "Delvis",
     "overdue": "Försenad",
     "void": "Ogiltig"
+  },
+  "track": {
+    "title": "Orderstatus",
+    "notFound": "Vi hittade inte den ordern. Kontrollera länken eller kontakta verkstaden.",
+    "hello": "Hej {{name}},",
+    "received": "Mottagen {{date}}",
+    "estimated": "Beräknat klar: {{date}}",
+    "updates": "Uppdateringar",
+    "questions": "Frågor? Kontakta {{company}}"
   }
 }

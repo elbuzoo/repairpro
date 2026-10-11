@@ -1,7 +1,7 @@
 /**
  * RepairPro - Dashboard View
  */
-import { api, formatCurrency, formatDate, statusBadge, escapeHtml, t } from '../app.js';
+import { api, formatCurrency, formatDate, statusBadge, escapeHtml, pluralTerm, enabledModules, navigateTo, t } from '../app.js';
 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>${t('dashboard.loadingDashboard')}</p></div>`;
@@ -15,6 +15,24 @@ export async function render(container) {
   }
 
   const maxRev = Math.max(...(data.monthlyRevenue.map(m => m.revenue)), 1);
+
+  // Things someone should act on today; each row opens the matching filtered list.
+  const on = (module) => !enabledModules || enabledModules.includes(module);
+  const att = data.attention || {};
+  const attention = [
+    on('invoices') && att.overdueInvoices?.count > 0 && {
+      view: 'invoices', params: { status: 'overdue' }, count: att.overdueInvoices.count,
+      label: t('status.overdue'), detail: `${pluralTerm('invoice')}, ${formatCurrency(att.overdueInvoices.amount)}`
+    },
+    on('workOrders') && att.staleWorkOrders > 0 && {
+      view: 'workorders', params: { stale: true }, count: att.staleWorkOrders,
+      label: t('workOrders.openOver7Days'), detail: pluralTerm('workOrder')
+    },
+    on('inventory') && att.lowStock > 0 && {
+      view: 'inventory', params: { lowStock: true }, count: att.lowStock,
+      label: t('dashboard.attLowStock'), detail: pluralTerm('inventoryItem')
+    }
+  ].filter(Boolean);
 
   container.innerHTML = `
     <!-- KPI Cards -->
@@ -42,7 +60,7 @@ export async function render(container) {
     </div>
 
     <!-- Charts + Status -->
-    <div class="dash-grid" style="margin-bottom:16px;">
+    <div class="dash-grid">
 
       <!-- Monthly Revenue Bar Chart -->
       <div class="card">
@@ -69,6 +87,26 @@ export async function render(container) {
         </div>
       </div>
 
+      <div class="stack">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            ${t('dashboard.needsAttention')}
+          </div>
+        </div>
+        <div class="card-body attention-list">
+          ${attention.length === 0
+            ? `<p class="td-sub">${t('dashboard.allClear')}</p>`
+            : attention.map((item, i) => `
+                <button type="button" class="attention-row" data-index="${i}">
+                  <span><span class="attention-label">${escapeHtml(item.label)}</span><span class="td-sub">${escapeHtml(item.detail)}</span></span>
+                  <strong>${item.count}</strong>
+                </button>`).join('')
+          }
+        </div>
+      </div>
+
       <!-- Work Order Status Breakdown -->
       <div class="card">
         <div class="card-header">
@@ -79,17 +117,15 @@ export async function render(container) {
         </div>
         <div class="card-body">
           ${data.statusBreakdown.length === 0
-            ? `<p style="color:var(--gray-400);font-size:13px;">${t('dashboard.noWorkOrdersYet')}</p>`
+            ? `<p class="td-sub">${t('dashboard.noWorkOrdersYet')}</p>`
             : data.statusBreakdown.map(s => `
-                <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--gray-100);">
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    <span class="status-dot" style="background:${s.color};"></span>
-                    <span style="font-size:13px;color:var(--gray-700);">${s.status}</span>
-                  </div>
-                  <span style="font-family:var(--font-mono);font-weight:600;font-size:14px;color:var(--gray-900);">${s.count}</span>
+                <div class="list-row">
+                  <span><span class="status-dot" style="background:${s.color};"></span>${s.status}</span>
+                  <strong>${s.count}</strong>
                 </div>`).join('')
           }
         </div>
+      </div>
       </div>
     </div>
 
@@ -121,7 +157,7 @@ export async function render(container) {
                     <td class="td-mono td-primary">${wo.order_number}</td>
                     <td>${escapeHtml(wo.customer)}</td>
                     <td style="color:var(--gray-500);">${formatDate(wo.intake_date)}</td>
-                    <td>${statusBadge(wo.status.toLowerCase().replace(/ /g,'_'))}</td>
+                    <td>${statusBadge(wo.status.toLowerCase().replace(/ /g,'_'), wo.status)}</td>
                     <td class="td-mono">${formatCurrency(wo.total_cost)}</td>
                   </tr>`).join('')
             }
@@ -131,7 +167,11 @@ export async function render(container) {
     </div>
   `;
 
-  container.querySelector('#view-all-orders')?.addEventListener('click', () => {
-    import('../app.js').then(m => m.navigateTo('workorders'));
+  container.querySelector('#view-all-orders')?.addEventListener('click', () => navigateTo('workorders'));
+  container.querySelectorAll('.attention-row').forEach(row => {
+    row.addEventListener('click', () => {
+      const item = attention[Number(row.dataset.index)];
+      navigateTo(item.view, item.params);
+    });
   });
 }

@@ -45,7 +45,8 @@
       "normal": "Normal",
       "high": "Tinggi",
       "urgent": "Mendesak"
-    }
+    },
+    "exportCsv": "Ekspor CSV"
   },
   "auth": {
     "tagline": "Manajemen Perbaikan Peralatan",
@@ -112,31 +113,41 @@
     "backToSignIn": "Kembali ke halaman masuk",
     "changePassword": "Ubah kata sandi",
     "currentPassword": "Kata sandi saat ini",
-    "passwordChanged": "Kata sandi diubah."
+    "passwordChanged": "Kata sandi diubah.",
+    "agreeTerms": "Dengan membuat akun, Anda menyetujui:",
+    "terms": "Ketentuan Layanan",
+    "privacy": "Kebijakan Privasi"
   },
   "nav": {
     "dashboard": "Dasbor",
     "inventory": "Inventaris",
     "reports": "Laporan",
     "settings": "Pengaturan",
-    "logout": "Keluar"
+    "logout": "Keluar",
+    "menu": "Menu",
+    "theme": "Mode gelap",
+    "searchAll": "Cari di semua…",
+    "noResults": "Tidak ada hasil."
   },
   "dashboard": {
     "loadingDashboard": "Memuat dasbor…",
     "failedToLoad": "Gagal memuat dasbor: {{message}}",
     "monthRevenue": "Pendapatan Bulan Ini",
-    "collectedPayments": "💰 Pembayaran diterima",
+    "collectedPayments": "Pembayaran diterima",
     "accountsReceivable": "Piutang Usaha",
-    "outstandingInvoices": "📄 Faktur tertunggak",
+    "outstandingInvoices": "Faktur tertunggak",
     "openWorkOrders": "Pesanan Kerja Terbuka",
-    "activeRepairs": "🔧 Perbaikan aktif",
+    "activeRepairs": "Perbaikan aktif",
     "totalCustomers": "Total Pelanggan",
-    "registeredClients": "👥 Klien terdaftar",
+    "registeredClients": "Klien terdaftar",
     "monthlyRevenue": "Pendapatan Bulanan — {{year}}",
     "noRevenueData": "Belum ada data pendapatan untuk tahun ini.",
     "orderStatus": "Status Pesanan",
     "noWorkOrdersYet": "Belum ada pesanan kerja.",
-    "recentWorkOrders": "Pesanan Kerja Terbaru"
+    "recentWorkOrders": "Pesanan Kerja Terbaru",
+    "needsAttention": "Perlu perhatian",
+    "allClear": "Saat ini tidak ada yang perlu perhatian.",
+    "attLowStock": "Stok menipis"
   },
   "customers": {
     "loadingCustomers": "Memuat pelanggan…",
@@ -202,7 +213,17 @@
     "activityLog": "Log Aktivitas",
     "addNotePlaceholder": "Tambahkan catatan…",
     "addNoteBtn": "Tambah",
-    "systemAuthor": "Sistem"
+    "systemAuthor": "Sistem",
+    "openOver7Days": "Terbuka lebih dari 7 hari",
+    "printTicket": "Cetak tanda terima",
+    "copyTrackingLink": "Salin tautan pelacakan",
+    "trackingLinkCopied": "Tautan pelacakan disalin.",
+    "emailTrackingLink": "Kirim tautan ke pelanggan",
+    "trackingLinkEmailed": "Tautan pelacakan dikirim ke {{email}}.",
+    "visibleToCustomer": "Terlihat oleh pelanggan",
+    "ticketTitle": "Tanda terima servis",
+    "trackOnline": "Periksa status secara online:",
+    "signature": "Tanda tangan pelanggan"
   },
   "technicians": {
     "activeCountOne": "{{count}} teknisi aktif",
@@ -220,7 +241,7 @@
   "inventory": {
     "countOne": "{{count}} suku cadang",
     "countOther": "{{count}} suku cadang",
-    "lowStockSuffix": " · ⚠ {{count}} stok rendah",
+    "lowStockSuffix": " · {{count}} stok rendah",
     "searchPlaceholder": "Cari suku cadang, SKU, merek…",
     "lowStockOnly": "Hanya stok rendah",
     "skuHeader": "SKU",
@@ -295,7 +316,7 @@
     "balanceDue": "Sisa Tagihan",
     "paidInFull": "Lunas",
     "paymentHistory": "Riwayat Pembayaran",
-    "downloadPdf": "📄 Unduh PDF",
+    "downloadPdf": "Unduh PDF",
     "recordPaymentBtn": "Catat Pembayaran",
     "recordPaymentTitle": "Catat {{term}}",
     "balanceDueLine": "{{number}} — Sisa Tagihan: {{amount}}",
@@ -320,7 +341,10 @@
       "service": "layanan",
       "other": "lainnya"
     },
-    "defaultLaborDescription": "Tenaga Kerja"
+    "defaultLaborDescription": "Tenaga Kerja",
+    "emailBtn": "Kirim email ke pelanggan",
+    "emailedToast": "Faktur dikirim ke {{email}}.",
+    "noCustomerEmail": "Tidak ada alamat email"
   },
   "payments": {
     "countOne": "{{count}} pembayaran",
@@ -397,7 +421,18 @@
     "you": "Anda",
     "userRequired": "Nama, email, peran, dan kata sandi minimal 8 karakter wajib diisi.",
     "userCreatedToast": "Pengguna ditambahkan.",
-    "userUpdatedToast": "Pengguna diperbarui."
+    "userUpdatedToast": "Pengguna diperbarui.",
+    "logo": "Logo",
+    "uploadLogo": "Pilih gambar",
+    "removeLogo": "Hapus",
+    "logoHint": "PNG atau JPEG, maksimal 40 KB. Dicetak pada faktur.",
+    "logoTooLarge": "Pilih gambar PNG atau JPEG berukuran maksimal 40 KB.",
+    "logoSavedToast": "Logo disimpan.",
+    "logoRemovedToast": "Logo dihapus.",
+    "inviteHint": "Kosongkan untuk mengirim undangan lewat email.",
+    "inviteSentToast": "Undangan dikirim.",
+    "inviteFailedToast": "Pengguna ditambahkan, tetapi email undangan gagal dikirim.",
+    "resendInvite": "Kirim ulang undangan"
   },
   "status": {
     "received": "Diterima",
@@ -413,5 +448,14 @@
     "partial": "Sebagian",
     "overdue": "Jatuh Tempo",
     "void": "Batal"
+  },
+  "track": {
+    "title": "Status pesanan",
+    "notFound": "Pesanan tidak ditemukan. Periksa tautan atau hubungi toko.",
+    "hello": "Halo {{name}},",
+    "received": "Diterima {{date}}",
+    "estimated": "Perkiraan selesai: {{date}}",
+    "updates": "Kabar terbaru",
+    "questions": "Ada pertanyaan? Hubungi {{company}}"
   }
 }

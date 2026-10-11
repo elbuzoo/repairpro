@@ -1,7 +1,7 @@
 /**
  * RepairPro - Invoices View
  */
-import { api, apiBlob, formatCurrency, formatDate, statusBadge, toast, openModal, closeModal, pluralTerm, terms, escapeHtml, t } from '../app.js';
+import { api, apiBlob, formatCurrency, formatDate, statusBadge, paymentMethodLabel, toast, openModal, closeModal, terms, escapeHtml, icon, holdInputFocus, downloadCsv, isoDate, t } from '../app.js';
 
 // The PDF endpoint requires the same Bearer-token auth as every other API
 // call, so it can't be a plain <a href> navigation (which never carries an
@@ -18,11 +18,11 @@ async function openInvoicePdf(invId) {
   }
 }
 
-export async function render(container) {
+export async function render(container, params = {}) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
 
-  let filterStatus = '';
-  let search = '';
+  let filterStatus = params.status || '';
+  let search = params.search || '';
 
   async function loadAndRender() {
     let data;
@@ -38,31 +38,26 @@ export async function render(container) {
     const invoices = data.data || [];
     const totalAR  = invoices.filter(i => ['sent','overdue','partial'].includes(i.status))
                              .reduce((s,i) => s + Number(i.amount_due), 0);
+    const restoreFocus = holdInputFocus('inv-search');
 
     container.innerHTML = `
-      <div class="page-header">
-        <div>
-          <h2>${pluralTerm('invoice')}</h2>
-          <p>${(invoices.length === 1 ? t('invoices.countOne', { count: invoices.length }) : t('invoices.countOther', { count: invoices.length }))}${t('invoices.arSuffix', { total: `<strong>${formatCurrency(totalAR)}</strong>` })}</p>
-        </div>
-        <button class="btn btn-primary" id="new-inv-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          ${t('common.new')} ${terms.invoice}
-        </button>
-      </div>
-
       <div class="toolbar">
         <div class="toolbar-left">
           <div class="search-input-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" class="form-input" id="inv-search" placeholder="${t('invoices.searchPlaceholder')}" value="${search}">
+            <input type="text" class="form-input" id="inv-search" placeholder="${t('invoices.searchPlaceholder')}" aria-label="${t('invoices.searchPlaceholder')}" value="${escapeHtml(search)}">
           </div>
-          <select class="form-select" id="inv-status-filter" style="width:auto;">
+          <select class="form-select" id="inv-status-filter" style="width:auto;" aria-label="${t('common.status')}">
             <option value="">${t('invoices.allStatuses')}</option>
             ${['draft','sent','paid','partial','overdue','void'].map(s =>
               `<option value="${s}" ${filterStatus===s?'selected':''}>${t(`status.${s}`)}</option>`
             ).join('')}
           </select>
+        </div>
+        <div class="toolbar-right">
+          <span class="toolbar-status">${(invoices.length === 1 ? t('invoices.countOne', { count: invoices.length }) : t('invoices.countOther', { count: invoices.length }))}${t('invoices.arSuffix', { total: `<strong>${formatCurrency(totalAR)}</strong>` })}</span>
+          <button class="btn btn-secondary" id="export-invoices-btn">${t('common.exportCsv')}</button>
+          <button class="btn btn-primary" id="new-inv-btn">${icon('plus')} ${t('common.new')} ${terms.invoice}</button>
         </div>
       </div>
 
@@ -85,7 +80,7 @@ export async function render(container) {
             <tbody>
               ${invoices.length === 0
                 ? `<tr><td colspan="9"><div class="empty-state">
-                    <div class="empty-state-icon">📄</div>
+                    <div class="empty-state-icon">${icon('file')}</div>
                     <h3>${t('invoices.emptyTitle')}</h3>
                     <p>${t('invoices.emptyDesc')}</p>
                    </div></td></tr>`
@@ -100,7 +95,7 @@ export async function render(container) {
                       <td class="td-mono ${inv.amount_due > 0 ? 'priority-urgent' : ''}">${formatCurrency(inv.amount_due)}</td>
                       <td>${statusBadge(inv.status)}</td>
                       <td>
-                        <div style="display:flex;gap:6px;">
+                        <div class="row-actions">
                           <button class="btn btn-secondary btn-xs view-inv-btn" data-id="${inv.id}">${t('common.view')}</button>
                           ${inv.status !== 'paid' && inv.status !== 'void' ? `<button class="btn btn-success btn-xs pay-inv-btn" data-id="${inv.id}">${t('invoices.payBtn')}</button>` : ''}
                           <button class="btn btn-secondary btn-xs view-pdf-btn" data-id="${inv.id}">${t('invoices.pdfLink')}</button>
@@ -114,6 +109,8 @@ export async function render(container) {
       </div>
     `;
 
+    restoreFocus(container);
+
     // Events
     let st;
     container.querySelector('#inv-search').addEventListener('input', (e) => {
@@ -123,6 +120,20 @@ export async function render(container) {
       filterStatus = e.target.value; loadAndRender();
     });
     container.querySelector('#new-inv-btn').addEventListener('click', openNewInvoiceModal);
+    container.querySelector('#export-invoices-btn').addEventListener('click', async () => {
+      try {
+        const all = new URLSearchParams({ limit: 100000 });
+        if (filterStatus) all.append('status', filterStatus);
+        if (search)       all.append('search', search);
+        const rows = (await api(`/invoices?${all}`)).data;
+        downloadCsv(`invoices-${isoDate(new Date())}.csv`,
+          [t('customers.invoiceNumberHeader'), t('invoices.customerHeader'), t('invoices.workOrderHeader'),
+           t('invoices.issueDateHeader'), t('invoices.dueDateHeader'), t('invoices.totalHeader'),
+           t('invoices.paid'), t('invoices.balanceHeader'), t('common.status')],
+          rows.map(i => [i.invoice_number, i.customer_name, i.order_number, isoDate(i.issue_date), isoDate(i.due_date),
+                         Number(i.total), Number(i.amount_paid), Number(i.amount_due), t(`status.${i.status}`)]));
+      } catch (err) { toast(err.message, 'error'); }
+    });
     container.querySelectorAll('.view-inv-btn').forEach(b => b.addEventListener('click', () => openInvoiceDetail(b.dataset.id)));
     container.querySelectorAll('.pay-inv-btn').forEach(b => b.addEventListener('click', () => openPaymentModal(b.dataset.id)));
     container.querySelectorAll('.view-pdf-btn').forEach(b => b.addEventListener('click', () => openInvoicePdf(b.dataset.id)));
@@ -148,15 +159,15 @@ export async function render(container) {
         const sub = lineItems.reduce((s,i) => s + (i.quantity * i.unit_price), 0);
         const tax = sub * 0.08;
         body.querySelector('#inv-items-body').innerHTML = lineItems.map((item, idx) => `
-          <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px;">
-            <input class="form-input" style="margin:0;" placeholder="${t('invoices.descriptionHeader')}" value="${escapeHtml(item.description)}"
+          <div class="line-item-row">
+            <input class="form-input" placeholder="${t('invoices.descriptionHeader')}" aria-label="${t('invoices.descriptionHeader')}" value="${escapeHtml(item.description)}"
               data-idx="${idx}" data-field="description">
-            <select class="form-select" style="margin:0;" data-idx="${idx}" data-field="item_type">
+            <select class="form-select" aria-label="${t('invoices.typeHeader')}" data-idx="${idx}" data-field="item_type">
               ${['part','labor','service','other'].map(it => `<option value="${it}" ${item.item_type===it?'selected':''}>${t(`invoices.itemTypes.${it}`)}</option>`).join('')}
             </select>
-            <input class="form-input" style="margin:0;" type="number" min="0.01" step="0.01" placeholder="${t('invoices.qtyHeader')}" value="${item.quantity}"
+            <input class="form-input" type="number" min="0.01" step="0.01" placeholder="${t('invoices.qtyHeader')}" aria-label="${t('invoices.qtyHeader')}" value="${item.quantity}"
               data-idx="${idx}" data-field="quantity">
-            <input class="form-input" style="margin:0;" type="number" min="0" step="0.01" placeholder="${t('invoices.unitPricePlaceholder')}" value="${item.unit_price}"
+            <input class="form-input" type="number" min="0" step="0.01" placeholder="${t('invoices.unitPricePlaceholder')}" aria-label="${t('invoices.unitPricePlaceholder')}" value="${item.unit_price}"
               data-idx="${idx}" data-field="unit_price">
             <button class="btn btn-danger btn-xs rm-item" data-idx="${idx}">&times;</button>
           </div>
@@ -212,7 +223,7 @@ export async function render(container) {
         </div>
 
         <div style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
-          <div style="font-weight:600;font-size:14px;">${t('invoices.lineItems')}</div>
+          <div class="section-title" style="margin:0;">${t('invoices.lineItems')}</div>
           <button class="btn btn-secondary btn-sm" id="add-line-btn">${t('invoices.addLine')}</button>
         </div>
         <div id="inv-items-body"></div>
@@ -222,7 +233,7 @@ export async function render(container) {
           <textarea class="form-textarea" id="inv-notes" rows="2"></textarea>
         </div>
 
-        <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
+        <div class="modal-footer">
           <button class="btn btn-secondary" id="inv-cancel">${t('common.cancel')}</button>
           <button class="btn btn-primary" id="inv-create">${t('common.create')} ${terms.invoice}</button>
         </div>
@@ -280,7 +291,7 @@ export async function render(container) {
             <div style="font-size:13px;color:var(--gray-600);">${escapeHtml(inv.customer_phone)}</div>
             <div style="font-size:13px;color:var(--gray-600);">${escapeHtml(inv.customer_email)}</div>
           </div>
-          <div style="text-align:right;">
+          <div>
             <div style="font-size:13px;color:var(--gray-500);">${t('invoices.invoiceNumberLabel')}</div>
             <div style="font-family:var(--font-mono);font-weight:700;">${inv.invoice_number}</div>
             <div style="font-size:13px;color:var(--gray-500);margin-top:4px;">${t('invoices.issueLabel', { date: formatDate(inv.issue_date) })}</div>
@@ -290,15 +301,15 @@ export async function render(container) {
         </div>
 
         <table style="margin-bottom:20px;">
-          <thead><tr><th>${t('invoices.descriptionHeader')}</th><th>${t('invoices.typeHeader')}</th><th>${t('invoices.qtyHeader')}</th><th style="text-align:right;">${t('invoices.unitHeader')}</th><th style="text-align:right;">${t('common.total')}</th></tr></thead>
+          <thead><tr><th>${t('invoices.descriptionHeader')}</th><th>${t('invoices.typeHeader')}</th><th>${t('invoices.qtyHeader')}</th><th style="text-align:end;">${t('invoices.unitHeader')}</th><th style="text-align:end;">${t('common.total')}</th></tr></thead>
           <tbody>
             ${inv.items.map(item => `
               <tr>
                 <td>${escapeHtml(item.description)}</td>
                 <td><span class="badge badge-gray">${t(`invoices.itemTypes.${item.item_type}`)}</span></td>
                 <td>${item.quantity}</td>
-                <td class="td-mono" style="text-align:right;">${formatCurrency(item.unit_price)}</td>
-                <td class="td-mono" style="text-align:right;">${formatCurrency(item.total)}</td>
+                <td class="td-mono" style="text-align:end;">${formatCurrency(item.unit_price)}</td>
+                <td class="td-mono" style="text-align:end;">${formatCurrency(item.total)}</td>
               </tr>`).join('')}
           </tbody>
         </table>
@@ -312,25 +323,27 @@ export async function render(container) {
             <div class="inv-total-row"><span style="color:var(--gray-500);">${t('invoices.paid')}</span><span class="td-mono" style="color:var(--green-600);">-${formatCurrency(inv.amount_paid)}</span></div>
             <div class="inv-total-row ${inv.amount_due > 0 ? 'balance-due' : ''}">
               <span>${inv.amount_due > 0 ? t('invoices.balanceDue') : t('invoices.paidInFull')}</span>
-              <span class="td-mono">${inv.amount_due > 0 ? formatCurrency(inv.amount_due) : '✓'}</span>
+              <span class="td-mono">${inv.amount_due > 0 ? formatCurrency(inv.amount_due) : icon('check')}</span>
             </div>
           </div>
         </div>
 
         ${inv.payments.length ? `
           <div style="margin-bottom:20px;">
-            <div style="font-weight:600;font-size:14px;margin-bottom:8px;">${t('invoices.paymentHistory')}</div>
+            <div class="section-title">${t('invoices.paymentHistory')}</div>
             ${inv.payments.map(p => `
-              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gray-100);font-size:13.5px;">
-                <span style="color:var(--gray-600);">${formatDate(p.payment_date)} · ${p.payment_method.replace('_',' ')}</span>
+              <div class="list-row">
+                <span>${formatDate(p.payment_date)}, ${paymentMethodLabel(p.payment_method)}</span>
                 <span class="td-mono" style="color:var(--green-700);font-weight:600;">${formatCurrency(p.amount)}</span>
               </div>`).join('')}
           </div>` : ''}
 
-        <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
+        <div class="modal-footer">
           <button class="btn btn-secondary" id="inv-detail-pdf-btn">
             ${t('invoices.downloadPdf')}
           </button>
+          ${inv.status !== 'void' ? `
+            <button class="btn btn-secondary" id="inv-email-btn" ${inv.customer_email ? '' : 'disabled'} title="${escapeHtml(inv.customer_email) || t('invoices.noCustomerEmail')}">${t('invoices.emailBtn')}</button>` : ''}
           ${inv.status !== 'paid' && inv.status !== 'void' ? `
             <button class="btn btn-primary" id="inv-pay-btn">${t('invoices.recordPaymentBtn')}</button>` : ''}
           <button class="btn btn-secondary" id="inv-detail-close">${t('common.close')}</button>
@@ -340,6 +353,18 @@ export async function render(container) {
       body.querySelector('#inv-pay-btn')?.addEventListener('click', () => { closeModal(); openPaymentModal(invId); });
       body.querySelector('#inv-detail-close').addEventListener('click', closeModal);
       body.querySelector('#inv-detail-pdf-btn').addEventListener('click', () => openInvoicePdf(invId));
+      body.querySelector('#inv-email-btn')?.addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        try {
+          const sent = await api(`/invoices/${invId}/send`, { method: 'POST' });
+          toast(t('invoices.emailedToast', { email: sent.to }));
+          closeModal();
+          loadAndRender();
+        } catch (err) {
+          toast(err.message, 'error');
+          e.target.disabled = false;
+        }
+      });
     } catch (err) {
       document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
     }
@@ -378,7 +403,7 @@ export async function render(container) {
           <input class="form-input" id="pm-ref" placeholder="${t('invoices.referencePlaceholder')}">
         </div>
       </div>
-      <div class="modal-footer" style="margin:0 -24px -24px;padding:16px 24px;">
+      <div class="modal-footer">
         <button class="btn btn-secondary" id="pm-cancel">${t('common.cancel')}</button>
         <button class="btn btn-success" id="pm-save">${t('invoices.recordPaymentBtn')}</button>
       </div>
