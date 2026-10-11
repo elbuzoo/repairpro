@@ -4,6 +4,7 @@
 
 import jwt from 'jsonwebtoken';
 import { query } from '../services/db.js';
+import { subscriptionStatus } from '../services/subscription.js';
 
 // .env is loaded by services/db.js (imported above), so process.env is
 // populated by the time this line runs. The fallback is for local dev only.
@@ -33,9 +34,11 @@ export async function authenticate(req, res, next) {
 
     const [rows] = await query(
       `SELECT u.id, u.company_id, u.first_name, u.last_name, u.email,
-              u.is_active, r.name AS role, r.permissions
+              u.is_active, r.name AS role, r.permissions,
+              c.trial_ends_at, c.paid_through
        FROM users u
        JOIN roles r ON r.id = u.role_id
+       JOIN companies c ON c.id = u.company_id
        WHERE u.id = ? AND u.is_active = 1`,
       [decoded.userId]
     );
@@ -44,7 +47,19 @@ export async function authenticate(req, res, next) {
       return res.status(401).json({ error: 'User not found or inactive.' });
     }
 
-    req.user = rows[0];
+    const { trial_ends_at, paid_through, ...user } = rows[0];
+    req.user = user;
+    req.subscription = subscriptionStatus({ trial_ends_at, paid_through });
+
+    // A lapsed company is read-only: it can still sign in, look at and export
+    // everything, and manage its own session, but cannot change records.
+    const readOnly = req.method === 'GET' || req.method === 'HEAD';
+    if (req.subscription.status === 'lapsed' && !readOnly && !req.originalUrl.startsWith('/api/auth/')) {
+      return res.status(402).json({
+        error: 'This account is read-only because its trial or paid period has ended.',
+        code: 'subscription_lapsed'
+      });
+    }
     next();
   } catch (err) {
     if (err.name === 'TokenExpiredError') {

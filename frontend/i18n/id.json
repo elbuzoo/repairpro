@@ -116,7 +116,8 @@
     "passwordChanged": "Kata sandi diubah.",
     "agreeTerms": "Dengan membuat akun, Anda menyetujui:",
     "terms": "Ketentuan Layanan",
-    "privacy": "Kebijakan Privasi"
+    "privacy": "Kebijakan Privasi",
+    "pricing": "Harga"
   },
   "nav": {
     "dashboard": "Dasbor",
@@ -457,5 +458,16 @@
     "estimated": "Perkiraan selesai: {{date}}",
     "updates": "Kabar terbaru",
     "questions": "Ada pertanyaan? Hubungi {{company}}"
+  },
+  "billing": {
+    "trialBanner": "Uji coba gratis: tersisa {{days}} hari.",
+    "lapsedBanner": "Akun ini hanya dapat dibaca karena masa uji coba atau periode berbayar telah berakhir.",
+    "contact": "Untuk berlangganan, hubungi {{email}}.",
+    "title": "Langganan",
+    "plan": "{{price}} per bulan, staf tak terbatas",
+    "statusTrial": "Uji coba gratis hingga {{date}}",
+    "statusActive": "Dibayar hingga {{date}}",
+    "statusLapsed": "Berakhir, hanya baca",
+    "statusNoLimit": "Aktif"
   }
 }

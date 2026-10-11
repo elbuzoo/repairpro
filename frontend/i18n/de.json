@@ -116,7 +116,8 @@
     "passwordChanged": "Passwort geändert.",
     "agreeTerms": "Mit dem Erstellen eines Kontos akzeptieren Sie:",
     "terms": "Nutzungsbedingungen",
-    "privacy": "Datenschutzerklärung"
+    "privacy": "Datenschutzerklärung",
+    "pricing": "Preise"
   },
   "nav": {
     "dashboard": "Übersicht",
@@ -457,5 +458,16 @@
     "estimated": "Voraussichtlich fertig: {{date}}",
     "updates": "Neuigkeiten",
     "questions": "Fragen? Wenden Sie sich an {{company}}"
+  },
+  "billing": {
+    "trialBanner": "Kostenlose Testphase: noch {{days}} Tage.",
+    "lapsedBanner": "Dieses Konto ist schreibgeschützt, weil die Testphase oder der bezahlte Zeitraum abgelaufen ist.",
+    "contact": "Zum Abonnieren wenden Sie sich an {{email}}.",
+    "title": "Abonnement",
+    "plan": "{{price}} pro Monat, unbegrenzt viele Mitarbeiter",
+    "statusTrial": "Kostenlose Testphase bis {{date}}",
+    "statusActive": "Bezahlt bis {{date}}",
+    "statusLapsed": "Beendet, schreibgeschützt",
+    "statusNoLimit": "Aktiv"
   }
 }

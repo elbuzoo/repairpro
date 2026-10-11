@@ -116,7 +116,8 @@
     "passwordChanged": "Password modificata.",
     "agreeTerms": "Creando un account accetti:",
     "terms": "Termini di servizio",
-    "privacy": "Informativa sulla privacy"
+    "privacy": "Informativa sulla privacy",
+    "pricing": "Prezzi"
   },
   "nav": {
     "dashboard": "Pannello",
@@ -457,5 +458,16 @@
     "estimated": "Completamento previsto: {{date}}",
     "updates": "Aggiornamenti",
     "questions": "Domande? Contatta {{company}}"
+  },
+  "billing": {
+    "trialBanner": "Prova gratuita: {{days}} giorni rimasti.",
+    "lapsedBanner": "Questo account è in sola lettura perché la prova o il periodo pagato è terminato.",
+    "contact": "Per abbonarti, contatta {{email}}.",
+    "title": "Abbonamento",
+    "plan": "{{price}} al mese, personale illimitato",
+    "statusTrial": "Prova gratuita fino al {{date}}",
+    "statusActive": "Pagato fino al {{date}}",
+    "statusLapsed": "Terminato, sola lettura",
+    "statusNoLimit": "Attivo"
   }
 }

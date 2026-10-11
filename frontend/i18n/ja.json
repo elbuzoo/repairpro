@@ -116,7 +116,8 @@
     "passwordChanged": "パスワードを変更しました。",
     "agreeTerms": "アカウントを作成すると、次に同意したことになります：",
     "terms": "利用規約",
-    "privacy": "プライバシーポリシー"
+    "privacy": "プライバシーポリシー",
+    "pricing": "料金"
   },
   "nav": {
     "dashboard": "ダッシュボード",
@@ -457,5 +458,16 @@
     "estimated": "完了予定日：{{date}}",
     "updates": "お知らせ",
     "questions": "ご質問は {{company}} まで"
+  },
+  "billing": {
+    "trialBanner": "無料トライアル：残り {{days}} 日。",
+    "lapsedBanner": "トライアルまたはお支払い済み期間が終了したため、このアカウントは閲覧専用です。",
+    "contact": "ご契約は {{email}} までご連絡ください。",
+    "title": "ご契約",
+    "plan": "月額 {{price}}、スタッフ数無制限",
+    "statusTrial": "無料トライアル：{{date}} まで",
+    "statusActive": "お支払い済み：{{date}} まで",
+    "statusLapsed": "終了（閲覧専用）",
+    "statusNoLimit": "有効"
   }
 }

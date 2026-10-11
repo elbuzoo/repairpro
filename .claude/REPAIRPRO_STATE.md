@@ -31,9 +31,19 @@ fix, dashboard "needs attention", CSV export, global search, printable
 ticket, dark theme, draft terms/privacy pages. Also fixed a numbering bug
 (backdated order/invoice blocked all later creates). Details in CLAUDE.md
 "Launch features, round 2". Suite #21 added; 276/276, lint clean.
-**Still not committed.** Not built: pricing page and subscription billing —
-waiting on the user's price / trial / lapse decisions. Deployment still
-waiting on domain, `repairpro-db` and the Brevo key.
+Committed as `bb18701` and pushed at the user's request.
+
+Then the user chose $49 per shop per month, a 30-day trial, read-only on
+lapse, and "commit and push now". Built subscriptions (two new DATE columns
+on `companies`, enforcement in `authenticate()`, operator script, banner,
+Settings card, pricing page; suite #22) and fixed a date-display bug (all
+calendar dates showed one day early west of Greenwich). 290/290, lint clean,
+live-verified. Details in CLAUDE.md. All twelve items from the list are done
+except testing in other browsers, which this machine cannot do.
+Still open: deployment (domain, `repairpro-db`, Brevo key, plus
+`SUPPORT_EMAIL` in `.do/app.yaml`); terms/privacy need the bracketed
+placeholders filled and a legal review; invoice/tracking/invite emails are
+English only; real email sending and other browsers are untested.
 
 **2026-10-10, later session — direction change: the user's goal is now to
 launch and earn from the product.** Asked "what's next to finish this

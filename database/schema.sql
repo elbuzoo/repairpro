@@ -1,7 +1,7 @@
 -- ================================================================
 -- RepairPro -- Full MySQL Schema (DDL only, no seed data)
 --
--- Regenerated 2026-09-12 via a live SHOW CREATE TABLE dump
+-- Regenerated 2026-10-11 via a live SHOW CREATE TABLE dump
 -- of the actual running dev database, to replace a schema.sql that had
 -- drifted out of sync with reality (missing the PHASE 4 vertical-config
 -- columns/tables, per-company appliance_categories/repair_statuses, the
@@ -81,6 +81,8 @@ CREATE TABLE `companies` (
   `language` char(2) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'en',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `paid_through` date DEFAULT NULL,
+  `trial_ends_at` date DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

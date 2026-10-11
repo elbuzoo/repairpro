@@ -116,7 +116,8 @@
     "passwordChanged": "Parola a fost schimbată.",
     "agreeTerms": "Prin crearea unui cont accepți:",
     "terms": "Termenii serviciului",
-    "privacy": "Politica de confidențialitate"
+    "privacy": "Politica de confidențialitate",
+    "pricing": "Prețuri"
   },
   "nav": {
     "dashboard": "Tablou de bord",
@@ -457,5 +458,16 @@
     "estimated": "Finalizare estimată: {{date}}",
     "updates": "Noutăți",
     "questions": "Întrebări? Contactează {{company}}"
+  },
+  "billing": {
+    "trialBanner": "Perioadă de probă gratuită: au rămas {{days}} zile.",
+    "lapsedBanner": "Acest cont poate fi doar citit, deoarece perioada de probă sau cea plătită s-a încheiat.",
+    "contact": "Pentru abonare, contactează {{email}}.",
+    "title": "Abonament",
+    "plan": "{{price}} pe lună, personal nelimitat",
+    "statusTrial": "Probă gratuită până la {{date}}",
+    "statusActive": "Plătit până la {{date}}",
+    "statusLapsed": "Încheiat, doar citire",
+    "statusNoLimit": "Activ"
   }
 }

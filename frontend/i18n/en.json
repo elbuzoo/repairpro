@@ -116,7 +116,8 @@
     "passwordChanged": "Password changed.",
     "agreeTerms": "By creating an account you agree to:",
     "terms": "Terms of Service",
-    "privacy": "Privacy Policy"
+    "privacy": "Privacy Policy",
+    "pricing": "Pricing"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -457,5 +458,16 @@
     "estimated": "Estimated completion: {{date}}",
     "updates": "Updates",
     "questions": "Questions? Contact {{company}}"
+  },
+  "billing": {
+    "trialBanner": "Free trial: {{days}} days left.",
+    "lapsedBanner": "This account is read-only because its trial or paid period has ended.",
+    "contact": "To subscribe, contact {{email}}.",
+    "title": "Subscription",
+    "plan": "{{price}} per month, unlimited staff",
+    "statusTrial": "Free trial until {{date}}",
+    "statusActive": "Paid through {{date}}",
+    "statusLapsed": "Ended, read-only",
+    "statusNoLimit": "Active"
   }
 }

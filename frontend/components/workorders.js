@@ -1,7 +1,7 @@
 /**
  * RepairPro - Work Orders View
  */
-import { api, formatCurrency, formatDate, statusBadge, priorityBadge, toast, openModal, closeModal, terms, enabledModules, escapeHtml, icon, holdInputFocus, getCurrentUser, t } from '../app.js';
+import { api, formatCurrency, formatDate, statusBadge, priorityBadge, toast, openModal, closeModal, terms, enabledModules, escapeHtml, icon, holdInputFocus, getCurrentUser, localIsoDate, t } from '../app.js';
 
 export async function render(container, params = {}) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
@@ -177,7 +177,7 @@ export async function render(container, params = {}) {
           </div>
           <div class="form-group">
             <label class="form-label">${t('workOrders.intakeDate')}</label>
-            <input type="date" class="form-input" id="nw-intake" value="${new Date().toISOString().split('T')[0]}">
+            <input type="date" class="form-input" id="nw-intake" value="${localIsoDate()}">
           </div>
           <div class="form-group">
             <label class="form-label">${t('workOrders.estCompletion')}</label>

@@ -116,7 +116,8 @@
     "passwordChanged": "Lösenordet har ändrats.",
     "agreeTerms": "Genom att skapa ett konto godkänner du:",
     "terms": "Användarvillkor",
-    "privacy": "Integritetspolicy"
+    "privacy": "Integritetspolicy",
+    "pricing": "Priser"
   },
   "nav": {
     "dashboard": "Översikt",
@@ -457,5 +458,16 @@
     "estimated": "Beräknat klar: {{date}}",
     "updates": "Uppdateringar",
     "questions": "Frågor? Kontakta {{company}}"
+  },
+  "billing": {
+    "trialBanner": "Gratis provperiod: {{days}} dagar kvar.",
+    "lapsedBanner": "Kontot är skrivskyddat eftersom provperioden eller den betalda perioden har löpt ut.",
+    "contact": "Kontakta {{email}} för att prenumerera.",
+    "title": "Prenumeration",
+    "plan": "{{price}} per månad, obegränsat antal anställda",
+    "statusTrial": "Gratis provperiod till {{date}}",
+    "statusActive": "Betalt till och med {{date}}",
+    "statusLapsed": "Avslutad, skrivskyddad",
+    "statusNoLimit": "Aktiv"
   }
 }

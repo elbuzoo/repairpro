@@ -116,7 +116,8 @@
     "passwordChanged": "Hasło zostało zmienione.",
     "agreeTerms": "Tworząc konto, akceptujesz:",
     "terms": "Regulamin",
-    "privacy": "Polityka prywatności"
+    "privacy": "Polityka prywatności",
+    "pricing": "Cennik"
   },
   "nav": {
     "dashboard": "Panel",
@@ -457,5 +458,16 @@
     "estimated": "Przewidywane zakończenie: {{date}}",
     "updates": "Aktualności",
     "questions": "Pytania? Skontaktuj się z {{company}}"
+  },
+  "billing": {
+    "trialBanner": "Bezpłatny okres próbny: pozostało dni: {{days}}.",
+    "lapsedBanner": "To konto jest tylko do odczytu, ponieważ okres próbny lub opłacony dobiegł końca.",
+    "contact": "Aby wykupić subskrypcję, napisz na {{email}}.",
+    "title": "Subskrypcja",
+    "plan": "{{price}} miesięcznie, bez limitu pracowników",
+    "statusTrial": "Okres próbny do {{date}}",
+    "statusActive": "Opłacono do {{date}}",
+    "statusLapsed": "Zakończona, tylko odczyt",
+    "statusNoLimit": "Aktywna"
   }
 }

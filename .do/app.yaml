@@ -61,6 +61,9 @@ services:
         value: "false"
       - key: EMAIL_FROM
         value: RepairPro <noreply@example.com>
+      # Shown to shops as who to contact about their subscription.
+      - key: SUPPORT_EMAIL
+        value: support@example.com
 
 jobs:
   # Creates missing tables and default roles; changes nothing that exists.

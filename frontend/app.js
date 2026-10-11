@@ -448,9 +448,22 @@ export function formatCurrency(n) {
   return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+// The API sends calendar dates (issue, due, intake, payment dates) as UTC
+// midnight. Those are shown as that calendar day; formatting them in the
+// viewer's timezone would show the day before anywhere west of Greenwich.
+// Real timestamps (created_at and the like) are shown in local time.
+const isCalendarDate = (d) => typeof d === 'string' && d.endsWith('T00:00:00.000Z');
+
 export function formatDate(d) {
   if (!d) return '—';
-  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return new Date(d).toLocaleDateString('en-US', {
+    month: 'short', day: 'numeric', year: 'numeric', ...(isCalendarDate(d) ? { timeZone: 'UTC' } : {})
+  });
+}
+
+// Today (or the given moment) as YYYY-MM-DD in the viewer's own timezone, for date inputs.
+export function localIsoDate(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 const HTML_ESCAPE_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -493,8 +506,10 @@ export function downloadCsv(filename, headers, rows) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// A date from the API as YYYY-MM-DD (for CSV cells).
 export function isoDate(d) {
-  return d ? new Date(d).toISOString().slice(0, 10) : '';
+  if (!d) return '';
+  return isCalendarDate(d) ? d.slice(0, 10) : localIsoDate(new Date(d));
 }
 
 // Payment methods are stored as snake_case enum values.
@@ -556,8 +571,37 @@ function showAppShell(user) {
   document.getElementById('user-role').textContent        = user.role.charAt(0).toUpperCase() + user.role.slice(1);
   document.getElementById('topbar-company').textContent   = user.companyName || 'RepairPro';
 
-  loadVerticalConfig();
+  // The banner's text is translated, so it waits for the company's language.
+  loadVerticalConfig().then(loadSubscription);
   navigateTo('dashboard');
+}
+
+// ── Subscription banner ────────────────────────────────────────────────────────
+// Everyone sees a lapsed account's read-only notice; only an admin is told
+// that a trial is about to end.
+const TRIAL_WARNING_DAYS = 7;
+
+async function loadSubscription() {
+  const banner = document.getElementById('subscription-banner');
+  banner.hidden = true;
+  let sub;
+  try {
+    sub = await api('/subscription');
+  } catch { return; }
+  if (!sub) return;
+
+  let message = '';
+  if (sub.status === 'lapsed') {
+    message = t('billing.lapsedBanner');
+  } else if (sub.status === 'trial' && sub.daysLeft <= TRIAL_WARNING_DAYS && currentUser?.role === 'admin') {
+    message = t('billing.trialBanner', { days: sub.daysLeft });
+  }
+  if (!message) return;
+
+  if (sub.contactEmail) message += ` ${t('billing.contact', { email: sub.contactEmail })}`;
+  banner.textContent = message;
+  banner.classList.toggle('is-lapsed', sub.status === 'lapsed');
+  banner.hidden = false;
 }
 
 // ── Bootstrap ──────────────────────────────────────────────────────────────────
@@ -907,8 +951,12 @@ onDomReady(async () => {
   window.addEventListener('hashchange', openResetLink);
   if (openResetLink()) return;
 
+  // The pricing page's "Start free trial" link lands here.
+  const wantsSignup = location.hash === '#signup';
+  if (wantsSignup) history.replaceState(null, '', location.pathname + location.search);
+
   // ── Check existing session ────────────────────────────────────────────────────
-  if (accessToken) {
+  if (accessToken && !wantsSignup) {
     try {
       const user = await api('/auth/me');
       currentUser = user;
@@ -921,6 +969,8 @@ onDomReady(async () => {
     } catch {
       showLoginScreen();
     }
+  } else if (wantsSignup) {
+    showSignupScreen();
   } else {
     showLoginScreen();
   }

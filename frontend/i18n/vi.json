@@ -116,7 +116,8 @@
     "passwordChanged": "Đã đổi mật khẩu.",
     "agreeTerms": "Khi tạo tài khoản, bạn đồng ý với:",
     "terms": "Điều khoản dịch vụ",
-    "privacy": "Chính sách quyền riêng tư"
+    "privacy": "Chính sách quyền riêng tư",
+    "pricing": "Bảng giá"
   },
   "nav": {
     "dashboard": "Bảng Điều Khiển",
@@ -457,5 +458,16 @@
     "estimated": "Dự kiến hoàn thành: {{date}}",
     "updates": "Cập nhật",
     "questions": "Có thắc mắc? Liên hệ {{company}}"
+  },
+  "billing": {
+    "trialBanner": "Dùng thử miễn phí: còn {{days}} ngày.",
+    "lapsedBanner": "Tài khoản này chỉ có thể xem vì thời gian dùng thử hoặc kỳ đã thanh toán đã kết thúc.",
+    "contact": "Để đăng ký, hãy liên hệ {{email}}.",
+    "title": "Gói đăng ký",
+    "plan": "{{price}} mỗi tháng, không giới hạn nhân viên",
+    "statusTrial": "Dùng thử miễn phí đến {{date}}",
+    "statusActive": "Đã thanh toán đến {{date}}",
+    "statusLapsed": "Đã kết thúc, chỉ xem",
+    "statusNoLimit": "Đang hoạt động"
   }
 }

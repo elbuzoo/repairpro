@@ -219,7 +219,7 @@ router.post('/:id/send', requirePermission('invoices', 'rw'), async (req, res, n
 
     const due = Number(inv.amount_due);
     const money = (n) => `$${Number(n).toFixed(2)}`;
-    const dueDate = new Date(inv.due_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    const dueDate = new Date(inv.due_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
     try {
       await sendMail({
         to: inv.customer_email,

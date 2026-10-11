@@ -116,7 +116,8 @@
     "passwordChanged": "Senha alterada.",
     "agreeTerms": "Ao criar uma conta, você concorda com:",
     "terms": "Termos de Serviço",
-    "privacy": "Política de Privacidade"
+    "privacy": "Política de Privacidade",
+    "pricing": "Preços"
   },
   "nav": {
     "dashboard": "Painel",
@@ -457,5 +458,16 @@
     "estimated": "Previsão de conclusão: {{date}}",
     "updates": "Atualizações",
     "questions": "Dúvidas? Fale com {{company}}"
+  },
+  "billing": {
+    "trialBanner": "Teste gratuito: restam {{days}} dias.",
+    "lapsedBanner": "Esta conta está somente leitura porque o teste ou o período pago terminou.",
+    "contact": "Para assinar, fale com {{email}}.",
+    "title": "Assinatura",
+    "plan": "{{price}} por mês, equipe ilimitada",
+    "statusTrial": "Teste gratuito até {{date}}",
+    "statusActive": "Pago até {{date}}",
+    "statusLapsed": "Encerrada, somente leitura",
+    "statusNoLimit": "Ativa"
   }
 }

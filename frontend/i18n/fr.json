@@ -116,7 +116,8 @@
     "passwordChanged": "Mot de passe modifié.",
     "agreeTerms": "En créant un compte, vous acceptez :",
     "terms": "Conditions d’utilisation",
-    "privacy": "Politique de confidentialité"
+    "privacy": "Politique de confidentialité",
+    "pricing": "Tarifs"
   },
   "nav": {
     "dashboard": "Tableau de Bord",
@@ -457,5 +458,16 @@
     "estimated": "Fin estimée : {{date}}",
     "updates": "Actualités",
     "questions": "Des questions ? Contactez {{company}}"
+  },
+  "billing": {
+    "trialBanner": "Essai gratuit : {{days}} jours restants.",
+    "lapsedBanner": "Ce compte est en lecture seule, car l’essai ou la période payée est terminé.",
+    "contact": "Pour vous abonner, contactez {{email}}.",
+    "title": "Abonnement",
+    "plan": "{{price}} par mois, personnel illimité",
+    "statusTrial": "Essai gratuit jusqu’au {{date}}",
+    "statusActive": "Payé jusqu’au {{date}}",
+    "statusLapsed": "Terminé, lecture seule",
+    "statusNoLimit": "Actif"
   }
 }

@@ -257,7 +257,8 @@ both if your customers are elsewhere).
 
 1. *Apps → Create App*, connect GitHub, pick `elbuzoo/repairpro`, branch
    `master`, and use the spec in `.do/app.yaml`.
-2. Before the first deploy, edit `EMAIL_FROM` to an address on your domain.
+2. Before the first deploy, edit `EMAIL_FROM` to an address on your domain,
+   and `SUPPORT_EMAIL` to the address shops should write to about billing.
 3. Add three **encrypted** environment variables to the `web` service:
    - `JWT_SECRET` -- a long random string, e.g. the output of
      `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
@@ -285,6 +286,23 @@ primary domain, so reset-password links use it once it is set as primary.
   header on any `/api/...` call: each network should count down on its own.
   If both share one counter, the header assumption is wrong and
   `CLIENT_IP_HEADER`/`TRUST_PROXY` need adjusting.
+
+### Subscriptions
+
+Each new company gets a 30-day free trial; after that the plan is $49 per
+company per month (`backend/config/plans.js`, which `frontend/pricing.html`
+and `frontend/terms.html` must match). There is no card processing: you
+invoice the shop yourself and record the payment. A company whose trial or
+paid period has ended becomes read-only until you do.
+
+Run these from `backend/` with `.env`'s `DB_*` values pointed at the
+database you mean to change:
+
+```bash
+npm run subscription -- list                        # every company and its status
+npm run subscription -- paid 12 2026-12-31          # company 12 has paid through that date
+npm run subscription -- trial 12 2026-11-30         # extend (or end) company 12's trial
+```
 
 ### After a schema change
 

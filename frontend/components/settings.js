@@ -143,6 +143,9 @@ export async function render(container) {
     <!-- Team (the users API is admin-only) -->
     ${isAdmin ? `<div class="card" id="team-card"></div>` : ''}
 
+    <!-- Subscription (only an admin deals with billing) -->
+    ${isAdmin ? `<div class="card" id="subscription-card" hidden></div>` : ''}
+
     <!-- System Info -->
     <div class="card">
       <div class="card-header">
@@ -245,7 +248,40 @@ export async function render(container) {
     } catch (err) { toast(err.message, 'error'); }
   });
 
-  if (isAdmin) await loadTeam();
+  if (isAdmin) {
+    loadSubscriptionCard();
+    await loadTeam();
+  }
+
+  async function loadSubscriptionCard() {
+    const card = container.querySelector('#subscription-card');
+    let sub;
+    try {
+      sub = await api('/subscription');
+    } catch { return; }
+    if (!sub) return;
+
+    const price = new Intl.NumberFormat('en-US', { style: 'currency', currency: sub.plan.currency, maximumFractionDigits: 0 }).format(sub.plan.monthlyPrice);
+    const statusLine = {
+      trial:  () => t('billing.statusTrial', { date: formatDate(`${sub.trialEndsAt}T00:00:00.000Z`) }),
+      lapsed: () => t('billing.statusLapsed'),
+      active: () => sub.paidThrough ? t('billing.statusActive', { date: formatDate(`${sub.paidThrough}T00:00:00.000Z`) }) : t('billing.statusNoLimit')
+    }[sub.status]();
+    const badge = { trial: 'badge-blue', lapsed: 'badge-red', active: 'badge-green' }[sub.status];
+
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          ${t('billing.title')}
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="list-row"><span>${escapeHtml(t('billing.plan', { price }))}</span><span class="badge ${badge}">${escapeHtml(statusLine)}</span></div>
+        ${sub.contactEmail ? `<p class="td-sub" style="margin-top:8px;">${escapeHtml(t('billing.contact', { email: sub.contactEmail }))}</p>` : ''}
+      </div>`;
+    card.hidden = false;
+  }
 
   async function loadTeam() {
     const card = container.querySelector('#team-card');

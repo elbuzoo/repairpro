@@ -1,7 +1,7 @@
 /**
  * RepairPro - Invoices View
  */
-import { api, apiBlob, formatCurrency, formatDate, statusBadge, paymentMethodLabel, toast, openModal, closeModal, terms, escapeHtml, icon, holdInputFocus, downloadCsv, isoDate, t } from '../app.js';
+import { api, apiBlob, formatCurrency, formatDate, statusBadge, paymentMethodLabel, toast, openModal, closeModal, terms, escapeHtml, icon, holdInputFocus, downloadCsv, isoDate, localIsoDate, t } from '../app.js';
 
 // The PDF endpoint requires the same Bearer-token auth as every other API
 // call, so it can't be a plain <a href> navigation (which never carries an
@@ -90,7 +90,7 @@ export async function render(container, params = {}) {
                       <td>${escapeHtml(inv.customer_name)}</td>
                       <td class="td-mono" style="color:var(--gray-500);">${inv.order_number || '—'}</td>
                       <td style="color:var(--gray-500);">${formatDate(inv.issue_date)}</td>
-                      <td style="color:${new Date(inv.due_date) < new Date() && inv.status !== 'paid' ? 'var(--red-600)' : 'var(--gray-500)'};">${formatDate(inv.due_date)}</td>
+                      <td style="color:${isoDate(inv.due_date) < localIsoDate() && !['paid', 'void'].includes(inv.status) ? 'var(--red-600)' : 'var(--gray-500)'};">${formatDate(inv.due_date)}</td>
                       <td class="td-mono">${formatCurrency(inv.total)}</td>
                       <td class="td-mono ${inv.amount_due > 0 ? 'priority-urgent' : ''}">${formatCurrency(inv.amount_due)}</td>
                       <td>${statusBadge(inv.status)}</td>
@@ -148,8 +148,8 @@ export async function render(container, params = {}) {
         api('/work-orders?limit=200')
       ]);
 
-      const today = new Date().toISOString().split('T')[0];
-      const due14 = new Date(Date.now() + 14*86400000).toISOString().split('T')[0];
+      const today = localIsoDate();
+      const due14 = localIsoDate(new Date(Date.now() + 14*86400000));
 
       let lineItems = [{ description: t('invoices.defaultLaborDescription'), item_type: 'labor', quantity: 1, unit_price: 85.00 }];
 
@@ -396,7 +396,7 @@ export async function render(container, params = {}) {
         </div>
         <div class="form-group">
           <label class="form-label">${t('invoices.dateLabel', { term: terms.payment })}</label>
-          <input type="date" class="form-input" id="pm-date" value="${new Date().toISOString().split('T')[0]}">
+          <input type="date" class="form-input" id="pm-date" value="${localIsoDate()}">
         </div>
         <div class="form-group">
           <label class="form-label">${t('invoices.referenceLabel')}</label>

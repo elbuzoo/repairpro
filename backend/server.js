@@ -26,6 +26,7 @@ import settingsRoutes    from './routes/settings.js';
 import verticalRoutes    from './routes/verticals.js';
 import userRoutes        from './routes/users.js';
 import publicRoutes      from './routes/public.js';
+import subscriptionRoutes from './routes/subscription.js';
 import { errorHandler }  from './middleware/errorHandler.js';
 import { notFound }      from './middleware/notFound.js';
 import { missingProductionConfig, trustProxySetting, clientIpHeader } from './config/env.js';
@@ -120,6 +121,7 @@ app.use('/api/settings',    settingsRoutes);
 app.use('/api/verticals',   verticalRoutes);
 app.use('/api/users',       userRoutes);
 app.use('/api/public',      publicRoutes);
+app.use('/api/subscription', subscriptionRoutes);
 
 // Any unmatched /api/* request is a real 404 -- must come before the SPA
 // catch-all below, which otherwise serves index.html (200) for any

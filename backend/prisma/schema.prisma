@@ -26,6 +26,9 @@ model Company {
   timezone  String   @default("America/New_York") @db.VarChar(50)
   businessType String @default("appliance_repair") @map("business_type") @db.VarChar(50)
   language  String   @default("en") @db.Char(2)
+  // Subscription: see services/subscription.js. Both null = no limit (accounts from before billing existed).
+  trialEndsAt DateTime? @map("trial_ends_at") @db.Date
+  paidThrough DateTime? @map("paid_through") @db.Date
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
 

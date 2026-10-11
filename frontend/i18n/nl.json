@@ -116,7 +116,8 @@
     "passwordChanged": "Wachtwoord gewijzigd.",
     "agreeTerms": "Door een account aan te maken ga je akkoord met:",
     "terms": "Servicevoorwaarden",
-    "privacy": "Privacybeleid"
+    "privacy": "Privacybeleid",
+    "pricing": "Prijzen"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -457,5 +458,16 @@
     "estimated": "Verwachte afronding: {{date}}",
     "updates": "Updates",
     "questions": "Vragen? Neem contact op met {{company}}"
+  },
+  "billing": {
+    "trialBanner": "Gratis proefperiode: nog {{days}} dagen.",
+    "lapsedBanner": "Dit account is alleen-lezen omdat de proefperiode of betaalde periode is afgelopen.",
+    "contact": "Neem contact op met {{email}} om je te abonneren.",
+    "title": "Abonnement",
+    "plan": "{{price}} per maand, onbeperkt aantal medewerkers",
+    "statusTrial": "Gratis proefperiode tot {{date}}",
+    "statusActive": "Betaald tot en met {{date}}",
+    "statusLapsed": "Afgelopen, alleen-lezen",
+    "statusNoLimit": "Actief"
   }
 }

@@ -116,7 +116,8 @@
     "passwordChanged": "비밀번호가 변경되었습니다.",
     "agreeTerms": "계정을 만들면 다음에 동의하게 됩니다:",
     "terms": "서비스 약관",
-    "privacy": "개인정보 처리방침"
+    "privacy": "개인정보 처리방침",
+    "pricing": "요금"
   },
   "nav": {
     "dashboard": "대시보드",
@@ -457,5 +458,16 @@
     "estimated": "완료 예정일: {{date}}",
     "updates": "진행 소식",
     "questions": "문의: {{company}}"
+  },
+  "billing": {
+    "trialBanner": "무료 체험: {{days}}일 남았습니다.",
+    "lapsedBanner": "체험 기간 또는 결제 기간이 끝나 이 계정은 읽기 전용입니다.",
+    "contact": "구독하려면 {{email}}(으)로 문의하세요.",
+    "title": "구독",
+    "plan": "월 {{price}}, 직원 수 무제한",
+    "statusTrial": "{{date}}까지 무료 체험",
+    "statusActive": "{{date}}까지 결제됨",
+    "statusLapsed": "종료됨, 읽기 전용",
+    "statusNoLimit": "활성"
   }
 }

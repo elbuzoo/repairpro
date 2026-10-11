@@ -18,6 +18,7 @@ import { authenticate, JWT_SECRET } from '../middleware/auth.js';
 import { sendMail } from '../services/mailer.js';
 import { resetSecret, passwordLink, PASSWORD_TOKEN_TYPES } from '../services/passwordTokens.js';
 import { TARGET_BUSINESS_TYPES, getVerticalConfig } from '../config/verticals/index.js';
+import { PLAN } from '../config/plans.js';
 
 const router = Router();
 
@@ -82,9 +83,9 @@ router.post('/signup', async (req, res, next) => {
 
     const userId = await transaction(async (conn) => {
       const [companyResult] = await conn.execute(
-        `INSERT INTO companies (name, currency, timezone, business_type, language)
-         VALUES (?, ?, ?, ?, ?)`,
-        [company_name, currency, timezone, business_type, language]
+        `INSERT INTO companies (name, currency, timezone, business_type, language, trial_ends_at)
+         VALUES (?, ?, ?, ?, ?, UTC_DATE() + INTERVAL ? DAY)`,
+        [company_name, currency, timezone, business_type, language, PLAN.trialDays]
       );
       const companyId = companyResult.insertId;
 

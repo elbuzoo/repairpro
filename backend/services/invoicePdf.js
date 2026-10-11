@@ -24,7 +24,9 @@ const WIDTH  = RIGHT - LEFT;
 const BOTTOM = 708;
 
 const money = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const day   = (d) => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+// DATE columns arrive as UTC midnight (see services/db.js), so format in UTC
+// or the printed day slips back one in any timezone west of Greenwich.
+const day   = (d) => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '';
 const METHOD_LABELS = {
   cash: 'Cash', credit_card: 'Credit card', debit_card: 'Debit card',
   bank_transfer: 'Bank transfer', check: 'Check', mobile: 'Mobile payment', other: 'Other'

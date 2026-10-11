@@ -116,7 +116,8 @@
     "passwordChanged": "Contraseña cambiada.",
     "agreeTerms": "Al crear una cuenta aceptas:",
     "terms": "Términos del servicio",
-    "privacy": "Política de privacidad"
+    "privacy": "Política de privacidad",
+    "pricing": "Precios"
   },
   "nav": {
     "dashboard": "Panel",
@@ -457,5 +458,16 @@
     "estimated": "Fecha estimada de entrega: {{date}}",
     "updates": "Novedades",
     "questions": "¿Preguntas? Contacta a {{company}}"
+  },
+  "billing": {
+    "trialBanner": "Prueba gratuita: quedan {{days}} días.",
+    "lapsedBanner": "Esta cuenta es de solo lectura porque terminó la prueba o el periodo pagado.",
+    "contact": "Para suscribirte, contacta a {{email}}.",
+    "title": "Suscripción",
+    "plan": "{{price}} al mes, personal ilimitado",
+    "statusTrial": "Prueba gratuita hasta el {{date}}",
+    "statusActive": "Pagado hasta el {{date}}",
+    "statusLapsed": "Finalizada, solo lectura",
+    "statusNoLimit": "Activa"
   }
 }

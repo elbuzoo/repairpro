@@ -116,7 +116,8 @@
     "passwordChanged": "Şifre değiştirildi.",
     "agreeTerms": "Hesap oluşturarak şunları kabul edersiniz:",
     "terms": "Hizmet Şartları",
-    "privacy": "Gizlilik Politikası"
+    "privacy": "Gizlilik Politikası",
+    "pricing": "Fiyatlandırma"
   },
   "nav": {
     "dashboard": "Panel",
@@ -457,5 +458,16 @@
     "estimated": "Tahmini tamamlanma: {{date}}",
     "updates": "Güncellemeler",
     "questions": "Sorularınız mı var? {{company}} ile iletişime geçin"
+  },
+  "billing": {
+    "trialBanner": "Ücretsiz deneme: {{days}} gün kaldı.",
+    "lapsedBanner": "Deneme veya ödenen dönem sona erdiği için bu hesap salt okunurdur.",
+    "contact": "Abone olmak için {{email}} ile iletişime geçin.",
+    "title": "Abonelik",
+    "plan": "Aylık {{price}}, sınırsız personel",
+    "statusTrial": "Ücretsiz deneme bitişi: {{date}}",
+    "statusActive": "Ödenen dönem bitişi: {{date}}",
+    "statusLapsed": "Sona erdi, salt okunur",
+    "statusNoLimit": "Etkin"
   }
 }
