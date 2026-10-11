@@ -345,7 +345,8 @@
     "defaultLaborDescription": "Robocizna",
     "emailBtn": "Wyślij e-mailem do klienta",
     "emailedToast": "Fakturę wysłano na {{email}}.",
-    "noCustomerEmail": "Brak adresu e-mail"
+    "noCustomerEmail": "Brak adresu e-mail",
+    "documentTitle": "Faktura"
   },
   "payments": {
     "countOne": "{{count}} płatność",
@@ -472,5 +473,25 @@
     "subscribe": "Subskrybuj",
     "manage": "Zarządzaj płatnościami",
     "cardHint": "Płatność kartą. Anulujesz w dowolnej chwili."
+  },
+  "emails": {
+    "greeting": "Dzień dobry, {{name}},",
+    "invoiceSubject": "Faktura {{number}} od {{company}}",
+    "invoiceIntro": "W załączniku przesyłamy fakturę {{number}} od {{company}}.",
+    "invoiceTotal": "Razem: {{amount}}",
+    "invoiceBalance": "Do zapłaty: {{amount}}, termin: {{date}}",
+    "invoicePaid": "Ta faktura została w całości opłacona.",
+    "questionsReply": "W razie pytań odpowiedz na tę wiadomość.",
+    "questionsReplyOrCall": "W razie pytań odpowiedz na tę wiadomość lub zadzwoń pod numer {{phone}}.",
+    "trackingSubject": "Śledź zlecenie {{number}} w {{company}}",
+    "trackingIntro": "Status zlecenia {{number}} możesz sprawdzić w dowolnej chwili tutaj:",
+    "inviteSubject": "Zaproszenie do {{company}} w RepairPro",
+    "inviteIntro": "{{inviter}} dodał(a) Cię do {{company}} w RepairPro.",
+    "inviteLink": "Otwórz ten link, aby ustawić hasło i się zalogować (ważny 7 dni):",
+    "ignoreIfUnexpected": "Jeśli nie spodziewałeś(-aś) się tej wiadomości, zignoruj ją.",
+    "resetSubject": "Zresetuj hasło do RepairPro",
+    "resetIntro": "Otrzymaliśmy prośbę o zresetowanie hasła do Twojego konta RepairPro.",
+    "resetLink": "Otwórz ten link, aby ustawić nowe hasło (ważny 1 godzinę):",
+    "resetIgnore": "Jeśli to nie Ty, zignoruj tę wiadomość."
   }
 }

@@ -2,12 +2,15 @@
  * RepairPro - Invoice PDF
  *
  * One renderer shared by the download route and the "email to customer"
- * route. Standard PDF fonts only (Helvetica), so text outside Latin-1 does
- * not render correctly -- see CLAUDE.md on Arabic/complex-script PDFs.
+ * route. Labels follow the company's language when the standard PDF fonts
+ * (Helvetica) can draw it -- Western European languages -- and are English
+ * otherwise. Customer-entered text in other scripts still does not render;
+ * see CLAUDE.md on Arabic/complex-script PDFs.
  */
 
 import PDFDocument from 'pdfkit';
 import { query } from './db.js';
+import { pdfTranslator } from './i18n.js';
 
 const INK    = '#151B26';
 const TEXT   = '#333C4A';
@@ -22,16 +25,24 @@ const LEFT   = 54;
 const RIGHT  = 558;
 const WIDTH  = RIGHT - LEFT;
 const BOTTOM = 708;
+// Wide enough for a payment line such as "11 oct 2026, Transferencia Bancaria".
+const TOTALS_LEFT = 320;
 
 const money = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-// DATE columns arrive as UTC midnight (see services/db.js), so format in UTC
-// or the printed day slips back one in any timezone west of Greenwich.
-const day   = (d) => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '';
-const METHOD_LABELS = {
-  cash: 'Cash', credit_card: 'Credit card', debit_card: 'Debit card',
-  bank_transfer: 'Bank transfer', check: 'Check', mobile: 'Mobile payment', other: 'Other'
+
+// Dictionary keys for every fixed label on the page.
+const LABELS = {
+  title: 'invoices.documentTitle', billTo: 'invoices.billTo', issued: 'invoices.issueDate', due: 'invoices.dueDate',
+  workOrder: 'invoices.workOrderHeader', status: 'common.status', description: 'invoices.descriptionHeader',
+  qty: 'invoices.qtyHeader', unit: 'invoices.unitHeader', amount: 'common.total', subtotal: 'common.subtotal',
+  discount: 'invoices.discount', tax: 'common.tax', total: 'common.total', balanceDue: 'invoices.balanceDue',
+  paidInFull: 'invoices.paidInFull', notes: 'common.notes', thanks: 'settings.defaultInvoiceNotesValue',
+  'status.draft': 'status.draft', 'status.sent': 'status.sent', 'status.paid': 'status.paid',
+  'status.partial': 'status.partial', 'status.overdue': 'status.overdue', 'status.void': 'status.void',
+  'method.cash': 'invoices.methods.cash', 'method.credit_card': 'invoices.methods.creditCard',
+  'method.debit_card': 'invoices.methods.debitCard', 'method.bank_transfer': 'invoices.methods.bankTransfer',
+  'method.check': 'invoices.methods.check', 'method.mobile': 'invoices.methods.mobile', 'method.other': 'invoices.itemTypes.other'
 };
-const STATUS_LABELS = { draft: 'Draft', sent: 'Sent', paid: 'Paid', partial: 'Partially paid', overdue: 'Overdue', void: 'Void' };
 
 /**
  * Everything the renderer needs, scoped to the caller's company.
@@ -46,7 +57,8 @@ export async function loadInvoiceDocument(invoiceId, companyId) {
             wo.order_number,
             comp.name AS company_name, comp.address AS company_address,
             comp.city AS company_city, comp.state AS company_state, comp.zip AS company_zip,
-            comp.phone AS company_phone, comp.email AS company_email, comp.website AS company_website
+            comp.phone AS company_phone, comp.email AS company_email, comp.website AS company_website,
+            comp.language AS company_language
      FROM invoices inv
      JOIN customers c ON c.id = inv.customer_id
      JOIN companies comp ON comp.id = inv.company_id
@@ -82,7 +94,13 @@ function logoBuffer(dataUrl) {
 
 /** Draws the invoice and returns the (already ended) PDFDocument stream. */
 export function renderInvoicePdf({ inv, items, payments, logo, footerNote }) {
-  const doc = new PDFDocument({ margin: LEFT, size: 'LETTER', info: { Title: `Invoice ${inv.invoice_number}`, Author: inv.company_name } });
+  const { t, locale } = pdfTranslator(inv.company_language, Object.values(LABELS));
+  const label = (name) => (LABELS[name] ? t(LABELS[name]) : name.split('.').pop());
+  // DATE columns arrive as UTC midnight (see services/db.js), so format in UTC
+  // or the printed day slips back one in any timezone west of Greenwich.
+  const day = (d) => d ? new Date(d).toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '';
+
+  const doc = new PDFDocument({ margin: LEFT, size: 'LETTER', info: { Title: `${label('title')} ${inv.invoice_number}`, Author: inv.company_name } });
 
   const rule = (y, color = RULE, from = LEFT, to = RIGHT) => {
     doc.moveTo(from, y).lineTo(to, y).lineWidth(0.6).strokeColor(color).stroke();
@@ -107,7 +125,7 @@ export function renderInvoicePdf({ inv, items, payments, logo, footerNote }) {
   for (const line of contact) doc.text(line, LEFT, doc.y + 1.5, { width: 300 });
   headBottom = Math.max(headBottom, doc.y);
 
-  doc.font('Helvetica-Bold').fontSize(20).fillColor(INK).text('Invoice', 358, 50, { width: 200, align: 'right' });
+  doc.font('Helvetica-Bold').fontSize(20).fillColor(INK).text(label('title'), 358, 50, { width: 200, align: 'right' });
   doc.font('Helvetica').fontSize(10).fillColor(TEXT).text(inv.invoice_number, 358, 76, { width: 200, align: 'right' });
 
   // Six fine rules: the same ridged band as the application's title bars.
@@ -116,7 +134,7 @@ export function renderInvoicePdf({ inv, items, payments, logo, footerNote }) {
   y += 26;
 
   // ── Parties and dates ───────────────────────────────────────────────────────
-  doc.font('Helvetica').fontSize(8.5).fillColor(MUTED).text('Bill to', LEFT, y);
+  doc.font('Helvetica').fontSize(8.5).fillColor(MUTED).text(label('billTo'), LEFT, y);
   doc.font('Helvetica-Bold').fontSize(11).fillColor(INK).text(inv.customer_name, LEFT, y + 13, { width: 280 });
   doc.font('Helvetica').fontSize(9).fillColor(TEXT);
   const customerCity = [inv.city, [inv.state, inv.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
@@ -126,15 +144,15 @@ export function renderInvoicePdf({ inv, items, payments, logo, footerNote }) {
   const partiesBottom = doc.y;
 
   const facts = [
-    ['Issued', day(inv.issue_date)],
-    ['Due', day(inv.due_date)],
-    ...(inv.order_number ? [['Work order', inv.order_number]] : []),
-    ['Status', STATUS_LABELS[inv.status] || inv.status]
+    [label('issued'), day(inv.issue_date)],
+    [label('due'), day(inv.due_date)],
+    ...(inv.order_number ? [[label('workOrder'), inv.order_number]] : []),
+    [label('status'), label(`status.${inv.status}`)]
   ];
   let fy = y;
-  for (const [label, value] of facts) {
-    doc.font('Helvetica').fontSize(9).fillColor(MUTED).text(label, 380, fy, { width: 70 });
-    doc.font('Helvetica').fontSize(9).fillColor(INK).text(value, 450, fy, { width: 108, align: 'right' });
+  for (const [factLabel, value] of facts) {
+    doc.font('Helvetica').fontSize(9).fillColor(MUTED).text(factLabel, 362, fy, { width: 100 });
+    doc.font('Helvetica').fontSize(9).fillColor(INK).text(value, 462, fy, { width: 96, align: 'right' });
     fy += 15;
   }
   y = Math.max(partiesBottom, fy) + 22;
@@ -145,10 +163,10 @@ export function renderInvoicePdf({ inv, items, payments, logo, footerNote }) {
     doc.rect(LEFT, y, WIDTH, 20).fill(FILL);
     rule(y + 20);
     doc.font('Helvetica-Bold').fontSize(8.5).fillColor(TEXT)
-       .text('Description', COL.desc, y + 6, { width: 260 })
-       .text('Qty',         COL.qty,  y + 6, { width: 46, align: 'right' })
-       .text('Unit price',  COL.unit, y + 6, { width: 78, align: 'right' })
-       .text('Amount',      COL.total, y + 6, { width: 80, align: 'right' });
+       .text(label('description'), COL.desc, y + 6, { width: 260, lineBreak: false })
+       .text(label('qty'),         COL.qty,  y + 6, { width: 46, align: 'right', lineBreak: false })
+       .text(label('unit'),        COL.unit, y + 6, { width: 78, align: 'right', lineBreak: false })
+       .text(label('amount'),      COL.total, y + 6, { width: 80, align: 'right', lineBreak: false });
     y += 20;
   };
   const ensureRoom = (needed, onNewPage) => {
@@ -176,33 +194,37 @@ export function renderInvoicePdf({ inv, items, payments, logo, footerNote }) {
   const paid = Number(inv.amount_paid) > 0 || payments.length > 0;
   ensureRoom(110 + payments.length * 14);
   y += 12;
-  const totalLine = (label, value, { bold = false, color = TEXT, size = 9 } = {}) => {
-    doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(size).fillColor(bold ? color : MUTED)
-       .text(label, 370, y, { width: 100 });
-    doc.fillColor(color).text(value, 470, y, { width: 80, align: 'right' });
+  const totalLine = (lineLabel, value, { bold = false, color = TEXT, size = 9 } = {}) => {
+    const room = 470 - TOTALS_LEFT - 8;
+    doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(size);
+    // A long label (a payment date plus a translated method name) is set smaller rather than wrapped.
+    let labelSize = size;
+    while (labelSize > 6.5 && doc.fontSize(labelSize).widthOfString(lineLabel) > room) labelSize -= 0.5;
+    doc.fillColor(bold ? color : MUTED).text(lineLabel, TOTALS_LEFT, y + (size - labelSize) / 2, { width: room + 8, lineBreak: false });
+    doc.fontSize(size).fillColor(color).text(value, 470, y, { width: 80, align: 'right' });
     y += size + 7;
   };
-  totalLine('Subtotal', money(inv.subtotal));
-  if (Number(inv.discount_amount) > 0) totalLine('Discount', `-${money(inv.discount_amount)}`);
-  totalLine(`Tax (${(Number(inv.tax_rate) * 100).toFixed(2).replace(/\.?0+$/, '')}%)`, money(inv.tax_amount));
-  rule(y - 2, RULE, 370, RIGHT); y += 5;
-  totalLine('Total', money(inv.total), { bold: true, color: INK, size: 10.5 });
+  totalLine(label('subtotal'), money(inv.subtotal));
+  if (Number(inv.discount_amount) > 0) totalLine(label('discount'), `-${money(inv.discount_amount)}`);
+  totalLine(`${label('tax')} (${(Number(inv.tax_rate) * 100).toFixed(2).replace(/\.?0+$/, '')}%)`, money(inv.tax_amount));
+  rule(y - 2, RULE, TOTALS_LEFT, RIGHT); y += 5;
+  totalLine(label('total'), money(inv.total), { bold: true, color: INK, size: 10.5 });
 
   if (paid) {
     for (const p of payments) {
-      totalLine(`${day(p.payment_date)}, ${METHOD_LABELS[p.payment_method] || p.payment_method}`, `-${money(p.amount)}`);
+      totalLine(`${day(p.payment_date)}, ${label(`method.${p.payment_method}`)}`, `-${money(p.amount)}`);
     }
-    rule(y - 2, RULE, 370, RIGHT); y += 5;
+    rule(y - 2, RULE, TOTALS_LEFT, RIGHT); y += 5;
   }
   const due = Number(inv.amount_due);
   if (inv.status === 'void') {
-    totalLine('Void', '', { bold: true, color: MUTED, size: 10.5 });
+    totalLine(label('status.void'), '', { bold: true, color: MUTED, size: 10.5 });
   } else if (due > 0) {
-    doc.rect(362, y - 5, RIGHT - 362, 24).fill(FILL);
+    doc.rect(TOTALS_LEFT - 8, y - 5, RIGHT - TOTALS_LEFT + 8, 24).fill(FILL);
     y += 2;
-    totalLine('Balance due', money(due), { bold: true, color: paid ? RED : NAVY, size: 10.5 });
+    totalLine(label('balanceDue'), money(due), { bold: true, color: paid ? RED : NAVY, size: 10.5 });
   } else {
-    totalLine('Paid in full', '', { bold: true, color: GREEN, size: 10.5 });
+    totalLine(label('paidInFull'), '', { bold: true, color: GREEN, size: 10.5 });
   }
 
   // ── Notes ───────────────────────────────────────────────────────────────────
@@ -210,14 +232,14 @@ export function renderInvoicePdf({ inv, items, payments, logo, footerNote }) {
     doc.font('Helvetica').fontSize(9);
     ensureRoom(doc.heightOfString(inv.notes, { width: 300 }) + 34);
     y += 14;
-    doc.font('Helvetica').fontSize(8.5).fillColor(MUTED).text('Notes', LEFT, y);
+    doc.font('Helvetica').fontSize(8.5).fillColor(MUTED).text(label('notes'), LEFT, y);
     doc.font('Helvetica').fontSize(9).fillColor(TEXT).text(inv.notes, LEFT, y + 13, { width: 300 });
   }
 
   // ── Footer (last page) ──────────────────────────────────────────────────────
   rule(726);
   doc.font('Helvetica').fontSize(8.5).fillColor(MUTED)
-     .text(footerNote || 'Thank you for your business.', LEFT, 734, { width: WIDTH, align: 'center', lineBreak: false, height: 12, ellipsis: true });
+     .text(footerNote || label('thanks'), LEFT, 734, { width: WIDTH, align: 'center', lineBreak: false, height: 12, ellipsis: true });
 
   doc.end();
   return doc;

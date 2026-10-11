@@ -345,7 +345,8 @@
     "defaultLaborDescription": "Manoperă",
     "emailBtn": "Trimite clientului prin e-mail",
     "emailedToast": "Factura a fost trimisă la {{email}}.",
-    "noCustomerEmail": "Nicio adresă de e-mail înregistrată"
+    "noCustomerEmail": "Nicio adresă de e-mail înregistrată",
+    "documentTitle": "Factură"
   },
   "payments": {
     "countOne": "{{count}} plată",
@@ -472,5 +473,25 @@
     "subscribe": "Abonează-te",
     "manage": "Gestionează plata",
     "cardHint": "Plătește cu cardul. Anulezi oricând."
+  },
+  "emails": {
+    "greeting": "Bună, {{name}},",
+    "invoiceSubject": "Factura {{number}} de la {{company}}",
+    "invoiceIntro": "Factura {{number}} de la {{company}} este atașată.",
+    "invoiceTotal": "Total: {{amount}}",
+    "invoiceBalance": "Rest de plată: {{amount}}, scadent la {{date}}",
+    "invoicePaid": "Această factură este achitată integral.",
+    "questionsReply": "Dacă ai întrebări, răspunde la acest e-mail.",
+    "questionsReplyOrCall": "Dacă ai întrebări, răspunde la acest e-mail sau sună la {{phone}}.",
+    "trackingSubject": "Urmărește comanda {{number}} la {{company}}",
+    "trackingIntro": "Poți verifica oricând starea comenzii {{number}} aici:",
+    "inviteSubject": "Ai fost invitat la {{company}} pe RepairPro",
+    "inviteIntro": "{{inviter}} te-a adăugat la {{company}} pe RepairPro.",
+    "inviteLink": "Deschide acest link pentru a-ți alege parola și a te autentifica (valabil 7 zile):",
+    "ignoreIfUnexpected": "Dacă nu te așteptai la acest mesaj, îl poți ignora.",
+    "resetSubject": "Resetează-ți parola RepairPro",
+    "resetIntro": "Am primit o cerere de resetare a parolei pentru contul tău RepairPro.",
+    "resetLink": "Deschide acest link pentru a alege o parolă nouă (valabil 1 oră):",
+    "resetIgnore": "Dacă nu ai cerut asta, poți ignora acest e-mail."
   }
 }

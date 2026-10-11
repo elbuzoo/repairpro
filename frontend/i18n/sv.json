@@ -345,7 +345,8 @@
     "defaultLaborDescription": "Arbete",
     "emailBtn": "E-posta till kund",
     "emailedToast": "Fakturan skickades till {{email}}.",
-    "noCustomerEmail": "Ingen e-postadress registrerad"
+    "noCustomerEmail": "Ingen e-postadress registrerad",
+    "documentTitle": "Faktura"
   },
   "payments": {
     "countOne": "{{count}} betalning",
@@ -472,5 +473,25 @@
     "subscribe": "Prenumerera",
     "manage": "Hantera betalning",
     "cardHint": "Betala med kort. Avsluta när du vill."
+  },
+  "emails": {
+    "greeting": "Hej {{name}},",
+    "invoiceSubject": "Faktura {{number}} från {{company}}",
+    "invoiceIntro": "Din faktura {{number}} från {{company}} är bifogad.",
+    "invoiceTotal": "Totalt: {{amount}}",
+    "invoiceBalance": "Att betala: {{amount}}, senast {{date}}",
+    "invoicePaid": "Den här fakturan är helt betald.",
+    "questionsReply": "Svara på det här mejlet om du har frågor.",
+    "questionsReplyOrCall": "Svara på det här mejlet eller ring {{phone}} om du har frågor.",
+    "trackingSubject": "Följ din order {{number}} hos {{company}}",
+    "trackingIntro": "Du kan när som helst se status för order {{number}} här:",
+    "inviteSubject": "Du har bjudits in till {{company}} på RepairPro",
+    "inviteIntro": "{{inviter}} har lagt till dig i {{company}} på RepairPro.",
+    "inviteLink": "Öppna länken för att välja lösenord och logga in (giltig i 7 dagar):",
+    "ignoreIfUnexpected": "Om du inte väntade dig det här meddelandet kan du bortse från det.",
+    "resetSubject": "Återställ ditt RepairPro-lösenord",
+    "resetIntro": "Vi har fått en begäran om att återställa lösenordet för ditt RepairPro-konto.",
+    "resetLink": "Öppna länken för att välja ett nytt lösenord (giltig i 1 timme):",
+    "resetIgnore": "Om du inte begärde detta kan du bortse från det här mejlet."
   }
 }

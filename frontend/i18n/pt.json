@@ -345,7 +345,8 @@
     "defaultLaborDescription": "Mão de Obra",
     "emailBtn": "Enviar por e-mail ao cliente",
     "emailedToast": "Fatura enviada para {{email}}.",
-    "noCustomerEmail": "Nenhum e-mail cadastrado"
+    "noCustomerEmail": "Nenhum e-mail cadastrado",
+    "documentTitle": "Fatura"
   },
   "payments": {
     "countOne": "{{count}} pagamento",
@@ -472,5 +473,25 @@
     "subscribe": "Assinar",
     "manage": "Gerenciar cobrança",
     "cardHint": "Pague com cartão. Cancele quando quiser."
+  },
+  "emails": {
+    "greeting": "Olá, {{name}},",
+    "invoiceSubject": "Fatura {{number}} de {{company}}",
+    "invoiceIntro": "Sua fatura {{number}} de {{company}} está em anexo.",
+    "invoiceTotal": "Total: {{amount}}",
+    "invoiceBalance": "Saldo devedor: {{amount}}, com vencimento em {{date}}",
+    "invoicePaid": "Esta fatura está totalmente paga.",
+    "questionsReply": "Se tiver alguma dúvida, responda a este e-mail.",
+    "questionsReplyOrCall": "Se tiver alguma dúvida, responda a este e-mail ou ligue para {{phone}}.",
+    "trackingSubject": "Acompanhe seu pedido {{number}} com {{company}}",
+    "trackingIntro": "Você pode consultar o status do pedido {{number}} a qualquer momento aqui:",
+    "inviteSubject": "Você foi convidado para {{company}} no RepairPro",
+    "inviteIntro": "{{inviter}} adicionou você a {{company}} no RepairPro.",
+    "inviteLink": "Abra este link para escolher sua senha e entrar (válido por 7 dias):",
+    "ignoreIfUnexpected": "Se você não esperava esta mensagem, pode ignorá-la.",
+    "resetSubject": "Redefina sua senha do RepairPro",
+    "resetIntro": "Recebemos um pedido para redefinir a senha da sua conta do RepairPro.",
+    "resetLink": "Abra este link para escolher uma nova senha (válido por 1 hora):",
+    "resetIgnore": "Se você não fez esse pedido, pode ignorar esta mensagem."
   }
 }

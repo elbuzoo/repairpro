@@ -345,7 +345,8 @@
     "defaultLaborDescription": "Arbeitsleistung",
     "emailBtn": "Per E-Mail an Kunden senden",
     "emailedToast": "Rechnung an {{email}} gesendet.",
-    "noCustomerEmail": "Keine E-Mail-Adresse hinterlegt"
+    "noCustomerEmail": "Keine E-Mail-Adresse hinterlegt",
+    "documentTitle": "Rechnung"
   },
   "payments": {
     "countOne": "{{count}} Zahlung",
@@ -472,5 +473,25 @@
     "subscribe": "Abonnieren",
     "manage": "Abrechnung verwalten",
     "cardHint": "Zahlung per Karte. Jederzeit kündbar."
+  },
+  "emails": {
+    "greeting": "Hallo {{name}},",
+    "invoiceSubject": "Rechnung {{number}} von {{company}}",
+    "invoiceIntro": "anbei erhalten Sie Ihre Rechnung {{number}} von {{company}}.",
+    "invoiceTotal": "Gesamtbetrag: {{amount}}",
+    "invoiceBalance": "Offener Betrag: {{amount}}, fällig bis {{date}}",
+    "invoicePaid": "Diese Rechnung ist vollständig bezahlt.",
+    "questionsReply": "Bei Fragen antworten Sie einfach auf diese E-Mail.",
+    "questionsReplyOrCall": "Bei Fragen antworten Sie auf diese E-Mail oder rufen Sie uns unter {{phone}} an.",
+    "trackingSubject": "Verfolgen Sie Ihren Auftrag {{number}} bei {{company}}",
+    "trackingIntro": "Den Status des Auftrags {{number}} können Sie jederzeit hier einsehen:",
+    "inviteSubject": "Sie wurden zu {{company}} bei RepairPro eingeladen",
+    "inviteIntro": "{{inviter}} hat Sie zu {{company}} bei RepairPro hinzugefügt.",
+    "inviteLink": "Öffnen Sie diesen Link, um Ihr Passwort festzulegen und sich anzumelden (7 Tage gültig):",
+    "ignoreIfUnexpected": "Falls Sie diese Nachricht nicht erwartet haben, können Sie sie ignorieren.",
+    "resetSubject": "Setzen Sie Ihr RepairPro-Passwort zurück",
+    "resetIntro": "Wir haben eine Anfrage zum Zurücksetzen des Passworts für Ihr RepairPro-Konto erhalten.",
+    "resetLink": "Öffnen Sie diesen Link, um ein neues Passwort festzulegen (1 Stunde gültig):",
+    "resetIgnore": "Falls Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren."
   }
 }

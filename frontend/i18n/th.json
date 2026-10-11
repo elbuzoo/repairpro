@@ -345,7 +345,8 @@
     "defaultLaborDescription": "ค่าแรง",
     "emailBtn": "ส่งอีเมลถึงลูกค้า",
     "emailedToast": "ส่งใบแจ้งหนี้ไปที่ {{email}} แล้ว",
-    "noCustomerEmail": "ไม่มีที่อยู่อีเมล"
+    "noCustomerEmail": "ไม่มีที่อยู่อีเมล",
+    "documentTitle": "ใบแจ้งหนี้"
   },
   "payments": {
     "countOne": "{{count}} รายการชำระเงิน",
@@ -472,5 +473,25 @@
     "subscribe": "สมัครใช้งาน",
     "manage": "จัดการการชำระเงิน",
     "cardHint": "ชำระด้วยบัตร ยกเลิกได้ทุกเมื่อ"
+  },
+  "emails": {
+    "greeting": "สวัสดี {{name}}",
+    "invoiceSubject": "ใบแจ้งหนี้ {{number}} จาก {{company}}",
+    "invoiceIntro": "ใบแจ้งหนี้ {{number}} จาก {{company}} แนบมากับอีเมลนี้",
+    "invoiceTotal": "ยอดรวม: {{amount}}",
+    "invoiceBalance": "ยอดค้างชำระ: {{amount}} กำหนดชำระ {{date}}",
+    "invoicePaid": "ใบแจ้งหนี้นี้ชำระครบถ้วนแล้ว",
+    "questionsReply": "หากมีข้อสงสัย โปรดตอบกลับอีเมลนี้",
+    "questionsReplyOrCall": "หากมีข้อสงสัย โปรดตอบกลับอีเมลนี้หรือโทร {{phone}}",
+    "trackingSubject": "ติดตามคำสั่งงาน {{number}} กับ {{company}}",
+    "trackingIntro": "คุณสามารถตรวจสอบสถานะคำสั่งงาน {{number}} ได้ตลอดเวลาที่นี่:",
+    "inviteSubject": "คุณได้รับเชิญเข้าร่วม {{company}} บน RepairPro",
+    "inviteIntro": "{{inviter}} ได้เพิ่มคุณเข้า {{company}} บน RepairPro",
+    "inviteLink": "เปิดลิงก์นี้เพื่อตั้งรหัสผ่านและเข้าสู่ระบบ (ใช้ได้ 7 วัน):",
+    "ignoreIfUnexpected": "หากคุณไม่ได้คาดว่าจะได้รับอีเมลนี้ สามารถเพิกเฉยได้",
+    "resetSubject": "รีเซ็ตรหัสผ่าน RepairPro ของคุณ",
+    "resetIntro": "เราได้รับคำขอรีเซ็ตรหัสผ่านสำหรับบัญชี RepairPro ของคุณ",
+    "resetLink": "เปิดลิงก์นี้เพื่อตั้งรหัสผ่านใหม่ (ใช้ได้ 1 ชั่วโมง):",
+    "resetIgnore": "หากคุณไม่ได้ส่งคำขอนี้ สามารถเพิกเฉยต่ออีเมลนี้ได้"
   }
 }

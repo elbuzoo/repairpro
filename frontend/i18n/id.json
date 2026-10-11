@@ -345,7 +345,8 @@
     "defaultLaborDescription": "Tenaga Kerja",
     "emailBtn": "Kirim email ke pelanggan",
     "emailedToast": "Faktur dikirim ke {{email}}.",
-    "noCustomerEmail": "Tidak ada alamat email"
+    "noCustomerEmail": "Tidak ada alamat email",
+    "documentTitle": "Faktur"
   },
   "payments": {
     "countOne": "{{count}} pembayaran",
@@ -472,5 +473,25 @@
     "subscribe": "Berlangganan",
     "manage": "Kelola penagihan",
     "cardHint": "Bayar dengan kartu. Batalkan kapan saja."
+  },
+  "emails": {
+    "greeting": "Halo {{name}},",
+    "invoiceSubject": "Faktur {{number}} dari {{company}}",
+    "invoiceIntro": "Faktur {{number}} dari {{company}} terlampir.",
+    "invoiceTotal": "Total: {{amount}}",
+    "invoiceBalance": "Sisa tagihan: {{amount}}, jatuh tempo {{date}}",
+    "invoicePaid": "Faktur ini sudah lunas.",
+    "questionsReply": "Jika ada pertanyaan, balas email ini.",
+    "questionsReplyOrCall": "Jika ada pertanyaan, balas email ini atau hubungi {{phone}}.",
+    "trackingSubject": "Lacak pesanan {{number}} Anda di {{company}}",
+    "trackingIntro": "Anda dapat memeriksa status pesanan {{number}} kapan saja di sini:",
+    "inviteSubject": "Anda diundang ke {{company}} di RepairPro",
+    "inviteIntro": "{{inviter}} menambahkan Anda ke {{company}} di RepairPro.",
+    "inviteLink": "Buka tautan ini untuk memilih kata sandi dan masuk (berlaku 7 hari):",
+    "ignoreIfUnexpected": "Jika Anda tidak menduga pesan ini, abaikan saja.",
+    "resetSubject": "Atur ulang kata sandi RepairPro Anda",
+    "resetIntro": "Kami menerima permintaan untuk mengatur ulang kata sandi akun RepairPro Anda.",
+    "resetLink": "Buka tautan ini untuk memilih kata sandi baru (berlaku 1 jam):",
+    "resetIgnore": "Jika Anda tidak memintanya, abaikan email ini."
   }
 }

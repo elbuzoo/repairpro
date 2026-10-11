@@ -17,6 +17,7 @@ import { authenticate, requirePermission } from '../middleware/auth.js';
 import { query } from '../services/db.js';
 import { sendMail } from '../services/mailer.js';
 import { passwordLink } from '../services/passwordTokens.js';
+import { translator } from '../services/i18n.js';
 
 const router = Router();
 router.use(authenticate);
@@ -38,7 +39,7 @@ async function getUser(id, companyId) {
 // Emails a link that lets the new user choose their own password.
 async function sendInvitation(userId, companyId, invitedBy) {
   const [rows] = await query(
-    `SELECT u.id, u.email, u.first_name, u.password_hash, c.name AS company_name
+    `SELECT u.id, u.email, u.first_name, u.password_hash, c.name AS company_name, c.language
      FROM users u JOIN companies c ON c.id = u.company_id
      WHERE u.id = ? AND u.company_id = ?`,
     [userId, companyId]
@@ -48,13 +49,14 @@ async function sendInvitation(userId, companyId, invitedBy) {
   if (process.env.NODE_ENV === 'development') {
     console.log(`[users] Invitation link for ${user.email}: ${link}`);
   }
+  const t = translator(user.language);
   await sendMail({
     to: user.email,
-    subject: `You have been invited to ${user.company_name} on RepairPro`,
-    text: `Hello ${user.first_name},\n\n` +
-          `${invitedBy} has added you to ${user.company_name} on RepairPro.\n\n` +
-          `Open this link to choose your password and sign in (valid for 7 days):\n${link}\n\n` +
-          `If you were not expecting this, you can ignore this email.`
+    subject: t('emails.inviteSubject', { company: user.company_name }),
+    text: `${t('emails.greeting', { name: user.first_name })}\n\n` +
+          `${t('emails.inviteIntro', { inviter: invitedBy, company: user.company_name })}\n\n` +
+          `${t('emails.inviteLink')}\n${link}\n\n` +
+          t('emails.ignoreIfUnexpected')
   });
 }
 

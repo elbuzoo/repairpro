@@ -52,6 +52,11 @@ over the first warm-gray version; applied to the app, dark theme and invoice
 PDF, checked on every screen. Card payments and the palette were committed
 and pushed together at the user's request (see `git log`).
 
+Then ("proceed with the other ones"): deployment could not start because the
+DigitalOcean account has no payment method. Built instead: customer emails
+and invoice PDF labels in the company's language (see CLAUDE.md). 313/313.
+Committed and pushed at the user's request (see `git log`).
+
 Still open: deployment (domain, `repairpro-db`, Brevo key, plus
 `SUPPORT_EMAIL` in `.do/app.yaml`); terms/privacy need the bracketed
 placeholders filled and a legal review; invoice/tracking/invite emails are

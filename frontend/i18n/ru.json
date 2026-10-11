@@ -345,7 +345,8 @@
     "defaultLaborDescription": "Работа",
     "emailBtn": "Отправить клиенту по почте",
     "emailedToast": "Счёт отправлен на {{email}}.",
-    "noCustomerEmail": "Адрес электронной почты не указан"
+    "noCustomerEmail": "Адрес электронной почты не указан",
+    "documentTitle": "Счёт"
   },
   "payments": {
     "countOne": "{{count}} платёж",
@@ -472,5 +473,25 @@
     "subscribe": "Оформить подписку",
     "manage": "Управление оплатой",
     "cardHint": "Оплата картой. Отменить можно в любое время."
+  },
+  "emails": {
+    "greeting": "Здравствуйте, {{name}}!",
+    "invoiceSubject": "Счёт {{number}} от {{company}}",
+    "invoiceIntro": "Во вложении — ваш счёт {{number}} от {{company}}.",
+    "invoiceTotal": "Итого: {{amount}}",
+    "invoiceBalance": "К оплате: {{amount}}, срок — {{date}}",
+    "invoicePaid": "Этот счёт полностью оплачен.",
+    "questionsReply": "Если у вас есть вопросы, ответьте на это письмо.",
+    "questionsReplyOrCall": "Если у вас есть вопросы, ответьте на это письмо или позвоните по номеру {{phone}}.",
+    "trackingSubject": "Отслеживайте заказ {{number}} в {{company}}",
+    "trackingIntro": "Статус заказа {{number}} можно проверить в любое время здесь:",
+    "inviteSubject": "Вас пригласили в {{company}} в RepairPro",
+    "inviteIntro": "{{inviter}} добавил(а) вас в {{company}} в RepairPro.",
+    "inviteLink": "Откройте эту ссылку, чтобы задать пароль и войти (действует 7 дней):",
+    "ignoreIfUnexpected": "Если вы не ожидали этого письма, просто проигнорируйте его.",
+    "resetSubject": "Сброс пароля RepairPro",
+    "resetIntro": "Мы получили запрос на сброс пароля вашей учётной записи RepairPro.",
+    "resetLink": "Откройте эту ссылку, чтобы задать новый пароль (действует 1 час):",
+    "resetIgnore": "Если вы этого не запрашивали, проигнорируйте это письмо."
   }
 }

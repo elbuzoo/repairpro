@@ -345,7 +345,8 @@
     "defaultLaborDescription": "Arbeid",
     "emailBtn": "Naar klant e-mailen",
     "emailedToast": "Factuur verzonden naar {{email}}.",
-    "noCustomerEmail": "Geen e-mailadres bekend"
+    "noCustomerEmail": "Geen e-mailadres bekend",
+    "documentTitle": "Factuur"
   },
   "payments": {
     "countOne": "{{count}} betaling",
@@ -472,5 +473,25 @@
     "subscribe": "Abonneren",
     "manage": "Betaling beheren",
     "cardHint": "Betaal met kaart. Op elk moment opzegbaar."
+  },
+  "emails": {
+    "greeting": "Hallo {{name}},",
+    "invoiceSubject": "Factuur {{number}} van {{company}}",
+    "invoiceIntro": "In de bijlage vind je factuur {{number}} van {{company}}.",
+    "invoiceTotal": "Totaal: {{amount}}",
+    "invoiceBalance": "Openstaand bedrag: {{amount}}, te betalen vóór {{date}}",
+    "invoicePaid": "Deze factuur is volledig betaald.",
+    "questionsReply": "Heb je vragen? Beantwoord dan deze e-mail.",
+    "questionsReplyOrCall": "Heb je vragen? Beantwoord dan deze e-mail of bel {{phone}}.",
+    "trackingSubject": "Volg je order {{number}} bij {{company}}",
+    "trackingIntro": "Je kunt de status van order {{number}} op elk moment hier bekijken:",
+    "inviteSubject": "Je bent uitgenodigd voor {{company}} op RepairPro",
+    "inviteIntro": "{{inviter}} heeft je toegevoegd aan {{company}} op RepairPro.",
+    "inviteLink": "Open deze link om je wachtwoord te kiezen en in te loggen (7 dagen geldig):",
+    "ignoreIfUnexpected": "Verwachtte je dit bericht niet? Dan kun je het negeren.",
+    "resetSubject": "Stel je RepairPro-wachtwoord opnieuw in",
+    "resetIntro": "We hebben een verzoek ontvangen om het wachtwoord van je RepairPro-account opnieuw in te stellen.",
+    "resetLink": "Open deze link om een nieuw wachtwoord te kiezen (1 uur geldig):",
+    "resetIgnore": "Heb je dit niet aangevraagd? Dan kun je deze e-mail negeren."
   }
 }

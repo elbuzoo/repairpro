@@ -19,6 +19,7 @@ import { sendMail } from '../services/mailer.js';
 import { resetSecret, passwordLink, PASSWORD_TOKEN_TYPES } from '../services/passwordTokens.js';
 import { TARGET_BUSINESS_TYPES, getVerticalConfig } from '../config/verticals/index.js';
 import { PLAN } from '../config/plans.js';
+import { translator } from '../services/i18n.js';
 
 const router = Router();
 
@@ -247,7 +248,9 @@ router.post('/forgot-password', async (req, res, next) => {
     }
 
     const [rows] = await query(
-      'SELECT id, email, password_hash FROM users WHERE email = ? AND is_active = 1',
+      `SELECT u.id, u.email, u.password_hash, c.language
+       FROM users u JOIN companies c ON c.id = u.company_id
+       WHERE u.email = ? AND u.is_active = 1`,
       [email.toLowerCase().trim()]
     );
     const user = rows[0];
@@ -259,12 +262,13 @@ router.post('/forgot-password', async (req, res, next) => {
         console.log(`[auth] Password reset link for ${user.email}: ${link}`);
       }
       // Not awaited: the response must not take longer for a real account.
+      const t = translator(user.language);
       sendMail({
         to: user.email,
-        subject: 'Reset your RepairPro password',
-        text: `We received a request to reset the password for your RepairPro account.\n\n` +
-              `Open this link to choose a new password (valid for 1 hour):\n${link}\n\n` +
-              `If you did not request this, you can ignore this email.`
+        subject: t('emails.resetSubject'),
+        text: `${t('emails.resetIntro')}\n\n` +
+              `${t('emails.resetLink')}\n${link}\n\n` +
+              t('emails.resetIgnore')
       }).catch(err => console.error('[auth] Failed to send reset email:', err.message));
     }
 

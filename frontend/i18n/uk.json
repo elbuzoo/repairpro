@@ -345,7 +345,8 @@
     "defaultLaborDescription": "Робота",
     "emailBtn": "Надіслати клієнту поштою",
     "emailedToast": "Рахунок надіслано на {{email}}.",
-    "noCustomerEmail": "Електронну адресу не вказано"
+    "noCustomerEmail": "Електронну адресу не вказано",
+    "documentTitle": "Рахунок"
   },
   "payments": {
     "countOne": "{{count}} платіж",
@@ -472,5 +473,25 @@
     "subscribe": "Оформити підписку",
     "manage": "Керування оплатою",
     "cardHint": "Оплата карткою. Скасувати можна будь-коли."
+  },
+  "emails": {
+    "greeting": "Вітаємо, {{name}}!",
+    "invoiceSubject": "Рахунок {{number}} від {{company}}",
+    "invoiceIntro": "У вкладенні — ваш рахунок {{number}} від {{company}}.",
+    "invoiceTotal": "Разом: {{amount}}",
+    "invoiceBalance": "До сплати: {{amount}}, термін — {{date}}",
+    "invoicePaid": "Цей рахунок повністю сплачено.",
+    "questionsReply": "Якщо маєте запитання, дайте відповідь на цей лист.",
+    "questionsReplyOrCall": "Якщо маєте запитання, дайте відповідь на цей лист або зателефонуйте за номером {{phone}}.",
+    "trackingSubject": "Відстежуйте замовлення {{number}} у {{company}}",
+    "trackingIntro": "Статус замовлення {{number}} можна перевірити будь-коли тут:",
+    "inviteSubject": "Вас запросили до {{company}} у RepairPro",
+    "inviteIntro": "{{inviter}} додав(-ла) вас до {{company}} у RepairPro.",
+    "inviteLink": "Відкрийте це посилання, щоб задати пароль і ввійти (діє 7 днів):",
+    "ignoreIfUnexpected": "Якщо ви не очікували цього листа, просто проігноруйте його.",
+    "resetSubject": "Скидання пароля RepairPro",
+    "resetIntro": "Ми отримали запит на скидання пароля вашого облікового запису RepairPro.",
+    "resetLink": "Відкрийте це посилання, щоб задати новий пароль (діє 1 годину):",
+    "resetIgnore": "Якщо ви цього не запитували, проігноруйте цей лист."
   }
 }

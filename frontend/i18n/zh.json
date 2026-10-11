@@ -345,7 +345,8 @@
     "defaultLaborDescription": "人工费",
     "emailBtn": "发送邮件给客户",
     "emailedToast": "发票已发送至 {{email}}。",
-    "noCustomerEmail": "未登记电子邮箱"
+    "noCustomerEmail": "未登记电子邮箱",
+    "documentTitle": "发票"
   },
   "payments": {
     "countOne": "{{count}} 笔付款",
@@ -472,5 +473,25 @@
     "subscribe": "订阅",
     "manage": "管理账单",
     "cardHint": "使用银行卡支付，可随时取消。"
+  },
+  "emails": {
+    "greeting": "{{name}}，您好：",
+    "invoiceSubject": "{{company}} 的发票 {{number}}",
+    "invoiceIntro": "随信附上 {{company}} 开具的发票 {{number}}。",
+    "invoiceTotal": "合计：{{amount}}",
+    "invoiceBalance": "应付余额：{{amount}}，请于 {{date}} 前支付",
+    "invoicePaid": "此发票已全额付清。",
+    "questionsReply": "如有任何疑问，请直接回复此邮件。",
+    "questionsReplyOrCall": "如有任何疑问，请回复此邮件或致电 {{phone}}。",
+    "trackingSubject": "跟踪您在 {{company}} 的订单 {{number}}",
+    "trackingIntro": "您可以随时在此查看订单 {{number}} 的状态：",
+    "inviteSubject": "您已受邀加入 RepairPro 上的 {{company}}",
+    "inviteIntro": "{{inviter}} 已将您添加到 RepairPro 上的 {{company}}。",
+    "inviteLink": "打开此链接设置密码并登录（7 天内有效）：",
+    "ignoreIfUnexpected": "如果这不是您预期的邮件，请忽略。",
+    "resetSubject": "重置您的 RepairPro 密码",
+    "resetIntro": "我们收到了重置您 RepairPro 账户密码的请求。",
+    "resetLink": "打开此链接设置新密码（1 小时内有效）：",
+    "resetIgnore": "如果您没有提出此请求，请忽略此邮件。"
   }
 }

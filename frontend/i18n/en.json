@@ -345,7 +345,8 @@
     "defaultLaborDescription": "Labor",
     "emailBtn": "Email to Customer",
     "emailedToast": "Invoice emailed to {{email}}.",
-    "noCustomerEmail": "No email address on file"
+    "noCustomerEmail": "No email address on file",
+    "documentTitle": "Invoice"
   },
   "payments": {
     "countOne": "{{count}} payment",
@@ -472,5 +473,25 @@
     "subscribe": "Subscribe",
     "manage": "Manage Billing",
     "cardHint": "Pay by card. Cancel at any time."
+  },
+  "emails": {
+    "greeting": "Hello {{name}},",
+    "invoiceSubject": "Invoice {{number}} from {{company}}",
+    "invoiceIntro": "Your invoice {{number}} from {{company}} is attached.",
+    "invoiceTotal": "Total: {{amount}}",
+    "invoiceBalance": "Balance due: {{amount}} by {{date}}",
+    "invoicePaid": "This invoice is paid in full.",
+    "questionsReply": "If you have any questions, reply to this email.",
+    "questionsReplyOrCall": "If you have any questions, reply to this email or call {{phone}}.",
+    "trackingSubject": "Track your order {{number}} with {{company}}",
+    "trackingIntro": "You can check the status of order {{number}} at any time here:",
+    "inviteSubject": "You have been invited to {{company}} on RepairPro",
+    "inviteIntro": "{{inviter}} has added you to {{company}} on RepairPro.",
+    "inviteLink": "Open this link to choose your password and sign in (valid for 7 days):",
+    "ignoreIfUnexpected": "If you were not expecting this, you can ignore this email.",
+    "resetSubject": "Reset your RepairPro password",
+    "resetIntro": "We received a request to reset the password for your RepairPro account.",
+    "resetLink": "Open this link to choose a new password (valid for 1 hour):",
+    "resetIgnore": "If you did not request this, you can ignore this email."
   }
 }

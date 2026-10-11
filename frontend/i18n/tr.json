@@ -345,7 +345,8 @@
     "defaultLaborDescription": "İşçilik",
     "emailBtn": "Müşteriye e-posta gönder",
     "emailedToast": "Fatura {{email}} adresine gönderildi.",
-    "noCustomerEmail": "Kayıtlı e-posta adresi yok"
+    "noCustomerEmail": "Kayıtlı e-posta adresi yok",
+    "documentTitle": "Fatura"
   },
   "payments": {
     "countOne": "{{count}} ödeme",
@@ -472,5 +473,25 @@
     "subscribe": "Abone ol",
     "manage": "Faturalandırmayı yönet",
     "cardHint": "Kartla ödeyin. İstediğiniz zaman iptal edin."
+  },
+  "emails": {
+    "greeting": "Merhaba {{name}},",
+    "invoiceSubject": "{{company}} faturası: {{number}}",
+    "invoiceIntro": "{{company}} tarafından düzenlenen {{number}} numaralı faturanız ektedir.",
+    "invoiceTotal": "Toplam: {{amount}}",
+    "invoiceBalance": "Kalan bakiye: {{amount}}, son ödeme tarihi {{date}}",
+    "invoicePaid": "Bu faturanın tamamı ödenmiştir.",
+    "questionsReply": "Sorularınız için bu e-postayı yanıtlayabilirsiniz.",
+    "questionsReplyOrCall": "Sorularınız için bu e-postayı yanıtlayabilir veya {{phone}} numarasını arayabilirsiniz.",
+    "trackingSubject": "{{company}} siparişinizi takip edin: {{number}}",
+    "trackingIntro": "{{number}} numaralı siparişin durumunu istediğiniz zaman buradan kontrol edebilirsiniz:",
+    "inviteSubject": "RepairPro’da {{company}} ekibine davet edildiniz",
+    "inviteIntro": "{{inviter}} sizi RepairPro’da {{company}} ekibine ekledi.",
+    "inviteLink": "Parolanızı belirleyip giriş yapmak için bu bağlantıyı açın (7 gün geçerlidir):",
+    "ignoreIfUnexpected": "Bu mesajı beklemiyorsanız yok sayabilirsiniz.",
+    "resetSubject": "RepairPro parolanızı sıfırlayın",
+    "resetIntro": "RepairPro hesabınızın parolasını sıfırlama isteği aldık.",
+    "resetLink": "Yeni bir parola belirlemek için bu bağlantıyı açın (1 saat geçerlidir):",
+    "resetIgnore": "Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz."
   }
 }

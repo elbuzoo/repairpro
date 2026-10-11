@@ -345,7 +345,8 @@
     "defaultLaborDescription": "Mano de Obra",
     "emailBtn": "Enviar por correo al cliente",
     "emailedToast": "Factura enviada a {{email}}.",
-    "noCustomerEmail": "Sin correo electrónico registrado"
+    "noCustomerEmail": "Sin correo electrónico registrado",
+    "documentTitle": "Factura"
   },
   "payments": {
     "countOne": "{{count}} pago",
@@ -472,5 +473,25 @@
     "subscribe": "Suscribirse",
     "manage": "Gestionar facturación",
     "cardHint": "Paga con tarjeta. Cancela cuando quieras."
+  },
+  "emails": {
+    "greeting": "Hola, {{name}}:",
+    "invoiceSubject": "Factura {{number}} de {{company}}",
+    "invoiceIntro": "Adjuntamos su factura {{number}} de {{company}}.",
+    "invoiceTotal": "Total: {{amount}}",
+    "invoiceBalance": "Saldo pendiente: {{amount}}, con vencimiento el {{date}}",
+    "invoicePaid": "Esta factura está pagada en su totalidad.",
+    "questionsReply": "Si tiene alguna pregunta, responda a este correo.",
+    "questionsReplyOrCall": "Si tiene alguna pregunta, responda a este correo o llame al {{phone}}.",
+    "trackingSubject": "Siga su orden {{number}} con {{company}}",
+    "trackingIntro": "Puede consultar el estado de la orden {{number}} en cualquier momento aquí:",
+    "inviteSubject": "Le han invitado a {{company}} en RepairPro",
+    "inviteIntro": "{{inviter}} le ha agregado a {{company}} en RepairPro.",
+    "inviteLink": "Abra este enlace para elegir su contraseña e iniciar sesión (válido por 7 días):",
+    "ignoreIfUnexpected": "Si no esperaba este mensaje, puede ignorarlo.",
+    "resetSubject": "Restablezca su contraseña de RepairPro",
+    "resetIntro": "Recibimos una solicitud para restablecer la contraseña de su cuenta de RepairPro.",
+    "resetLink": "Abra este enlace para elegir una nueva contraseña (válido por 1 hora):",
+    "resetIgnore": "Si no lo solicitó, puede ignorar este mensaje."
   }
 }

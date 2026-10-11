@@ -345,7 +345,8 @@
     "defaultLaborDescription": "工賃",
     "emailBtn": "顧客にメール送信",
     "emailedToast": "請求書を {{email}} に送信しました。",
-    "noCustomerEmail": "メールアドレス未登録"
+    "noCustomerEmail": "メールアドレス未登録",
+    "documentTitle": "請求書"
   },
   "payments": {
     "countOne": "{{count}} 件の支払い",
@@ -472,5 +473,25 @@
     "subscribe": "契約する",
     "manage": "お支払いの管理",
     "cardHint": "カードでお支払い。いつでも解約できます。"
+  },
+  "emails": {
+    "greeting": "{{name}} 様",
+    "invoiceSubject": "{{company}} からの請求書 {{number}}",
+    "invoiceIntro": "{{company}} の請求書 {{number}} を添付いたします。",
+    "invoiceTotal": "合計：{{amount}}",
+    "invoiceBalance": "お支払い残高：{{amount}}（お支払い期限：{{date}}）",
+    "invoicePaid": "この請求書は全額お支払い済みです。",
+    "questionsReply": "ご不明な点がございましたら、このメールにご返信ください。",
+    "questionsReplyOrCall": "ご不明な点がございましたら、このメールにご返信いただくか、{{phone}} までお電話ください。",
+    "trackingSubject": "{{company}} のご依頼 {{number}} の状況確認",
+    "trackingIntro": "ご依頼 {{number}} の状況は、こちらからいつでもご確認いただけます：",
+    "inviteSubject": "RepairPro の {{company}} に招待されました",
+    "inviteIntro": "{{inviter}} さんがあなたを RepairPro の {{company}} に追加しました。",
+    "inviteLink": "このリンクを開いてパスワードを設定し、ログインしてください（7 日間有効）：",
+    "ignoreIfUnexpected": "お心当たりがない場合は、このメールを無視してください。",
+    "resetSubject": "RepairPro のパスワード再設定",
+    "resetIntro": "RepairPro アカウントのパスワード再設定のリクエストを受け付けました。",
+    "resetLink": "このリンクを開いて新しいパスワードを設定してください（1 時間有効）：",
+    "resetIgnore": "お心当たりがない場合は、このメールを無視してください。"
   }
 }

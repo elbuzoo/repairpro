@@ -345,7 +345,8 @@
     "defaultLaborDescription": "Nhân Công",
     "emailBtn": "Gửi email cho khách hàng",
     "emailedToast": "Đã gửi hóa đơn đến {{email}}.",
-    "noCustomerEmail": "Chưa có địa chỉ email"
+    "noCustomerEmail": "Chưa có địa chỉ email",
+    "documentTitle": "Hóa đơn"
   },
   "payments": {
     "countOne": "{{count}} khoản thanh toán",
@@ -472,5 +473,25 @@
     "subscribe": "Đăng ký",
     "manage": "Quản lý thanh toán",
     "cardHint": "Thanh toán bằng thẻ. Hủy bất cứ lúc nào."
+  },
+  "emails": {
+    "greeting": "Xin chào {{name}},",
+    "invoiceSubject": "Hóa đơn {{number}} từ {{company}}",
+    "invoiceIntro": "Hóa đơn {{number}} từ {{company}} được đính kèm theo thư này.",
+    "invoiceTotal": "Tổng cộng: {{amount}}",
+    "invoiceBalance": "Số tiền còn nợ: {{amount}}, hạn thanh toán {{date}}",
+    "invoicePaid": "Hóa đơn này đã được thanh toán đầy đủ.",
+    "questionsReply": "Nếu có thắc mắc, vui lòng trả lời email này.",
+    "questionsReplyOrCall": "Nếu có thắc mắc, vui lòng trả lời email này hoặc gọi {{phone}}.",
+    "trackingSubject": "Theo dõi đơn {{number}} tại {{company}}",
+    "trackingIntro": "Bạn có thể kiểm tra trạng thái đơn {{number}} bất cứ lúc nào tại đây:",
+    "inviteSubject": "Bạn được mời tham gia {{company}} trên RepairPro",
+    "inviteIntro": "{{inviter}} đã thêm bạn vào {{company}} trên RepairPro.",
+    "inviteLink": "Mở liên kết này để chọn mật khẩu và đăng nhập (có hiệu lực trong 7 ngày):",
+    "ignoreIfUnexpected": "Nếu bạn không mong đợi thư này, hãy bỏ qua.",
+    "resetSubject": "Đặt lại mật khẩu RepairPro",
+    "resetIntro": "Chúng tôi đã nhận được yêu cầu đặt lại mật khẩu cho tài khoản RepairPro của bạn.",
+    "resetLink": "Mở liên kết này để chọn mật khẩu mới (có hiệu lực trong 1 giờ):",
+    "resetIgnore": "Nếu bạn không yêu cầu, hãy bỏ qua email này."
   }
 }

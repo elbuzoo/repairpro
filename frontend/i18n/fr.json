@@ -345,7 +345,8 @@
     "defaultLaborDescription": "Main-d'œuvre",
     "emailBtn": "Envoyer au client par e-mail",
     "emailedToast": "Facture envoyée à {{email}}.",
-    "noCustomerEmail": "Aucune adresse e-mail enregistrée"
+    "noCustomerEmail": "Aucune adresse e-mail enregistrée",
+    "documentTitle": "Facture"
   },
   "payments": {
     "countOne": "{{count}} paiement",
@@ -472,5 +473,25 @@
     "subscribe": "S’abonner",
     "manage": "Gérer la facturation",
     "cardHint": "Paiement par carte. Annulable à tout moment."
+  },
+  "emails": {
+    "greeting": "Bonjour {{name}},",
+    "invoiceSubject": "Facture {{number}} de {{company}}",
+    "invoiceIntro": "Vous trouverez ci-joint votre facture {{number}} de {{company}}.",
+    "invoiceTotal": "Total : {{amount}}",
+    "invoiceBalance": "Solde dû : {{amount}}, à régler avant le {{date}}",
+    "invoicePaid": "Cette facture est entièrement réglée.",
+    "questionsReply": "Pour toute question, répondez à cet e-mail.",
+    "questionsReplyOrCall": "Pour toute question, répondez à cet e-mail ou appelez le {{phone}}.",
+    "trackingSubject": "Suivez votre commande {{number}} chez {{company}}",
+    "trackingIntro": "Vous pouvez consulter à tout moment l’état de la commande {{number}} ici :",
+    "inviteSubject": "Vous êtes invité à rejoindre {{company}} sur RepairPro",
+    "inviteIntro": "{{inviter}} vous a ajouté à {{company}} sur RepairPro.",
+    "inviteLink": "Ouvrez ce lien pour choisir votre mot de passe et vous connecter (valable 7 jours) :",
+    "ignoreIfUnexpected": "Si vous n’attendiez pas ce message, vous pouvez l’ignorer.",
+    "resetSubject": "Réinitialisez votre mot de passe RepairPro",
+    "resetIntro": "Nous avons reçu une demande de réinitialisation du mot de passe de votre compte RepairPro.",
+    "resetLink": "Ouvrez ce lien pour choisir un nouveau mot de passe (valable 1 heure) :",
+    "resetIgnore": "Si vous n’êtes pas à l’origine de cette demande, vous pouvez ignorer ce message."
   }
 }

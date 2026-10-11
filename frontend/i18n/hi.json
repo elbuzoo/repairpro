@@ -345,7 +345,8 @@
     "defaultLaborDescription": "श्रम",
     "emailBtn": "ग्राहक को ईमेल करें",
     "emailedToast": "इनवॉइस {{email}} पर भेज दिया गया।",
-    "noCustomerEmail": "कोई ईमेल पता दर्ज नहीं"
+    "noCustomerEmail": "कोई ईमेल पता दर्ज नहीं",
+    "documentTitle": "इनवॉइस"
   },
   "payments": {
     "countOne": "{{count}} भुगतान",
@@ -472,5 +473,25 @@
     "subscribe": "सदस्यता लें",
     "manage": "बिलिंग प्रबंधित करें",
     "cardHint": "कार्ड से भुगतान करें। कभी भी रद्द करें।"
+  },
+  "emails": {
+    "greeting": "नमस्ते {{name}},",
+    "invoiceSubject": "{{company}} की ओर से इनवॉइस {{number}}",
+    "invoiceIntro": "{{company}} का आपका इनवॉइस {{number}} संलग्न है।",
+    "invoiceTotal": "कुल: {{amount}}",
+    "invoiceBalance": "बकाया राशि: {{amount}}, देय तिथि {{date}}",
+    "invoicePaid": "इस इनवॉइस का पूरा भुगतान हो चुका है।",
+    "questionsReply": "कोई सवाल हो तो इस ईमेल का उत्तर दें।",
+    "questionsReplyOrCall": "कोई सवाल हो तो इस ईमेल का उत्तर दें या {{phone}} पर कॉल करें।",
+    "trackingSubject": "{{company}} के साथ अपना ऑर्डर {{number}} ट्रैक करें",
+    "trackingIntro": "आप ऑर्डर {{number}} की स्थिति कभी भी यहाँ देख सकते हैं:",
+    "inviteSubject": "आपको RepairPro पर {{company}} में आमंत्रित किया गया है",
+    "inviteIntro": "{{inviter}} ने आपको RepairPro पर {{company}} में जोड़ा है।",
+    "inviteLink": "अपना पासवर्ड चुनने और साइन इन करने के लिए यह लिंक खोलें (7 दिन तक मान्य):",
+    "ignoreIfUnexpected": "यदि आपको इसकी अपेक्षा नहीं थी, तो इस ईमेल को अनदेखा करें।",
+    "resetSubject": "अपना RepairPro पासवर्ड रीसेट करें",
+    "resetIntro": "हमें आपके RepairPro खाते का पासवर्ड रीसेट करने का अनुरोध मिला है।",
+    "resetLink": "नया पासवर्ड चुनने के लिए यह लिंक खोलें (1 घंटे तक मान्य):",
+    "resetIgnore": "यदि आपने यह अनुरोध नहीं किया है, तो इस ईमेल को अनदेखा करें।"
   }
 }

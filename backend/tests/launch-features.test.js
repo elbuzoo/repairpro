@@ -301,3 +301,49 @@ describe('Dashboard "needs attention" counts', () => {
     assert.equal(res.overdueInvoices.count, 1);
   });
 });
+
+describe('Emails and invoice PDFs in the company\'s language', () => {
+  const setLanguage = (language) => api('PUT', '/api/settings/company', { token: a.token, body: { name: 'Taller Uno', language } });
+  after(() => setLanguage('en'));
+
+  it('writes the invoice email in Spanish for a Spanish company, and the PDF still renders', async () => {
+    assert.equal((await setLanguage('es')).status, 200);
+    const inv = await makeInvoice(a.token, customer.id);
+    outbox.length = 0;
+
+    assert.equal((await post(`/api/invoices/${inv.id}/send`, a.token)).status, 200);
+    const mail = outbox[0];
+    assert.equal(mail.subject, `Factura ${inv.invoice_number} de Taller Uno`);
+    assert.match(mail.text, /^Hola, Ada Lovelace:/);
+    assert.match(mail.text, /Saldo pendiente: \$108\.00, con vencimiento el /);
+    assert.ok(!/Balance due|Hello/.test(mail.text));
+    assert.equal(mail.attachments[0].content.subarray(0, 4).toString(), '%PDF');
+  });
+
+  it('writes the tracking and invitation emails in that language too', async () => {
+    const wo = await makeWorkOrder(a.token, customer.id);
+    outbox.length = 0;
+    await post(`/api/work-orders/${wo.id}/send-tracking`, a.token);
+    assert.match(outbox[0].subject, /^Siga su orden /);
+    assert.match(outbox[0].text, /\/track\/\d+-/);
+
+    const roles = await get('/api/users/roles', a.token);
+    const roleId = roles.data.data.find(r => r.name === 'receptionist').id;
+    outbox.length = 0;
+    await post('/api/users', a.token, { first_name: 'Inés', last_name: 'Invitada', email: `es-${Date.now()}@example.com`, role_id: roleId });
+    assert.match(outbox[0].subject, /^Le han invitado a Taller Uno/);
+    assert.match(outbox[0].text, /#reset=\S+/);
+  });
+
+  it('uses the language for the email but English labels in the PDF when the PDF fonts cannot draw it', async () => {
+    assert.equal((await setLanguage('ru')).status, 200);
+    const inv = await makeInvoice(a.token, customer.id);
+    outbox.length = 0;
+
+    assert.equal((await post(`/api/invoices/${inv.id}/send`, a.token)).status, 200);
+    assert.match(outbox[0].subject, /^Счёт /);
+    const pdf = await get(`/api/invoices/${inv.id}/pdf`, a.token);
+    assert.equal(pdf.status, 200);
+    assert.ok(String(pdf.data).startsWith('%PDF'));
+  });
+});

@@ -8,6 +8,7 @@ import { query } from '../services/db.js';
 import { sendMail } from '../services/mailer.js';
 import { trackingPath } from '../services/tracking.js';
 import { appUrl } from '../services/passwordTokens.js';
+import { translator } from '../services/i18n.js';
 
 const router = Router();
 router.use(authenticate);
@@ -185,7 +186,8 @@ router.post('/:id/send-tracking', requirePermission('work_orders', 'rw'), async 
   try {
     const [rows] = await query(
       `SELECT wo.id, wo.order_number, c.first_name, c.email AS customer_email,
-              comp.name AS company_name, comp.email AS company_email, comp.phone AS company_phone
+              comp.name AS company_name, comp.email AS company_email, comp.phone AS company_phone,
+              comp.language
        FROM work_orders wo
        JOIN customers c ON c.id = wo.customer_id
        JOIN companies comp ON comp.id = wo.company_id
@@ -198,16 +200,16 @@ router.post('/:id/send-tracking', requirePermission('work_orders', 'rw'), async 
       return res.status(400).json({ error: 'This customer has no email address on file.' });
     }
 
+    const t = translator(wo.language);
     try {
       await sendMail({
         to: wo.customer_email,
         replyTo: wo.company_email || undefined,
-        subject: `Track your order ${wo.order_number} with ${wo.company_name}`,
-        text: `Hello ${wo.first_name},\n\n` +
-              `You can check the status of order ${wo.order_number} at any time here:\n` +
+        subject: t('emails.trackingSubject', { number: wo.order_number, company: wo.company_name }),
+        text: `${t('emails.greeting', { name: wo.first_name })}\n\n` +
+              `${t('emails.trackingIntro', { number: wo.order_number })}\n` +
               `${appUrl()}${trackingPath(wo.id)}\n\n` +
-              `If you have any questions, reply to this email` +
-              (wo.company_phone ? ` or call ${wo.company_phone}` : '') + `.\n\n` +
+              (wo.company_phone ? t('emails.questionsReplyOrCall', { phone: wo.company_phone }) : t('emails.questionsReply')) + '\n\n' +
               `${wo.company_name}`
       });
     } catch (err) {

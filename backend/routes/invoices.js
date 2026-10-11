@@ -7,6 +7,7 @@ import { authenticate, requirePermission } from '../middleware/auth.js';
 import { query, transaction } from '../services/db.js';
 import { sendMail } from '../services/mailer.js';
 import { loadInvoiceDocument, renderInvoicePdf, invoicePdfBuffer } from '../services/invoicePdf.js';
+import { translator } from '../services/i18n.js';
 
 const router = Router();
 router.use(authenticate);
@@ -219,18 +220,19 @@ router.post('/:id/send', requirePermission('invoices', 'rw'), async (req, res, n
 
     const due = Number(inv.amount_due);
     const money = (n) => `$${Number(n).toFixed(2)}`;
-    const dueDate = new Date(inv.due_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    // Written in the shop's own display language, like the rest of what its customers see.
+    const t = translator(inv.company_language);
+    const dueDate = new Date(inv.due_date).toLocaleDateString(inv.company_language || 'en', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
     try {
       await sendMail({
         to: inv.customer_email,
         replyTo: inv.company_email || undefined,
-        subject: `Invoice ${inv.invoice_number} from ${inv.company_name}`,
-        text: `Hello ${inv.customer_name},\n\n` +
-              `Your invoice ${inv.invoice_number} from ${inv.company_name} is attached.\n\n` +
-              `Total: ${money(inv.total)}\n` +
-              (due > 0 ? `Balance due: ${money(due)} by ${dueDate}\n` : 'This invoice is paid in full.\n') +
-              `\nIf you have any questions, reply to this email` +
-              (inv.company_phone ? ` or call ${inv.company_phone}` : '') + `.\n\n` +
+        subject: t('emails.invoiceSubject', { number: inv.invoice_number, company: inv.company_name }),
+        text: `${t('emails.greeting', { name: inv.customer_name })}\n\n` +
+              `${t('emails.invoiceIntro', { number: inv.invoice_number, company: inv.company_name })}\n\n` +
+              `${t('emails.invoiceTotal', { amount: money(inv.total) })}\n` +
+              (due > 0 ? t('emails.invoiceBalance', { amount: money(due), date: dueDate }) : t('emails.invoicePaid')) + '\n\n' +
+              (inv.company_phone ? t('emails.questionsReplyOrCall', { phone: inv.company_phone }) : t('emails.questionsReply')) + '\n\n' +
               `${inv.company_name}`,
         attachments: [{
           filename: `${inv.invoice_number}.pdf`,

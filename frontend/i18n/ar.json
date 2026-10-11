@@ -345,7 +345,8 @@
     "defaultLaborDescription": "العمالة",
     "emailBtn": "إرسال بالبريد إلى العميل",
     "emailedToast": "تم إرسال الفاتورة إلى {{email}}.",
-    "noCustomerEmail": "لا يوجد بريد إلكتروني مسجّل"
+    "noCustomerEmail": "لا يوجد بريد إلكتروني مسجّل",
+    "documentTitle": "فاتورة"
   },
   "payments": {
     "countOne": "دفعة واحدة",
@@ -472,5 +473,25 @@
     "subscribe": "اشترك",
     "manage": "إدارة الفوترة",
     "cardHint": "ادفع بالبطاقة. يمكنك الإلغاء في أي وقت."
+  },
+  "emails": {
+    "greeting": "مرحبًا {{name}}،",
+    "invoiceSubject": "الفاتورة {{number}} من {{company}}",
+    "invoiceIntro": "مرفق بهذه الرسالة فاتورتك {{number}} من {{company}}.",
+    "invoiceTotal": "الإجمالي: {{amount}}",
+    "invoiceBalance": "الرصيد المستحق: {{amount}}، يُسدَّد قبل {{date}}",
+    "invoicePaid": "هذه الفاتورة مدفوعة بالكامل.",
+    "questionsReply": "إذا كانت لديك أي أسئلة، يمكنك الرد على هذه الرسالة.",
+    "questionsReplyOrCall": "إذا كانت لديك أي أسئلة، يمكنك الرد على هذه الرسالة أو الاتصال على {{phone}}.",
+    "trackingSubject": "تتبّع طلبك {{number}} لدى {{company}}",
+    "trackingIntro": "يمكنك التحقق من حالة الطلب {{number}} في أي وقت من هنا:",
+    "inviteSubject": "تمت دعوتك إلى {{company}} على RepairPro",
+    "inviteIntro": "أضافك {{inviter}} إلى {{company}} على RepairPro.",
+    "inviteLink": "افتح هذا الرابط لاختيار كلمة المرور وتسجيل الدخول (صالح لمدة 7 أيام):",
+    "ignoreIfUnexpected": "إذا لم تكن تتوقع هذه الرسالة، يمكنك تجاهلها.",
+    "resetSubject": "إعادة تعيين كلمة مرور RepairPro",
+    "resetIntro": "تلقّينا طلبًا لإعادة تعيين كلمة المرور لحسابك على RepairPro.",
+    "resetLink": "افتح هذا الرابط لاختيار كلمة مرور جديدة (صالح لمدة ساعة واحدة):",
+    "resetIgnore": "إذا لم تطلب ذلك، يمكنك تجاهل هذه الرسالة."
   }
 }
