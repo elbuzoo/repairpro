@@ -53,8 +53,10 @@ export async function authenticate(req, res, next) {
 
     // A lapsed company is read-only: it can still sign in, look at and export
     // everything, and manage its own session, but cannot change records.
+    // (Paying is of course still allowed: /api/subscription/ starts a checkout.)
     const readOnly = req.method === 'GET' || req.method === 'HEAD';
-    if (req.subscription.status === 'lapsed' && !readOnly && !req.originalUrl.startsWith('/api/auth/')) {
+    const exempt = req.originalUrl.startsWith('/api/auth/') || req.originalUrl.startsWith('/api/subscription/');
+    if (req.subscription.status === 'lapsed' && !readOnly && !exempt) {
       return res.status(402).json({
         error: 'This account is read-only because its trial or paid period has ended.',
         code: 'subscription_lapsed'

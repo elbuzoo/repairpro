@@ -468,6 +468,9 @@
     "statusTrial": "ทดลองใช้ฟรีถึง {{date}}",
     "statusActive": "ชำระแล้วถึง {{date}}",
     "statusLapsed": "สิ้นสุดแล้ว อ่านได้อย่างเดียว",
-    "statusNoLimit": "ใช้งานอยู่"
+    "statusNoLimit": "ใช้งานอยู่",
+    "subscribe": "สมัครใช้งาน",
+    "manage": "จัดการการชำระเงิน",
+    "cardHint": "ชำระด้วยบัตร ยกเลิกได้ทุกเมื่อ"
   }
 }

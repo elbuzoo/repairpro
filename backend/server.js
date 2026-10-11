@@ -27,6 +27,7 @@ import verticalRoutes    from './routes/verticals.js';
 import userRoutes        from './routes/users.js';
 import publicRoutes      from './routes/public.js';
 import subscriptionRoutes from './routes/subscription.js';
+import webhookRoutes     from './routes/webhooks.js';
 import { errorHandler }  from './middleware/errorHandler.js';
 import { notFound }      from './middleware/notFound.js';
 import { missingProductionConfig, trustProxySetting, clientIpHeader } from './config/env.js';
@@ -70,6 +71,9 @@ app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:3000',
   credentials: true
 }));
+// Webhook signatures cover the exact bytes sent, so that path keeps its raw
+// body (a Buffer); express.json below then leaves it alone.
+app.use('/api/webhooks', express.raw({ type: '*/*', limit: '1mb' }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
@@ -122,6 +126,7 @@ app.use('/api/verticals',   verticalRoutes);
 app.use('/api/users',       userRoutes);
 app.use('/api/public',      publicRoutes);
 app.use('/api/subscription', subscriptionRoutes);
+app.use('/api/webhooks',    webhookRoutes);
 
 // Any unmatched /api/* request is a real 404 -- must come before the SPA
 // catch-all below, which otherwise serves index.html (200) for any

@@ -468,6 +468,9 @@
     "statusTrial": "Free trial until {{date}}",
     "statusActive": "Paid through {{date}}",
     "statusLapsed": "Ended, read-only",
-    "statusNoLimit": "Active"
+    "statusNoLimit": "Active",
+    "subscribe": "Subscribe",
+    "manage": "Manage Billing",
+    "cardHint": "Pay by card. Cancel at any time."
   }
 }

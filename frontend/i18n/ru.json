@@ -468,6 +468,9 @@
     "statusTrial": "Пробный период до {{date}}",
     "statusActive": "Оплачено до {{date}}",
     "statusLapsed": "Завершена, только чтение",
-    "statusNoLimit": "Активна"
+    "statusNoLimit": "Активна",
+    "subscribe": "Оформить подписку",
+    "manage": "Управление оплатой",
+    "cardHint": "Оплата картой. Отменить можно в любое время."
   }
 }

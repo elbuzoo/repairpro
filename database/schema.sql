@@ -83,6 +83,8 @@ CREATE TABLE `companies` (
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `paid_through` date DEFAULT NULL,
   `trial_ends_at` date DEFAULT NULL,
+  `billing_status` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `billing_subscription_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

@@ -304,6 +304,34 @@ npm run subscription -- paid 12 2026-12-31          # company 12 has paid throug
 npm run subscription -- trial 12 2026-11-30         # extend (or end) company 12's trial
 ```
 
+### Card payments (Lemon Squeezy)
+
+Optional. When the four `LEMONSQUEEZY_*` variables are set, an admin sees
+**Subscribe** in Settings, pays on Lemon Squeezy's hosted page, and the
+company's paid-through date is kept up to date automatically. Without them
+the app stays on manual billing (above). Stripe is not available to
+businesses in the Dominican Republic; Lemon Squeezy pays out to Dominican
+bank accounts.
+
+1. Create a Lemon Squeezy account and store. Stay in **test mode** until
+   the whole flow has worked once.
+2. Create a product: subscription, $49, billed monthly, no free trial (the
+   app already gives its own 30-day trial). Note the product's **variant id**
+   and your **store id**.
+3. *Settings → API*: create an API key.
+4. *Settings → Webhooks*: add `https://<your-domain>/api/webhooks/lemonsqueezy`,
+   choose a signing secret, and tick every `subscription_*` event.
+5. Set `LEMONSQUEEZY_STORE_ID` and `LEMONSQUEEZY_VARIANT_ID` in
+   `.do/app.yaml`; add `LEMONSQUEEZY_API_KEY` and
+   `LEMONSQUEEZY_WEBHOOK_SECRET` as encrypted variables on the `web` service.
+6. Check it in test mode: sign up a company, press **Subscribe**, pay with
+   Lemon Squeezy's test card, and confirm Settings shows "Paid through …"
+   and `npm run subscription -- list` shows the new date. Then repeat steps
+   2-5 in live mode (live mode has its own keys, product and webhook).
+
+The webhook must be reachable from the internet, so this cannot be tested
+end to end against `localhost` without a tunnel.
+
 ### After a schema change
 
 `db:init` does not alter existing tables. Apply the change to the production

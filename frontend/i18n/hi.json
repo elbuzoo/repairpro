@@ -468,6 +468,9 @@
     "statusTrial": "{{date}} तक निःशुल्क परीक्षण",
     "statusActive": "{{date}} तक भुगतान किया गया",
     "statusLapsed": "समाप्त, केवल पढ़ने के लिए",
-    "statusNoLimit": "सक्रिय"
+    "statusNoLimit": "सक्रिय",
+    "subscribe": "सदस्यता लें",
+    "manage": "बिलिंग प्रबंधित करें",
+    "cardHint": "कार्ड से भुगतान करें। कभी भी रद्द करें।"
   }
 }

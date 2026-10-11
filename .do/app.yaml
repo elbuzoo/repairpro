@@ -61,6 +61,14 @@ services:
         value: "false"
       - key: EMAIL_FROM
         value: RepairPro <noreply@example.com>
+      # Card payments (optional, see README "Card payments"). The store and
+      # variant ids are not secret; LEMONSQUEEZY_API_KEY and
+      # LEMONSQUEEZY_WEBHOOK_SECRET are added as ENCRYPTED variables in the
+      # control panel. Leave these two blank to bill by hand.
+      - key: LEMONSQUEEZY_STORE_ID
+        value: ""
+      - key: LEMONSQUEEZY_VARIANT_ID
+        value: ""
       # Shown to shops as who to contact about their subscription.
       - key: SUPPORT_EMAIL
         value: support@example.com

@@ -468,6 +468,9 @@
     "statusTrial": "Gratis proefperiode tot {{date}}",
     "statusActive": "Betaald tot en met {{date}}",
     "statusLapsed": "Afgelopen, alleen-lezen",
-    "statusNoLimit": "Actief"
+    "statusNoLimit": "Actief",
+    "subscribe": "Abonneren",
+    "manage": "Betaling beheren",
+    "cardHint": "Betaal met kaart. Op elk moment opzegbaar."
   }
 }

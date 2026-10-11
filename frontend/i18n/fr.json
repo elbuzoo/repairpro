@@ -468,6 +468,9 @@
     "statusTrial": "Essai gratuit jusqu’au {{date}}",
     "statusActive": "Payé jusqu’au {{date}}",
     "statusLapsed": "Terminé, lecture seule",
-    "statusNoLimit": "Actif"
+    "statusNoLimit": "Actif",
+    "subscribe": "S’abonner",
+    "manage": "Gérer la facturation",
+    "cardHint": "Paiement par carte. Annulable à tout moment."
   }
 }

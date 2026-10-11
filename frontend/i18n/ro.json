@@ -468,6 +468,9 @@
     "statusTrial": "Probă gratuită până la {{date}}",
     "statusActive": "Plătit până la {{date}}",
     "statusLapsed": "Încheiat, doar citire",
-    "statusNoLimit": "Activ"
+    "statusNoLimit": "Activ",
+    "subscribe": "Abonează-te",
+    "manage": "Gestionează plata",
+    "cardHint": "Plătește cu cardul. Anulezi oricând."
   }
 }

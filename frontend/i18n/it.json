@@ -468,6 +468,9 @@
     "statusTrial": "Prova gratuita fino al {{date}}",
     "statusActive": "Pagato fino al {{date}}",
     "statusLapsed": "Terminato, sola lettura",
-    "statusNoLimit": "Attivo"
+    "statusNoLimit": "Attivo",
+    "subscribe": "Abbonati",
+    "manage": "Gestisci fatturazione",
+    "cardHint": "Paga con carta. Annulla quando vuoi."
   }
 }

@@ -468,6 +468,9 @@
     "statusTrial": "Uji coba gratis hingga {{date}}",
     "statusActive": "Dibayar hingga {{date}}",
     "statusLapsed": "Berakhir, hanya baca",
-    "statusNoLimit": "Aktif"
+    "statusNoLimit": "Aktif",
+    "subscribe": "Berlangganan",
+    "manage": "Kelola penagihan",
+    "cardHint": "Bayar dengan kartu. Batalkan kapan saja."
   }
 }

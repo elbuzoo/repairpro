@@ -468,6 +468,9 @@
     "statusTrial": "Dùng thử miễn phí đến {{date}}",
     "statusActive": "Đã thanh toán đến {{date}}",
     "statusLapsed": "Đã kết thúc, chỉ xem",
-    "statusNoLimit": "Đang hoạt động"
+    "statusNoLimit": "Đang hoạt động",
+    "subscribe": "Đăng ký",
+    "manage": "Quản lý thanh toán",
+    "cardHint": "Thanh toán bằng thẻ. Hủy bất cứ lúc nào."
   }
 }

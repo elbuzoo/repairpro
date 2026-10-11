@@ -468,6 +468,9 @@
     "statusTrial": "{{date}}까지 무료 체험",
     "statusActive": "{{date}}까지 결제됨",
     "statusLapsed": "종료됨, 읽기 전용",
-    "statusNoLimit": "활성"
+    "statusNoLimit": "활성",
+    "subscribe": "구독하기",
+    "manage": "결제 관리",
+    "cardHint": "카드로 결제하며 언제든지 해지할 수 있습니다."
   }
 }

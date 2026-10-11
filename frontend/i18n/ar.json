@@ -468,6 +468,9 @@
     "statusTrial": "فترة تجريبية مجانية حتى {{date}}",
     "statusActive": "مدفوع حتى {{date}}",
     "statusLapsed": "منتهٍ، للقراءة فقط",
-    "statusNoLimit": "نشط"
+    "statusNoLimit": "نشط",
+    "subscribe": "اشترك",
+    "manage": "إدارة الفوترة",
+    "cardHint": "ادفع بالبطاقة. يمكنك الإلغاء في أي وقت."
   }
 }

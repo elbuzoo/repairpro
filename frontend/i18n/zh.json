@@ -468,6 +468,9 @@
     "statusTrial": "免费试用至 {{date}}",
     "statusActive": "已付费至 {{date}}",
     "statusLapsed": "已结束，只读",
-    "statusNoLimit": "有效"
+    "statusNoLimit": "有效",
+    "subscribe": "订阅",
+    "manage": "管理账单",
+    "cardHint": "使用银行卡支付，可随时取消。"
   }
 }

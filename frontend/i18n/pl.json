@@ -468,6 +468,9 @@
     "statusTrial": "Okres próbny do {{date}}",
     "statusActive": "Opłacono do {{date}}",
     "statusLapsed": "Zakończona, tylko odczyt",
-    "statusNoLimit": "Aktywna"
+    "statusNoLimit": "Aktywna",
+    "subscribe": "Subskrybuj",
+    "manage": "Zarządzaj płatnościami",
+    "cardHint": "Płatność kartą. Anulujesz w dowolnej chwili."
   }
 }

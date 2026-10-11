@@ -78,6 +78,14 @@ describe('A new company', () => {
     assert.deepEqual(s.plan, { monthlyPrice: 49, currency: 'USD', trialDays: 30 });
   });
 
+  it('is not offered card payments when no payment provider is configured', async () => {
+    const s = await status(a);
+    assert.equal(s.cardPayments, false);
+    assert.equal(s.hasCardSubscription, false);
+    assert.equal((await api('POST', '/api/subscription/checkout', { token: a.token })).status, 503);
+    assert.equal((await api('POST', '/api/subscription/portal', { token: a.token })).status, 503);
+  });
+
   it('cannot be read without signing in', async () => {
     assert.equal((await api('GET', '/api/subscription')).status, 401);
   });

@@ -278,9 +278,29 @@ export async function render(container) {
       </div>
       <div class="card-body">
         <div class="list-row"><span>${escapeHtml(t('billing.plan', { price }))}</span><span class="badge ${badge}">${escapeHtml(statusLine)}</span></div>
-        ${sub.contactEmail ? `<p class="td-sub" style="margin-top:8px;">${escapeHtml(t('billing.contact', { email: sub.contactEmail }))}</p>` : ''}
+        ${sub.cardPayments ? `
+          <div class="form-actions" style="margin-top:12px;align-items:center;">
+            <span class="td-sub" style="margin-inline-end:auto;">${escapeHtml(t('billing.cardHint'))}</span>
+            ${sub.hasCardSubscription ? `<button class="btn btn-secondary" id="billing-portal-btn">${t('billing.manage')}</button>` : ''}
+            ${!sub.hasCardSubscription || sub.status === 'lapsed' ? `<button class="btn btn-primary" id="billing-subscribe-btn">${t('billing.subscribe')}</button>` : ''}
+          </div>`
+        : sub.contactEmail ? `<p class="td-sub" style="margin-top:8px;">${escapeHtml(t('billing.contact', { email: sub.contactEmail }))}</p>` : ''}
       </div>`;
     card.hidden = false;
+
+    // Both buttons hand over to the payment provider's own pages; card details never pass through this app.
+    const goTo = (endpoint) => async (e) => {
+      e.target.disabled = true;
+      try {
+        const { url } = await api(endpoint, { method: 'POST' });
+        window.location.assign(url);
+      } catch (err) {
+        toast(err.message, 'error');
+        e.target.disabled = false;
+      }
+    };
+    card.querySelector('#billing-subscribe-btn')?.addEventListener('click', goTo('/subscription/checkout'));
+    card.querySelector('#billing-portal-btn')?.addEventListener('click', goTo('/subscription/portal'));
   }
 
   async function loadTeam() {

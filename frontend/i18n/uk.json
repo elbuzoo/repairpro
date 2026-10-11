@@ -468,6 +468,9 @@
     "statusTrial": "Пробний період до {{date}}",
     "statusActive": "Оплачено до {{date}}",
     "statusLapsed": "Завершена, лише читання",
-    "statusNoLimit": "Активна"
+    "statusNoLimit": "Активна",
+    "subscribe": "Оформити підписку",
+    "manage": "Керування оплатою",
+    "cardHint": "Оплата карткою. Скасувати можна будь-коли."
   }
 }

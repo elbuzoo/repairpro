@@ -468,6 +468,9 @@
     "statusTrial": "Kostenlose Testphase bis {{date}}",
     "statusActive": "Bezahlt bis {{date}}",
     "statusLapsed": "Beendet, schreibgeschützt",
-    "statusNoLimit": "Aktiv"
+    "statusNoLimit": "Aktiv",
+    "subscribe": "Abonnieren",
+    "manage": "Abrechnung verwalten",
+    "cardHint": "Zahlung per Karte. Jederzeit kündbar."
   }
 }

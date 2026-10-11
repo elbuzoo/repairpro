@@ -40,6 +40,18 @@ Settings card, pricing page; suite #22) and fixed a date-display bug (all
 calendar dates showed one day early west of Greenwich). 290/290, lint clean,
 live-verified. Details in CLAUDE.md. All twelve items from the list are done
 except testing in other browsers, which this machine cannot do.
+Then the user asked for a payment gateway. Their business is in the
+Dominican Republic with no RNC yet: Stripe is not available there and Azul
+needs a merchant affiliation, so Lemon Squeezy was built (hosted checkout,
+signed webhook, customer portal; suite #23; 310/310). It has never run against the real service; the user must create the
+Lemon Squeezy account, product and webhook (README "Card payments"), and the
+app must be deployed first because the webhook needs a public address.
+
+The user then chose a navy-and-slate palette (navy sidebar, slate neutrals)
+over the first warm-gray version; applied to the app, dark theme and invoice
+PDF, checked on every screen. Card payments and the palette were committed
+and pushed together at the user's request (see `git log`).
+
 Still open: deployment (domain, `repairpro-db`, Brevo key, plus
 `SUPPORT_EMAIL` in `.do/app.yaml`); terms/privacy need the bracketed
 placeholders filled and a legal review; invoice/tracking/invite emails are

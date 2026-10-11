@@ -598,8 +598,18 @@ async function loadSubscription() {
   }
   if (!message) return;
 
-  if (sub.contactEmail) message += ` ${t('billing.contact', { email: sub.contactEmail })}`;
+  // With card payments on, an admin is pointed at Settings; otherwise at whom to contact.
+  const canPay = sub.cardPayments && currentUser?.role === 'admin';
+  if (!canPay && sub.contactEmail) message += ` ${t('billing.contact', { email: sub.contactEmail })}`;
   banner.textContent = message;
+  if (canPay) {
+    const link = document.createElement('button');
+    link.type = 'button';
+    link.className = 'banner-link';
+    link.textContent = t('billing.subscribe');
+    link.addEventListener('click', () => navigateTo('settings'));
+    banner.append(' ', link);
+  }
   banner.classList.toggle('is-lapsed', sub.status === 'lapsed');
   banner.hidden = false;
 }

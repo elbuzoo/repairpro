@@ -468,6 +468,9 @@
     "statusTrial": "Ücretsiz deneme bitişi: {{date}}",
     "statusActive": "Ödenen dönem bitişi: {{date}}",
     "statusLapsed": "Sona erdi, salt okunur",
-    "statusNoLimit": "Etkin"
+    "statusNoLimit": "Etkin",
+    "subscribe": "Abone ol",
+    "manage": "Faturalandırmayı yönet",
+    "cardHint": "Kartla ödeyin. İstediğiniz zaman iptal edin."
   }
 }

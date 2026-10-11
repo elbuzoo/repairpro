@@ -29,6 +29,9 @@ model Company {
   // Subscription: see services/subscription.js. Both null = no limit (accounts from before billing existed).
   trialEndsAt DateTime? @map("trial_ends_at") @db.Date
   paidThrough DateTime? @map("paid_through") @db.Date
+  // Set by the payment provider's webhook (routes/webhooks.js); null for accounts billed by hand.
+  billingSubscriptionId String? @map("billing_subscription_id") @db.VarChar(64)
+  billingStatus         String? @map("billing_status") @db.VarChar(30)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
 

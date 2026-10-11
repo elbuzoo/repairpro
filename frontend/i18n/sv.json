@@ -468,6 +468,9 @@
     "statusTrial": "Gratis provperiod till {{date}}",
     "statusActive": "Betalt till och med {{date}}",
     "statusLapsed": "Avslutad, skrivskyddad",
-    "statusNoLimit": "Aktiv"
+    "statusNoLimit": "Aktiv",
+    "subscribe": "Prenumerera",
+    "manage": "Hantera betalning",
+    "cardHint": "Betala med kort. Avsluta när du vill."
   }
 }

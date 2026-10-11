@@ -9,11 +9,11 @@
 import PDFDocument from 'pdfkit';
 import { query } from './db.js';
 
-const INK    = '#1D1D1B';
-const TEXT   = '#3A3A37';
-const MUTED  = '#6F6F6A';
-const RULE   = '#C6C6C0';
-const FILL   = '#EDEDE9';
+const INK    = '#151B26';
+const TEXT   = '#333C4A';
+const MUTED  = '#66707F';
+const RULE   = '#C3CAD5';
+const FILL   = '#EBEEF3';
 const NAVY   = '#1F3A68';
 const RED    = '#9E2F27';
 const GREEN  = '#255A3A';
@@ -169,7 +169,7 @@ export function renderInvoicePdf({ inv, items, payments, logo, footerNote }) {
        .text(money(item.unit_price), COL.unit, y + 6, { width: 78, align: 'right' })
        .text(money(item.total), COL.total, y + 6, { width: 80, align: 'right' });
     y += rowHeight;
-    rule(y, '#DEDED9');
+    rule(y, '#DCE1E8');
   }
 
   // ── Totals ──────────────────────────────────────────────────────────────────

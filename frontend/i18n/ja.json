@@ -468,6 +468,9 @@
     "statusTrial": "無料トライアル：{{date}} まで",
     "statusActive": "お支払い済み：{{date}} まで",
     "statusLapsed": "終了（閲覧専用）",
-    "statusNoLimit": "有効"
+    "statusNoLimit": "有効",
+    "subscribe": "契約する",
+    "manage": "お支払いの管理",
+    "cardHint": "カードでお支払い。いつでも解約できます。"
   }
 }
