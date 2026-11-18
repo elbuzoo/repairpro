@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "RepairPro — Beyaz Eşya Tamir Yönetimi"
+    "title": "RepairPro — İşletme Yönetimi"
   },
   "common": {
     "loading": "Yükleniyor…",
@@ -49,7 +49,7 @@
     "exportCsv": "CSV dışa aktar"
   },
   "auth": {
-    "tagline": "Beyaz Eşya Tamir Yönetimi",
+    "tagline": "İşletme Yönetimi",
     "signInTitle": "Hesabınıza giriş yapın",
     "emailAddress": "E-posta adresi",
     "password": "Şifre",

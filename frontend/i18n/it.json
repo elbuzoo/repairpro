@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "RepairPro — Gestione Riparazione Elettrodomestici"
+    "title": "RepairPro — Gestione Aziendale"
   },
   "common": {
     "loading": "Caricamento…",
@@ -49,7 +49,7 @@
     "exportCsv": "Esporta CSV"
   },
   "auth": {
-    "tagline": "Gestione Riparazione Elettrodomestici",
+    "tagline": "Gestione Aziendale",
     "signInTitle": "Accedi al tuo account",
     "emailAddress": "Indirizzo e-mail",
     "password": "Password",

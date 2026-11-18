@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "RepairPro — Manajemen Perbaikan Peralatan"
+    "title": "RepairPro — Manajemen Bisnis"
   },
   "common": {
     "loading": "Memuat…",
@@ -49,7 +49,7 @@
     "exportCsv": "Ekspor CSV"
   },
   "auth": {
-    "tagline": "Manajemen Perbaikan Peralatan",
+    "tagline": "Manajemen Bisnis",
     "signInTitle": "Masuk ke akun Anda",
     "emailAddress": "Alamat email",
     "password": "Kata sandi",

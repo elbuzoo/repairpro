@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "RepairPro — Appliance Repair Management"
+    "title": "RepairPro — Business Management"
   },
   "common": {
     "loading": "Loading…",
@@ -49,7 +49,7 @@
     "exportCsv": "Export CSV"
   },
   "auth": {
-    "tagline": "Appliance Repair Management",
+    "tagline": "Business Management",
     "signInTitle": "Sign in to your account",
     "emailAddress": "Email address",
     "password": "Password",

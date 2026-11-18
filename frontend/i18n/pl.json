@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "RepairPro — Zarządzanie Naprawą AGD"
+    "title": "RepairPro — Zarządzanie Firmą"
   },
   "common": {
     "loading": "Ładowanie…",
@@ -49,7 +49,7 @@
     "exportCsv": "Eksportuj CSV"
   },
   "auth": {
-    "tagline": "Zarządzanie Naprawą AGD",
+    "tagline": "Zarządzanie Firmą",
     "signInTitle": "Zaloguj się do swojego konta",
     "emailAddress": "Adres e-mail",
     "password": "Hasło",

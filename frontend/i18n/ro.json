@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "RepairPro — Gestionarea reparațiilor de electrocasnice"
+    "title": "RepairPro — Management de Afaceri"
   },
   "common": {
     "loading": "Se încarcă…",
@@ -49,7 +49,7 @@
     "exportCsv": "Exportă CSV"
   },
   "auth": {
-    "tagline": "Gestionarea reparațiilor de electrocasnice",
+    "tagline": "Management de Afaceri",
     "signInTitle": "Conectează-te la contul tău",
     "emailAddress": "Adresă de email",
     "password": "Parolă",

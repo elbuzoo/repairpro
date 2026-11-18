@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "RepairPro — إدارة إصلاح الأجهزة"
+    "title": "RepairPro — إدارة الأعمال"
   },
   "common": {
     "loading": "جارٍ التحميل…",
@@ -49,7 +49,7 @@
     "exportCsv": "تصدير CSV"
   },
   "auth": {
-    "tagline": "إدارة إصلاح الأجهزة",
+    "tagline": "إدارة الأعمال",
     "signInTitle": "تسجيل الدخول إلى حسابك",
     "emailAddress": "البريد الإلكتروني",
     "password": "كلمة المرور",

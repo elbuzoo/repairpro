@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "RepairPro — 家电维修管理"
+    "title": "RepairPro — 企业管理"
   },
   "common": {
     "loading": "加载中…",
@@ -49,7 +49,7 @@
     "exportCsv": "导出 CSV"
   },
   "auth": {
-    "tagline": "家电维修管理",
+    "tagline": "企业管理",
     "signInTitle": "登录您的账户",
     "emailAddress": "电子邮箱",
     "password": "密码",

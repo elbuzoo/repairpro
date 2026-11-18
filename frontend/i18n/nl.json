@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "RepairPro — Beheer van Apparatuurreparatie"
+    "title": "RepairPro — Bedrijfsbeheer"
   },
   "common": {
     "loading": "Laden…",
@@ -49,7 +49,7 @@
     "exportCsv": "CSV exporteren"
   },
   "auth": {
-    "tagline": "Beheer van Apparatuurreparatie",
+    "tagline": "Bedrijfsbeheer",
     "signInTitle": "Log in op uw account",
     "emailAddress": "E-mailadres",
     "password": "Wachtwoord",

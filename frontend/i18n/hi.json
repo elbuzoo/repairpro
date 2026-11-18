@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "RepairPro — उपकरण मरम्मत प्रबंधन"
+    "title": "RepairPro — व्यवसाय प्रबंधन"
   },
   "common": {
     "loading": "लोड हो रहा है…",
@@ -49,7 +49,7 @@
     "exportCsv": "CSV निर्यात करें"
   },
   "auth": {
-    "tagline": "उपकरण मरम्मत प्रबंधन",
+    "tagline": "व्यवसाय प्रबंधन",
     "signInTitle": "अपने खाते में साइन इन करें",
     "emailAddress": "ईमेल पता",
     "password": "पासवर्ड",

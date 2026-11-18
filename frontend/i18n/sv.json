@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "RepairPro — Hantering av apparatreparationer"
+    "title": "RepairPro — Företagshantering"
   },
   "common": {
     "loading": "Laddar…",
@@ -49,7 +49,7 @@
     "exportCsv": "Exportera CSV"
   },
   "auth": {
-    "tagline": "Hantering av apparatreparationer",
+    "tagline": "Företagshantering",
     "signInTitle": "Logga in på ditt konto",
     "emailAddress": "E-postadress",
     "password": "Lösenord",

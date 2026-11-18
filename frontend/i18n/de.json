@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "RepairPro — Verwaltung für Haushaltsgeräte-Reparaturen"
+    "title": "RepairPro — Unternehmensverwaltung"
   },
   "common": {
     "loading": "Wird geladen…",
@@ -49,7 +49,7 @@
     "exportCsv": "CSV exportieren"
   },
   "auth": {
-    "tagline": "Verwaltung für Haushaltsgeräte-Reparaturen",
+    "tagline": "Unternehmensverwaltung",
     "signInTitle": "Bei Ihrem Konto anmelden",
     "emailAddress": "E-Mail-Adresse",
     "password": "Passwort",

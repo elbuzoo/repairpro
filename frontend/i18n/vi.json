@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "RepairPro — Quản Lý Sửa Chữa Thiết Bị Gia Dụng"
+    "title": "RepairPro — Quản lý Doanh nghiệp"
   },
   "common": {
     "loading": "Đang tải…",
@@ -49,7 +49,7 @@
     "exportCsv": "Xuất CSV"
   },
   "auth": {
-    "tagline": "Quản Lý Sửa Chữa Thiết Bị Gia Dụng",
+    "tagline": "Quản lý Doanh nghiệp",
     "signInTitle": "Đăng nhập vào tài khoản của bạn",
     "emailAddress": "Địa chỉ email",
     "password": "Mật khẩu",
