@@ -46,13 +46,13 @@ router.get('/dashboard', requirePermission('reports', 'r'), async (req, res, nex
       `SELECT DATE_FORMAT(issue_date,'%b') AS month, MONTH(issue_date) AS month_num,
               COALESCE(SUM(amount_paid),0) AS revenue
        FROM invoices WHERE company_id=? AND YEAR(issue_date)=YEAR(NOW())
-       GROUP BY MONTH(issue_date) ORDER BY month_num`,
+       GROUP BY MONTH(issue_date), DATE_FORMAT(issue_date,'%b') ORDER BY month_num`,
       [cid]
     );
     const [statusBreakdown] = await query(
       `SELECT rs.display_name AS status, rs.color, COUNT(*) AS count
        FROM work_orders wo JOIN repair_statuses rs ON rs.id=wo.status_id
-       WHERE wo.company_id=? GROUP BY wo.status_id`,
+       WHERE wo.company_id=? GROUP BY rs.id, rs.display_name, rs.color`,
       [cid]
     );
 
@@ -100,7 +100,7 @@ router.get('/sales', requirePermission('reports', 'r'), async (req, res, next) =
               SUM(total) AS gross, SUM(amount_paid) AS collected,
               SUM(amount_due) AS outstanding
        FROM invoices WHERE company_id=? AND YEAR(issue_date)=? AND status != 'void'
-       GROUP BY MONTH(issue_date) ORDER BY month_num`,
+       GROUP BY MONTH(issue_date), DATE_FORMAT(issue_date,'%b') ORDER BY month_num`,
       [req.user.company_id, year]
     );
     res.json({ data: rows });

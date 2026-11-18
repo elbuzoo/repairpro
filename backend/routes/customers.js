@@ -19,7 +19,11 @@ router.use(authenticate);
 router.get('/', requirePermission('customers', 'r'), async (req, res, next) => {
   try {
     const { search, page = 1, limit = 25 } = req.query;
-    const offset = (Number(page) - 1) * Number(limit);
+    // LIMIT/OFFSET are interpolated rather than bound: mysql2 cannot send them
+    // over MySQL 8's binary protocol (Incorrect arguments to
+    // mysqld_stmt_execute). Both are coerced to integers, so this is safe.
+    const lim = Math.min(Math.max(parseInt(limit, 10) || 25, 1), 100);
+    const off = Math.max((parseInt(page, 10) || 1) - 1, 0) * lim;
 
     let sql = `
       SELECT c.id, c.first_name, c.last_name, c.email, c.phone,
@@ -39,8 +43,7 @@ router.get('/', requirePermission('customers', 'r'), async (req, res, next) => {
       params.push(s, s, s, s);
     }
 
-    sql += ` GROUP BY c.id ORDER BY c.last_name, c.first_name LIMIT ? OFFSET ?`;
-    params.push(Number(limit), offset);
+    sql += ` GROUP BY c.id ORDER BY c.last_name, c.first_name LIMIT ${lim} OFFSET ${off}`;
 
     const [rows] = await query(sql, params);
 

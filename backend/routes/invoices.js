@@ -16,7 +16,11 @@ router.use(authenticate);
 router.get('/', requirePermission('invoices', 'r'), async (req, res, next) => {
   try {
     const { status, page = 1, limit = 25, search } = req.query;
-    const offset = (Number(page) - 1) * Number(limit);
+    // LIMIT/OFFSET are interpolated rather than bound: mysql2 cannot send them
+    // over MySQL 8's binary protocol (Incorrect arguments to
+    // mysqld_stmt_execute). Both are coerced to integers, so this is safe.
+    const lim = Math.min(Math.max(parseInt(limit, 10) || 25, 1), 100);
+    const off = Math.max((parseInt(page, 10) || 1) - 1, 0) * lim;
     const params = [req.user.company_id];
     let where = 'inv.company_id = ?';
 
@@ -41,8 +45,8 @@ router.get('/', requirePermission('invoices', 'r'), async (req, res, next) => {
        JOIN customers c ON c.id = inv.customer_id
        LEFT JOIN work_orders wo ON wo.id = inv.work_order_id
        WHERE ${where}
-       ORDER BY inv.issue_date DESC LIMIT ? OFFSET ?`,
-      [...params, Number(limit), offset]
+       ORDER BY inv.issue_date DESC LIMIT ${lim} OFFSET ${off}`,
+      params
     );
 
     res.json({ data: rows });
