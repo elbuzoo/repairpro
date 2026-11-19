@@ -7,7 +7,14 @@ export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
 
   async function loadAndRender() {
-    const { data: techs } = await api('/technicians').catch(() => ({ data: [] }));
+    // A failed load must not look like "no technicians yet".
+    let techs;
+    try {
+      ({ data: techs } = await api('/technicians'));
+    } catch (err) {
+      container.innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
+      return;
+    }
 
     container.innerHTML = `
       <div class="toolbar">

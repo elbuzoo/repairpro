@@ -6,7 +6,14 @@ import { api, formatCurrency, formatDate, paymentMethodLabel, escapeHtml, icon, 
 export async function render(container) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
 
-  const { data: payments } = await api('/payments?limit=100').catch(() => ({ data: [] }));
+  // A failed load must not look like "no payments yet".
+  let payments;
+  try {
+    ({ data: payments } = await api('/payments?limit=100'));
+  } catch (err) {
+    container.innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
+    return;
+  }
   const total = payments.reduce((s, p) => s + Number(p.amount), 0);
 
   container.innerHTML = `

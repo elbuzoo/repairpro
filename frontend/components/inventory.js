@@ -12,7 +12,14 @@ export async function render(container, params = {}) {
     if (search)  params.append('search', search);
     if (lowStock) params.append('low_stock', 'true');
 
-    const { data: items } = await api(`/inventory?${params}`).catch(() => ({ data: [] }));
+    // A failed load must not look like an empty inventory.
+    let items;
+    try {
+      ({ data: items } = await api(`/inventory?${params}`));
+    } catch (err) {
+      container.innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
+      return;
+    }
     const lowCount = items.filter(i => i.quantity_on_hand <= i.reorder_level).length;
     const restoreFocus = holdInputFocus('inv-search');
 
