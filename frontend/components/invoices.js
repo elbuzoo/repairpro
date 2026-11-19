@@ -159,9 +159,16 @@ export async function render(container, params = {}) {
 
       const body = document.getElementById('modal-body');
 
-      function renderItems() {
+      function totalsHtml() {
         const sub = lineItems.reduce((s,i) => s + (i.quantity * i.unit_price), 0);
         const tax = sub * 0.08;
+        return `
+            <div class="inv-total-row" style="width:240px;"><span>${t('common.subtotal')}</span><span class="td-mono">${formatCurrency(sub)}</span></div>
+            <div class="inv-total-row" style="width:240px;"><span>${t('common.tax')} (8%)</span><span class="td-mono">${formatCurrency(tax)}</span></div>
+            <div class="inv-total-row grand" style="width:240px;"><span>${t('common.total')}</span><span class="td-mono">${formatCurrency(sub + tax)}</span></div>`;
+      }
+
+      function renderItems() {
         body.querySelector('#inv-items-body').innerHTML = lineItems.map((item, idx) => `
           <div class="${rowClass}">
             ${products.length ? `
@@ -182,14 +189,23 @@ export async function render(container, params = {}) {
           </div>
         `).join('') + `
           <hr class="divider" style="margin:12px 0;">
-          <div style="display:flex;justify-content:flex-end;flex-direction:column;align-items:flex-end;gap:4px;">
-            <div class="inv-total-row" style="width:240px;"><span>${t('common.subtotal')}</span><span class="td-mono">${formatCurrency(sub)}</span></div>
-            <div class="inv-total-row" style="width:240px;"><span>${t('common.tax')} (8%)</span><span class="td-mono">${formatCurrency(tax)}</span></div>
-            <div class="inv-total-row grand" style="width:240px;"><span>${t('common.total')}</span><span class="td-mono">${formatCurrency(sub + tax)}</span></div>
-          </div>`;
+          <div id="inv-totals" style="display:flex;justify-content:flex-end;flex-direction:column;align-items:flex-end;gap:4px;">${totalsHtml()}</div>`;
 
-        body.querySelectorAll('[data-field]').forEach(el => {
+        // Typing only updates the totals: rebuilding the rows on every
+        // keystroke replaced the focused input, so only the first character
+        // of anything typed survived. The rows are rebuilt when a select
+        // changes, since a product choice rewrites the whole line.
+        body.querySelectorAll('input[data-field]').forEach(el => {
           el.addEventListener('input', (e) => {
+            const item = lineItems[parseInt(e.target.dataset.idx)];
+            const field = e.target.dataset.field;
+            item[field] = field === 'quantity' || field === 'unit_price' ? parseFloat(e.target.value) || 0 : e.target.value;
+            body.querySelector('#inv-totals').innerHTML = totalsHtml();
+          });
+        });
+
+        body.querySelectorAll('select[data-field]').forEach(el => {
+          el.addEventListener('change', (e) => {
             const idx = parseInt(e.target.dataset.idx);
             const field = e.target.dataset.field;
             const item = lineItems[idx];
@@ -205,7 +221,7 @@ export async function render(container, params = {}) {
                 item.quantity = Math.max(1, Math.round(item.quantity) || 1);
               }
             } else {
-              item[field] = field === 'quantity' || field === 'unit_price' ? parseFloat(e.target.value) || 0 : e.target.value;
+              item[field] = e.target.value;
             }
             renderItems();
           });
