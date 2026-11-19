@@ -346,7 +346,17 @@
     "emailBtn": "Email to Customer",
     "emailedToast": "Invoice emailed to {{email}}.",
     "noCustomerEmail": "No email address on file",
-    "documentTitle": "Invoice"
+    "documentTitle": "Invoice",
+    "productLabel": "Product",
+    "noProduct": "No product",
+    "inStock": "{{count}} in stock",
+    "wholeQuantityToast": "Lines linked to a product need a whole quantity of at least 1.",
+    "stockNegativeToast": "{{name}}: stock is now {{count}}, below zero.",
+    "stockLowToast": "{{name}}: stock is low ({{count}} left, minimum {{min}}).",
+    "voidBtn": "Void",
+    "voidConfirm": "Void invoice {{number}}? Any stock it used goes back to inventory. This cannot be undone.",
+    "voidedToast": "Invoice voided.",
+    "voidedRestockedToast": "Invoice voided. {{count}} units returned to stock."
   },
   "payments": {
     "countOne": "{{count}} payment",

@@ -346,7 +346,17 @@
     "emailBtn": "Надіслати клієнту поштою",
     "emailedToast": "Рахунок надіслано на {{email}}.",
     "noCustomerEmail": "Електронну адресу не вказано",
-    "documentTitle": "Рахунок"
+    "documentTitle": "Рахунок",
+    "productLabel": "Товар",
+    "noProduct": "Без товару",
+    "inStock": "{{count}} на складі",
+    "wholeQuantityToast": "Для рядків, пов’язаних із товаром, потрібна ціла кількість не менше 1.",
+    "stockNegativeToast": "{{name}}: залишок тепер {{count}}, нижче нуля.",
+    "stockLowToast": "{{name}}: низький залишок (залишилось {{count}}, мінімум {{min}}).",
+    "voidBtn": "Анулювати",
+    "voidConfirm": "Анулювати рахунок {{number}}? Списаний товар повернеться на склад. Цю дію не можна скасувати.",
+    "voidedToast": "Рахунок анульовано.",
+    "voidedRestockedToast": "Рахунок анульовано. На склад повернено одиниць: {{count}}."
   },
   "payments": {
     "countOne": "{{count}} платіж",

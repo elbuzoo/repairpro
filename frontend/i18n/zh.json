@@ -346,7 +346,17 @@
     "emailBtn": "发送邮件给客户",
     "emailedToast": "发票已发送至 {{email}}。",
     "noCustomerEmail": "未登记电子邮箱",
-    "documentTitle": "发票"
+    "documentTitle": "发票",
+    "productLabel": "产品",
+    "noProduct": "无产品",
+    "inStock": "库存 {{count}}",
+    "wholeQuantityToast": "关联产品的行需要至少为 1 的整数数量。",
+    "stockNegativeToast": "{{name}}：库存现为 {{count}}，低于零。",
+    "stockLowToast": "{{name}}：库存不足（剩余 {{count}}，最低 {{min}}）。",
+    "voidBtn": "作废",
+    "voidConfirm": "作废发票 {{number}}？已用库存将退回库存。此操作无法撤销。",
+    "voidedToast": "发票已作废。",
+    "voidedRestockedToast": "发票已作废。已退回 {{count}} 件库存。"
   },
   "payments": {
     "countOne": "{{count}} 笔付款",

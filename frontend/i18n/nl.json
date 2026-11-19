@@ -346,7 +346,17 @@
     "emailBtn": "Naar klant e-mailen",
     "emailedToast": "Factuur verzonden naar {{email}}.",
     "noCustomerEmail": "Geen e-mailadres bekend",
-    "documentTitle": "Factuur"
+    "documentTitle": "Factuur",
+    "productLabel": "Product",
+    "noProduct": "Geen product",
+    "inStock": "{{count}} op voorraad",
+    "wholeQuantityToast": "Regels die aan een product gekoppeld zijn, hebben een hele hoeveelheid van minstens 1 nodig.",
+    "stockNegativeToast": "{{name}}: voorraad is nu {{count}}, onder nul.",
+    "stockLowToast": "{{name}}: voorraad laag ({{count}} over, minimum {{min}}).",
+    "voidBtn": "Vervallen verklaren",
+    "voidConfirm": "Factuur {{number}} vervallen verklaren? De gebruikte voorraad gaat terug naar de inventaris. Dit kan niet ongedaan worden gemaakt.",
+    "voidedToast": "Factuur vervallen verklaard.",
+    "voidedRestockedToast": "Factuur vervallen verklaard. {{count}} stuks terug op voorraad."
   },
   "payments": {
     "countOne": "{{count}} betaling",

@@ -346,7 +346,17 @@
     "emailBtn": "顧客にメール送信",
     "emailedToast": "請求書を {{email}} に送信しました。",
     "noCustomerEmail": "メールアドレス未登録",
-    "documentTitle": "請求書"
+    "documentTitle": "請求書",
+    "productLabel": "商品",
+    "noProduct": "商品なし",
+    "inStock": "在庫 {{count}}",
+    "wholeQuantityToast": "商品に紐付けた行には 1 以上の整数の数量が必要です。",
+    "stockNegativeToast": "{{name}}：在庫が {{count}} になり、ゼロを下回りました。",
+    "stockLowToast": "{{name}}：在庫が少なくなっています（残り {{count}}、最低 {{min}}）。",
+    "voidBtn": "無効にする",
+    "voidConfirm": "請求書 {{number}} を無効にしますか？使用した在庫は戻されます。元に戻すことはできません。",
+    "voidedToast": "請求書を無効にしました。",
+    "voidedRestockedToast": "請求書を無効にしました。{{count}} 個を在庫に戻しました。"
   },
   "payments": {
     "countOne": "{{count}} 件の支払い",

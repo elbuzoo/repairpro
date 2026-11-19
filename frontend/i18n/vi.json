@@ -346,7 +346,17 @@
     "emailBtn": "Gửi email cho khách hàng",
     "emailedToast": "Đã gửi hóa đơn đến {{email}}.",
     "noCustomerEmail": "Chưa có địa chỉ email",
-    "documentTitle": "Hóa đơn"
+    "documentTitle": "Hóa đơn",
+    "productLabel": "Sản phẩm",
+    "noProduct": "Không có sản phẩm",
+    "inStock": "Còn {{count}}",
+    "wholeQuantityToast": "Dòng liên kết với sản phẩm cần số lượng nguyên ít nhất là 1.",
+    "stockNegativeToast": "{{name}}: tồn kho hiện là {{count}}, dưới 0.",
+    "stockLowToast": "{{name}}: tồn kho thấp (còn {{count}}, tối thiểu {{min}}).",
+    "voidBtn": "Hủy",
+    "voidConfirm": "Hủy hóa đơn {{number}}? Hàng đã dùng sẽ được trả lại kho. Không thể hoàn tác.",
+    "voidedToast": "Đã hủy hóa đơn.",
+    "voidedRestockedToast": "Đã hủy hóa đơn. Đã trả {{count}} đơn vị về kho."
   },
   "payments": {
     "countOne": "{{count}} khoản thanh toán",

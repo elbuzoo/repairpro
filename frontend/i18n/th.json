@@ -346,7 +346,17 @@
     "emailBtn": "ส่งอีเมลถึงลูกค้า",
     "emailedToast": "ส่งใบแจ้งหนี้ไปที่ {{email}} แล้ว",
     "noCustomerEmail": "ไม่มีที่อยู่อีเมล",
-    "documentTitle": "ใบแจ้งหนี้"
+    "documentTitle": "ใบแจ้งหนี้",
+    "productLabel": "สินค้า",
+    "noProduct": "ไม่มีสินค้า",
+    "inStock": "คงเหลือ {{count}}",
+    "wholeQuantityToast": "รายการที่ผูกกับสินค้าต้องมีจำนวนเต็มอย่างน้อย 1",
+    "stockNegativeToast": "{{name}}: สต็อกเหลือ {{count}} ต่ำกว่าศูนย์",
+    "stockLowToast": "{{name}}: สต็อกต่ำ (เหลือ {{count}} ขั้นต่ำ {{min}})",
+    "voidBtn": "ยกเลิก",
+    "voidConfirm": "ยกเลิกใบแจ้งหนี้ {{number}} หรือไม่? สต็อกที่ใช้ไปจะคืนเข้าคลัง ไม่สามารถย้อนกลับได้",
+    "voidedToast": "ยกเลิกใบแจ้งหนี้แล้ว",
+    "voidedRestockedToast": "ยกเลิกใบแจ้งหนี้แล้ว คืนสต็อก {{count}} หน่วย"
   },
   "payments": {
     "countOne": "{{count}} รายการชำระเงิน",

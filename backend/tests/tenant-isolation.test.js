@@ -311,9 +311,11 @@ describe('Invoices', () => {
     const get = await api('GET', `/api/invoices/${inv.id}`, { token: B.token });
     assert.equal(get.status, 404);
 
+    // 'sent', not 'void': 'void' is now refused (400) for everyone before any
+    // lookup, since voiding only happens through DELETE (it returns stock).
     const patch = await api('PATCH', `/api/invoices/${inv.id}/status`, {
       token: B.token,
-      body: { status: 'void' }
+      body: { status: 'sent' }
     });
     assert.equal(patch.status, 404);
 

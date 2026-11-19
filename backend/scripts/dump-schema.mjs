@@ -25,10 +25,10 @@ lines.push(`-- Regenerated ${new Date().toISOString().slice(0, 10)} via a live S
 lines.push('-- of the actual running dev database, to replace a schema.sql that had');
 lines.push('-- drifted out of sync with reality (missing the PHASE 4 vertical-config');
 lines.push('-- columns/tables, per-company appliance_categories/repair_statuses, the');
-lines.push('-- i18n Company.language column, etc.). schema.prisma remains the source');
-lines.push("-- of truth for *changing* the schema (via `npx prisma db push`); this file");
-lines.push('-- is a DDL backup/reference, not something edited by hand going forward --');
-lines.push('-- regenerate it the same way after a schema change lands.');
+lines.push('-- i18n Company.language column, etc.). Schema changes are hand-written');
+lines.push('-- ALTER TABLE files in database/migrations/ (`npx prisma db push` fails on');
+lines.push('-- MySQL 8 because of the JSON column defaults), mirrored in schema.prisma;');
+lines.push('-- this file is not edited by hand -- regenerate it after applying one.');
 lines.push('--');
 lines.push('-- Seed data is NOT included here -- it lives in backend/prisma/seed.js');
 lines.push('-- (run `node prisma/seed.js` after creating the schema, or sign up a real');

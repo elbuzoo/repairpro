@@ -346,7 +346,17 @@
     "emailBtn": "ग्राहक को ईमेल करें",
     "emailedToast": "इनवॉइस {{email}} पर भेज दिया गया।",
     "noCustomerEmail": "कोई ईमेल पता दर्ज नहीं",
-    "documentTitle": "इनवॉइस"
+    "documentTitle": "इनवॉइस",
+    "productLabel": "उत्पाद",
+    "noProduct": "कोई उत्पाद नहीं",
+    "inStock": "{{count}} स्टॉक में",
+    "wholeQuantityToast": "किसी उत्पाद से जुड़ी पंक्तियों में कम से कम 1 की पूर्ण संख्या होनी चाहिए।",
+    "stockNegativeToast": "{{name}}: स्टॉक अब {{count}} है, शून्य से नीचे।",
+    "stockLowToast": "{{name}}: स्टॉक कम है ({{count}} बचे, न्यूनतम {{min}})।",
+    "voidBtn": "रद्द करें",
+    "voidConfirm": "चालान {{number}} रद्द करें? इस्तेमाल किया गया स्टॉक इन्वेंटरी में वापस जाएगा। इसे पूर्ववत नहीं किया जा सकता।",
+    "voidedToast": "चालान रद्द किया गया।",
+    "voidedRestockedToast": "चालान रद्द किया गया। {{count}} इकाइयाँ स्टॉक में लौटाई गईं।"
   },
   "payments": {
     "countOne": "{{count}} भुगतान",

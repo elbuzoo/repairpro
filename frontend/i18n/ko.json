@@ -346,7 +346,17 @@
     "emailBtn": "고객에게 이메일 보내기",
     "emailedToast": "청구서를 {{email}}(으)로 보냈습니다.",
     "noCustomerEmail": "등록된 이메일 주소 없음",
-    "documentTitle": "청구서"
+    "documentTitle": "청구서",
+    "productLabel": "제품",
+    "noProduct": "제품 없음",
+    "inStock": "재고 {{count}}",
+    "wholeQuantityToast": "제품에 연결된 항목은 1 이상의 정수 수량이 필요합니다.",
+    "stockNegativeToast": "{{name}}: 재고가 {{count}}(으)로 0 미만입니다.",
+    "stockLowToast": "{{name}}: 재고 부족 ({{count}}개 남음, 최소 {{min}}).",
+    "voidBtn": "무효화",
+    "voidConfirm": "청구서 {{number}}을(를) 무효화할까요? 사용한 재고는 다시 입고됩니다. 되돌릴 수 없습니다.",
+    "voidedToast": "청구서가 무효화되었습니다.",
+    "voidedRestockedToast": "청구서가 무효화되었습니다. {{count}}개가 재고로 반환되었습니다."
   },
   "payments": {
     "countOne": "결제 {{count}}건",

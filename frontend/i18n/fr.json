@@ -346,7 +346,17 @@
     "emailBtn": "Envoyer au client par e-mail",
     "emailedToast": "Facture envoyée à {{email}}.",
     "noCustomerEmail": "Aucune adresse e-mail enregistrée",
-    "documentTitle": "Facture"
+    "documentTitle": "Facture",
+    "productLabel": "Produit",
+    "noProduct": "Aucun produit",
+    "inStock": "{{count}} en stock",
+    "wholeQuantityToast": "Les lignes liées à un produit exigent une quantité entière d’au moins 1.",
+    "stockNegativeToast": "{{name}} : le stock est maintenant de {{count}}, sous zéro.",
+    "stockLowToast": "{{name}} : stock faible ({{count}} restants, minimum {{min}}).",
+    "voidBtn": "Annuler",
+    "voidConfirm": "Annuler la facture {{number}} ? Le stock utilisé retourne à l’inventaire. Cette action est irréversible.",
+    "voidedToast": "Facture annulée.",
+    "voidedRestockedToast": "Facture annulée. {{count}} unités remises en stock."
   },
   "payments": {
     "countOne": "{{count}} paiement",

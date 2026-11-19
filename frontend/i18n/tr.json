@@ -346,7 +346,17 @@
     "emailBtn": "Müşteriye e-posta gönder",
     "emailedToast": "Fatura {{email}} adresine gönderildi.",
     "noCustomerEmail": "Kayıtlı e-posta adresi yok",
-    "documentTitle": "Fatura"
+    "documentTitle": "Fatura",
+    "productLabel": "Ürün",
+    "noProduct": "Ürün yok",
+    "inStock": "Stokta {{count}}",
+    "wholeQuantityToast": "Bir ürüne bağlı satırlar en az 1 olan tam sayı miktar gerektirir.",
+    "stockNegativeToast": "{{name}}: stok artık {{count}}, sıfırın altında.",
+    "stockLowToast": "{{name}}: stok düşük ({{count}} kaldı, minimum {{min}}).",
+    "voidBtn": "İptal et",
+    "voidConfirm": "{{number}} numaralı fatura iptal edilsin mi? Kullanılan stok envantere geri döner. Bu işlem geri alınamaz.",
+    "voidedToast": "Fatura iptal edildi.",
+    "voidedRestockedToast": "Fatura iptal edildi. {{count}} birim stoğa geri döndü."
   },
   "payments": {
     "countOne": "{{count}} ödeme",

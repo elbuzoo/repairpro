@@ -346,7 +346,17 @@
     "emailBtn": "Invia per email al cliente",
     "emailedToast": "Fattura inviata a {{email}}.",
     "noCustomerEmail": "Nessun indirizzo email registrato",
-    "documentTitle": "Fattura"
+    "documentTitle": "Fattura",
+    "productLabel": "Prodotto",
+    "noProduct": "Nessun prodotto",
+    "inStock": "{{count}} in magazzino",
+    "wholeQuantityToast": "Le righe collegate a un prodotto richiedono una quantità intera di almeno 1.",
+    "stockNegativeToast": "{{name}}: giacenza ora {{count}}, sotto zero.",
+    "stockLowToast": "{{name}}: giacenza bassa ({{count}} rimasti, minimo {{min}}).",
+    "voidBtn": "Annulla",
+    "voidConfirm": "Annullare la fattura {{number}}? La merce utilizzata torna in magazzino. L’operazione è irreversibile.",
+    "voidedToast": "Fattura annullata.",
+    "voidedRestockedToast": "Fattura annullata. {{count}} unità rientrate in magazzino."
   },
   "payments": {
     "countOne": "{{count}} pagamento",

@@ -13,7 +13,12 @@ router.use(authenticate);
 router.get('/', requirePermission('payments', 'r'), async (req, res, next) => {
   try {
     const { page = 1, limit = 25 } = req.query;
-    const offset = (Number(page) - 1) * Number(limit);
+    // LIMIT/OFFSET are interpolated rather than bound: mysql2 cannot send them
+    // over MySQL 8's binary protocol (Incorrect arguments to
+    // mysqld_stmt_execute). Both are coerced to integers, so this is safe.
+    // The cap is high because the CSV export asks for everything at once.
+    const lim = Math.min(Math.max(parseInt(limit, 10) || 25, 1), 100000);
+    const off = Math.max((parseInt(page, 10) || 1) - 1, 0) * lim;
 
     const [rows] = await query(
       `SELECT p.*, inv.invoice_number, inv.total AS invoice_total,
@@ -23,8 +28,8 @@ router.get('/', requirePermission('payments', 'r'), async (req, res, next) => {
        JOIN customers c ON c.id = inv.customer_id
        WHERE p.company_id = ?
        ORDER BY p.payment_date DESC, p.created_at DESC
-       LIMIT ? OFFSET ?`,
-      [req.user.company_id, Number(limit), offset]
+       LIMIT ${lim} OFFSET ${off}`,
+      [req.user.company_id]
     );
     res.json({ data: rows });
   } catch (err) { next(err); }

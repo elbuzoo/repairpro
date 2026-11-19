@@ -346,7 +346,17 @@
     "emailBtn": "Enviar por correo al cliente",
     "emailedToast": "Factura enviada a {{email}}.",
     "noCustomerEmail": "Sin correo electrónico registrado",
-    "documentTitle": "Factura"
+    "documentTitle": "Factura",
+    "productLabel": "Producto",
+    "noProduct": "Sin producto",
+    "inStock": "{{count}} en stock",
+    "wholeQuantityToast": "Las líneas vinculadas a un producto necesitan una cantidad entera de al menos 1.",
+    "stockNegativeToast": "{{name}}: el stock queda en {{count}}, por debajo de cero.",
+    "stockLowToast": "{{name}}: stock bajo (quedan {{count}}, mínimo {{min}}).",
+    "voidBtn": "Anular",
+    "voidConfirm": "¿Anular la factura {{number}}? El stock que usó vuelve al inventario. No se puede deshacer.",
+    "voidedToast": "Factura anulada.",
+    "voidedRestockedToast": "Factura anulada. {{count}} unidades devueltas al stock."
   },
   "payments": {
     "countOne": "{{count}} pago",

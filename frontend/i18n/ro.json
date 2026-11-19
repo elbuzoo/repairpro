@@ -346,7 +346,17 @@
     "emailBtn": "Trimite clientului prin e-mail",
     "emailedToast": "Factura a fost trimisă la {{email}}.",
     "noCustomerEmail": "Nicio adresă de e-mail înregistrată",
-    "documentTitle": "Factură"
+    "documentTitle": "Factură",
+    "productLabel": "Produs",
+    "noProduct": "Fără produs",
+    "inStock": "{{count}} în stoc",
+    "wholeQuantityToast": "Liniile legate de un produs necesită o cantitate întreagă de cel puțin 1.",
+    "stockNegativeToast": "{{name}}: stocul este acum {{count}}, sub zero.",
+    "stockLowToast": "{{name}}: stoc redus (au rămas {{count}}, minim {{min}}).",
+    "voidBtn": "Anulează",
+    "voidConfirm": "Anulați factura {{number}}? Stocul folosit revine în inventar. Acțiunea nu poate fi anulată.",
+    "voidedToast": "Factură anulată.",
+    "voidedRestockedToast": "Factură anulată. {{count}} unități returnate în stoc."
   },
   "payments": {
     "countOne": "{{count}} plată",

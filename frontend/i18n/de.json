@@ -346,7 +346,17 @@
     "emailBtn": "Per E-Mail an Kunden senden",
     "emailedToast": "Rechnung an {{email}} gesendet.",
     "noCustomerEmail": "Keine E-Mail-Adresse hinterlegt",
-    "documentTitle": "Rechnung"
+    "documentTitle": "Rechnung",
+    "productLabel": "Artikel",
+    "noProduct": "Kein Artikel",
+    "inStock": "{{count}} auf Lager",
+    "wholeQuantityToast": "Mit einem Artikel verknüpfte Positionen brauchen eine ganze Menge von mindestens 1.",
+    "stockNegativeToast": "{{name}}: Bestand jetzt {{count}}, unter null.",
+    "stockLowToast": "{{name}}: Bestand niedrig ({{count}} übrig, Minimum {{min}}).",
+    "voidBtn": "Stornieren",
+    "voidConfirm": "Rechnung {{number}} stornieren? Der verbrauchte Bestand wird zurückgebucht. Dies kann nicht rückgängig gemacht werden.",
+    "voidedToast": "Rechnung storniert.",
+    "voidedRestockedToast": "Rechnung storniert. {{count}} Einheiten zurück auf Lager."
   },
   "payments": {
     "countOne": "{{count}} Zahlung",

@@ -93,7 +93,9 @@ let signupCounter = 0;
  */
 export async function signupCompany(businessType = 'appliance_repair') {
   signupCounter += 1;
-  const email = `tenant-test-${Date.now()}-${signupCounter}@example.com`;
+  // The pid matters: every test file runs in its own process with its own
+  // counter, and two files signing up in the same millisecond collided (409).
+  const email = `tenant-test-${Date.now()}-${process.pid}-${signupCounter}@example.com`;
   const password = 'TestPass123!';
   const { status, data } = await api('POST', '/api/auth/signup', {
     body: {

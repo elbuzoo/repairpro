@@ -346,7 +346,17 @@
     "emailBtn": "Enviar por e-mail ao cliente",
     "emailedToast": "Fatura enviada para {{email}}.",
     "noCustomerEmail": "Nenhum e-mail cadastrado",
-    "documentTitle": "Fatura"
+    "documentTitle": "Fatura",
+    "productLabel": "Produto",
+    "noProduct": "Sem produto",
+    "inStock": "{{count}} em estoque",
+    "wholeQuantityToast": "Linhas vinculadas a um produto precisam de uma quantidade inteira de pelo menos 1.",
+    "stockNegativeToast": "{{name}}: o estoque agora é {{count}}, abaixo de zero.",
+    "stockLowToast": "{{name}}: estoque baixo (restam {{count}}, mínimo {{min}}).",
+    "voidBtn": "Anular",
+    "voidConfirm": "Anular a fatura {{number}}? O estoque utilizado volta ao inventário. Não é possível desfazer.",
+    "voidedToast": "Fatura anulada.",
+    "voidedRestockedToast": "Fatura anulada. {{count}} unidades devolvidas ao estoque."
   },
   "payments": {
     "countOne": "{{count}} pagamento",

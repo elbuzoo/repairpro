@@ -346,7 +346,17 @@
     "emailBtn": "Отправить клиенту по почте",
     "emailedToast": "Счёт отправлен на {{email}}.",
     "noCustomerEmail": "Адрес электронной почты не указан",
-    "documentTitle": "Счёт"
+    "documentTitle": "Счёт",
+    "productLabel": "Товар",
+    "noProduct": "Без товара",
+    "inStock": "{{count}} на складе",
+    "wholeQuantityToast": "Для строк, связанных с товаром, нужно целое количество не меньше 1.",
+    "stockNegativeToast": "{{name}}: остаток теперь {{count}}, ниже нуля.",
+    "stockLowToast": "{{name}}: низкий остаток (осталось {{count}}, минимум {{min}}).",
+    "voidBtn": "Аннулировать",
+    "voidConfirm": "Аннулировать счёт {{number}}? Списанный товар вернётся на склад. Это действие нельзя отменить.",
+    "voidedToast": "Счёт аннулирован.",
+    "voidedRestockedToast": "Счёт аннулирован. На склад возвращено единиц: {{count}}."
   },
   "payments": {
     "countOne": "{{count}} платёж",

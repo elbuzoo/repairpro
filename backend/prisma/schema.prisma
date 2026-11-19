@@ -286,6 +286,7 @@ model InventoryMovement {
   id           Int          @id @default(autoincrement()) @db.UnsignedInt
   inventoryId  Int          @map("inventory_id") @db.UnsignedInt
   workOrderId  Int?         @map("work_order_id") @db.UnsignedInt
+  invoiceId    Int?         @map("invoice_id") @db.UnsignedInt
   userId       Int?         @map("user_id") @db.UnsignedInt
   movementType MovementType @map("movement_type")
   quantity     Int
@@ -295,6 +296,7 @@ model InventoryMovement {
 
   inventory Inventory  @relation(fields: [inventoryId], references: [id])
   workOrder WorkOrder? @relation(fields: [workOrderId], references: [id], onDelete: SetNull)
+  invoice   Invoice?   @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
   user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@map("inventory_movements")
@@ -345,8 +347,9 @@ model Invoice {
   workOrder WorkOrder? @relation(fields: [workOrderId], references: [id], onDelete: SetNull)
   creator   User?      @relation("CreatedBy", fields: [createdBy], references: [id], onDelete: SetNull)
 
-  items    InvoiceItem[]
-  payments Payment[]
+  items              InvoiceItem[]
+  payments           Payment[]
+  inventoryMovements InventoryMovement[]
 
   @@unique([companyId, invoiceNumber], map: "uq_invoices_company_invoice_number")
   @@map("invoices")

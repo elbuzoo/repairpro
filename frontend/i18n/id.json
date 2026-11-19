@@ -346,7 +346,17 @@
     "emailBtn": "Kirim email ke pelanggan",
     "emailedToast": "Faktur dikirim ke {{email}}.",
     "noCustomerEmail": "Tidak ada alamat email",
-    "documentTitle": "Faktur"
+    "documentTitle": "Faktur",
+    "productLabel": "Produk",
+    "noProduct": "Tanpa produk",
+    "inStock": "Stok {{count}}",
+    "wholeQuantityToast": "Baris yang terhubung ke produk memerlukan jumlah bulat minimal 1.",
+    "stockNegativeToast": "{{name}}: stok sekarang {{count}}, di bawah nol.",
+    "stockLowToast": "{{name}}: stok menipis (sisa {{count}}, minimum {{min}}).",
+    "voidBtn": "Batalkan",
+    "voidConfirm": "Batalkan faktur {{number}}? Stok yang dipakai dikembalikan ke inventaris. Tindakan ini tidak dapat dibatalkan.",
+    "voidedToast": "Faktur dibatalkan.",
+    "voidedRestockedToast": "Faktur dibatalkan. {{count}} unit dikembalikan ke stok."
   },
   "payments": {
     "countOne": "{{count}} pembayaran",

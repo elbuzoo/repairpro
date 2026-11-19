@@ -143,10 +143,14 @@ export async function render(container, params = {}) {
   async function openNewInvoiceModal() {
     openModal(`${t('common.new')} ${terms.invoice}`, `<div class="loading-state"><div class="spinner"></div></div>`, { size: 'lg' });
     try {
-      const [{ data: customers }, { data: workOrders }] = await Promise.all([
+      const [{ data: customers }, { data: workOrders }, { data: products }] = await Promise.all([
         api('/customers?limit=200'),
-        api('/work-orders?limit=200')
+        api('/work-orders?limit=200'),
+        // Roles without inventory access simply get no product picker.
+        api('/inventory').catch(() => ({ data: [] }))
       ]);
+      const productById = new Map(products.map(p => [String(p.id), p]));
+      const rowClass = products.length ? 'line-item-row with-product' : 'line-item-row';
 
       const today = localIsoDate();
       const due14 = localIsoDate(new Date(Date.now() + 14*86400000));
@@ -159,13 +163,18 @@ export async function render(container, params = {}) {
         const sub = lineItems.reduce((s,i) => s + (i.quantity * i.unit_price), 0);
         const tax = sub * 0.08;
         body.querySelector('#inv-items-body').innerHTML = lineItems.map((item, idx) => `
-          <div class="line-item-row">
+          <div class="${rowClass}">
+            ${products.length ? `
+            <select class="form-select" aria-label="${t('invoices.productLabel')}" data-idx="${idx}" data-field="inventory_id">
+              <option value="">${t('invoices.noProduct')}</option>
+              ${products.map(p => `<option value="${p.id}" ${String(item.inventory_id) === String(p.id) ? 'selected' : ''}>${escapeHtml(p.name)}${p.sku ? ` (${escapeHtml(p.sku)})` : ''} · ${t('invoices.inStock', { count: p.quantity_on_hand })}</option>`).join('')}
+            </select>` : ''}
             <input class="form-input" placeholder="${t('invoices.descriptionHeader')}" aria-label="${t('invoices.descriptionHeader')}" value="${escapeHtml(item.description)}"
               data-idx="${idx}" data-field="description">
             <select class="form-select" aria-label="${t('invoices.typeHeader')}" data-idx="${idx}" data-field="item_type">
               ${['part','labor','service','other'].map(it => `<option value="${it}" ${item.item_type===it?'selected':''}>${t(`invoices.itemTypes.${it}`)}</option>`).join('')}
             </select>
-            <input class="form-input" type="number" min="0.01" step="0.01" placeholder="${t('invoices.qtyHeader')}" aria-label="${t('invoices.qtyHeader')}" value="${item.quantity}"
+            <input class="form-input" type="number" min="${item.inventory_id ? 1 : 0.01}" step="${item.inventory_id ? 1 : 0.01}" placeholder="${t('invoices.qtyHeader')}" aria-label="${t('invoices.qtyHeader')}" value="${item.quantity}"
               data-idx="${idx}" data-field="quantity">
             <input class="form-input" type="number" min="0" step="0.01" placeholder="${t('invoices.unitPricePlaceholder')}" aria-label="${t('invoices.unitPricePlaceholder')}" value="${item.unit_price}"
               data-idx="${idx}" data-field="unit_price">
@@ -183,7 +192,21 @@ export async function render(container, params = {}) {
           el.addEventListener('input', (e) => {
             const idx = parseInt(e.target.dataset.idx);
             const field = e.target.dataset.field;
-            lineItems[idx][field] = field === 'quantity' || field === 'unit_price' ? parseFloat(e.target.value) || 0 : e.target.value;
+            const item = lineItems[idx];
+            if (field === 'inventory_id') {
+              // Picking a product fills the line from it; stock is counted in
+              // whole units, so the quantity is rounded up to one.
+              const p = productById.get(e.target.value);
+              item.inventory_id = p ? p.id : null;
+              if (p) {
+                item.description = p.name;
+                item.unit_price = Number(p.sell_price);
+                item.item_type = 'part';
+                item.quantity = Math.max(1, Math.round(item.quantity) || 1);
+              }
+            } else {
+              item[field] = field === 'quantity' || field === 'unit_price' ? parseFloat(e.target.value) || 0 : e.target.value;
+            }
             renderItems();
           });
         });
@@ -251,9 +274,12 @@ export async function render(container, params = {}) {
         const customerId = body.querySelector('#inv-customer').value;
         if (!customerId) { toast(t('invoices.selectCustomerToast'), 'error'); return; }
         if (lineItems.length === 0) { toast(t('invoices.addLineItemToast'), 'error'); return; }
+        if (lineItems.some(i => i.inventory_id && (!Number.isInteger(i.quantity) || i.quantity < 1))) {
+          toast(t('invoices.wholeQuantityToast'), 'error'); return;
+        }
 
         try {
-          await api('/invoices', {
+          const created = await api('/invoices', {
             method: 'POST',
             body: JSON.stringify({
               customer_id:   customerId,
@@ -265,6 +291,10 @@ export async function render(container, params = {}) {
             })
           });
           toast(t('invoices.createdToast'));
+          for (const w of created.stock_warnings || []) {
+            toast(t(w.kind === 'negative' ? 'invoices.stockNegativeToast' : 'invoices.stockLowToast',
+              { name: w.name, count: w.quantity_on_hand, min: w.reorder_level }), 'warning', 8000);
+          }
           closeModal();
           loadAndRender();
         } catch (err) { toast(err.message, 'error'); }
@@ -344,6 +374,8 @@ export async function render(container, params = {}) {
           </button>
           ${inv.status !== 'void' ? `
             <button class="btn btn-secondary" id="inv-email-btn" ${inv.customer_email ? '' : 'disabled'} title="${escapeHtml(inv.customer_email) || t('invoices.noCustomerEmail')}">${t('invoices.emailBtn')}</button>` : ''}
+          ${inv.status !== 'void' ? `
+            <button class="btn btn-danger" id="inv-void-btn">${t('invoices.voidBtn')}</button>` : ''}
           ${inv.status !== 'paid' && inv.status !== 'void' ? `
             <button class="btn btn-primary" id="inv-pay-btn">${t('invoices.recordPaymentBtn')}</button>` : ''}
           <button class="btn btn-secondary" id="inv-detail-close">${t('common.close')}</button>
@@ -352,6 +384,20 @@ export async function render(container, params = {}) {
 
       body.querySelector('#inv-pay-btn')?.addEventListener('click', () => { closeModal(); openPaymentModal(invId); });
       body.querySelector('#inv-detail-close').addEventListener('click', closeModal);
+      body.querySelector('#inv-void-btn')?.addEventListener('click', async (e) => {
+        if (!window.confirm(t('invoices.voidConfirm', { number: inv.invoice_number }))) return;
+        e.target.disabled = true;
+        try {
+          const result = await api(`/invoices/${invId}`, { method: 'DELETE' });
+          const units = result.restocked.reduce((s, r) => s + r.quantity, 0);
+          toast(units ? t('invoices.voidedRestockedToast', { count: units }) : t('invoices.voidedToast'));
+          closeModal();
+          loadAndRender();
+        } catch (err) {
+          toast(err.message, 'error');
+          e.target.disabled = false;
+        }
+      });
       body.querySelector('#inv-detail-pdf-btn').addEventListener('click', () => openInvoicePdf(invId));
       body.querySelector('#inv-email-btn')?.addEventListener('click', async (e) => {
         e.target.disabled = true;

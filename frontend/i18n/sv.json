@@ -346,7 +346,17 @@
     "emailBtn": "E-posta till kund",
     "emailedToast": "Fakturan skickades till {{email}}.",
     "noCustomerEmail": "Ingen e-postadress registrerad",
-    "documentTitle": "Faktura"
+    "documentTitle": "Faktura",
+    "productLabel": "Produkt",
+    "noProduct": "Ingen produkt",
+    "inStock": "{{count}} i lager",
+    "wholeQuantityToast": "Rader kopplade till en produkt kräver ett heltal på minst 1.",
+    "stockNegativeToast": "{{name}}: lagret är nu {{count}}, under noll.",
+    "stockLowToast": "{{name}}: lågt lager ({{count}} kvar, minimum {{min}}).",
+    "voidBtn": "Makulera",
+    "voidConfirm": "Makulera faktura {{number}}? Använt lager återförs. Detta kan inte ångras.",
+    "voidedToast": "Fakturan makulerad.",
+    "voidedRestockedToast": "Fakturan makulerad. {{count}} enheter återförda till lagret."
   },
   "payments": {
     "countOne": "{{count}} betalning",
