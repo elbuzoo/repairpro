@@ -1,7 +1,7 @@
 /**
  * RepairPro - Customers View
  */
-import { api, formatCurrency, formatDate, statusBadge, toast, openModal, closeModal, pluralTerm, terms, enabledModules, escapeHtml, icon, holdInputFocus, downloadCsv, isoDate, t } from '../app.js';
+import { api, formatCurrency, formatDate, statusBadge, invoiceBalanceCell, toast, openModal, closeModal, pluralTerm, terms, enabledModules, escapeHtml, icon, holdInputFocus, downloadCsv, isoDate, t } from '../app.js';
 
 export async function render(container, params = {}) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>${t('customers.loadingCustomers')}</p></div>`;
@@ -272,7 +272,7 @@ export async function render(container, params = {}) {
       <td class="td-mono td-primary">${i.invoice_number}</td>
       <td style="color:var(--gray-500);">${formatDate(i.issue_date)}</td>
       <td class="td-mono">${formatCurrency(i.total)}</td>
-      <td class="td-mono ${i.amount_due > 0 ? 'priority-urgent' : ''}">${formatCurrency(i.amount_due)}</td>
+      ${invoiceBalanceCell(i)}
       <td>${statusBadge(i.status)}</td>
     </tr>`).join('')}</tbody></table>`;
   }

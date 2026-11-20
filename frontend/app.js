@@ -471,6 +471,15 @@ export function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => HTML_ESCAPE_MAP[ch]);
 }
 
+// A void (or cancelled) invoice keeps its amount_due as history, but nobody
+// owes it: show a muted dash instead of a balance, as the PDF does.
+export function invoiceBalanceCell(inv) {
+  if (inv.status === 'void' || inv.status === 'cancelled') {
+    return `<td class="td-mono" style="color:var(--gray-400);">—</td>`;
+  }
+  return `<td class="td-mono ${inv.amount_due > 0 ? 'priority-urgent' : ''}">${formatCurrency(inv.amount_due)}</td>`;
+}
+
 // fallbackLabel: shown when the key has no dictionary entry (a status a company named itself).
 export function statusBadge(statusKey, fallbackLabel) {
   const classMap = {

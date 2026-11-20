@@ -1,7 +1,7 @@
 /**
  * RepairPro - Invoices View
  */
-import { api, apiBlob, formatCurrency, formatDate, statusBadge, paymentMethodLabel, toast, openModal, closeModal, terms, escapeHtml, icon, holdInputFocus, downloadCsv, isoDate, localIsoDate, t } from '../app.js';
+import { api, apiBlob, formatCurrency, formatDate, statusBadge, invoiceBalanceCell, paymentMethodLabel, toast, openModal, closeModal, terms, escapeHtml, icon, holdInputFocus, downloadCsv, isoDate, localIsoDate, t } from '../app.js';
 
 // The PDF endpoint requires the same Bearer-token auth as every other API
 // call, so it can't be a plain <a href> navigation (which never carries an
@@ -101,7 +101,7 @@ export async function render(container, params = {}) {
                       <td style="color:var(--gray-500);">${formatDate(inv.issue_date)}</td>
                       <td style="color:${isoDate(inv.due_date) < localIsoDate() && !['paid', 'void'].includes(inv.status) ? 'var(--red-600)' : 'var(--gray-500)'};">${formatDate(inv.due_date)}</td>
                       <td class="td-mono">${formatCurrency(inv.total)}</td>
-                      <td class="td-mono ${inv.amount_due > 0 ? 'priority-urgent' : ''}">${formatCurrency(inv.amount_due)}</td>
+                      ${invoiceBalanceCell(inv)}
                       <td>${statusBadge(inv.status)}</td>
                       <td>
                         <div class="row-actions">
@@ -372,10 +372,15 @@ export async function render(container, params = {}) {
             <div class="inv-total-row"><span>${t('common.tax')} (${(inv.tax_rate*100).toFixed(0)}%)</span><span class="td-mono">${formatCurrency(inv.tax_amount)}</span></div>
             <div class="inv-total-row grand"><span>${t('common.total')}</span><span class="td-mono">${formatCurrency(inv.total)}</span></div>
             <div class="inv-total-row"><span style="color:var(--gray-500);">${t('invoices.paid')}</span><span class="td-mono" style="color:var(--green-600);">-${formatCurrency(inv.amount_paid)}</span></div>
+            ${inv.status === 'void' || inv.status === 'cancelled' ? `
+            <div class="inv-total-row" style="color:var(--gray-500);">
+              <span>${t(`status.${inv.status}`)}</span>
+              <span class="td-mono">—</span>
+            </div>` : `
             <div class="inv-total-row ${inv.amount_due > 0 ? 'balance-due' : ''}">
               <span>${inv.amount_due > 0 ? t('invoices.balanceDue') : t('invoices.paidInFull')}</span>
               <span class="td-mono">${inv.amount_due > 0 ? formatCurrency(inv.amount_due) : icon('check')}</span>
-            </div>
+            </div>`}
           </div>
         </div>
 
