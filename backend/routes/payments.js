@@ -67,8 +67,11 @@ router.post('/', requirePermission('payments', 'rw'), async (req, res, next) => 
          payment_date || new Date().toISOString().split('T')[0], req.user.id]
       );
 
-      const newPaid = Number(inv.amount_paid) + Number(amount);
-      const newDue  = Number(inv.total) - newPaid;
+      // In cents: 10 + 58.04 is 68.03999... in floating point, which left an
+      // exactly-paid invoice 'partial' with a balance too small to pay.
+      const cents   = (n) => Math.round(Number(n) * 100);
+      const newPaid = (cents(inv.amount_paid) + cents(amount)) / 100;
+      const newDue  = (cents(inv.total) - cents(inv.amount_paid) - cents(amount)) / 100;
       const newStatus = newDue <= 0 ? 'paid' : 'partial';
 
       await conn.execute(

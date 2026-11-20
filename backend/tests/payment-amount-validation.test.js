@@ -110,3 +110,27 @@ describe('Payment amount validation (regression: negative-amount bug)', () => {
     assert.equal(after1.data.payments.length, 1, 'the rejected negative payment must not appear in payment history');
   });
 });
+
+describe('Paying the exact balance in instalments (regression: floating-point cents)', () => {
+  it('ends paid with nothing due when the instalments add up to the total', async () => {
+    // 7 x $9 + 8% tax = $68.04. In floating point 10 + 58.04 is 68.03999...,
+    // which used to leave the invoice 'partial' with amount_due 0 -- and
+    // then no payment at all could be recorded against it.
+    const inv = await createInvoice(company, {
+      items: [{ description: 'Parts', item_type: 'part', quantity: 7, unit_price: 9 }]
+    });
+    assert.equal(Number(inv.total), 68.04);
+
+    const pay = (amount) => api('POST', '/api/payments', {
+      token: company.token,
+      body: { invoice_id: inv.id, payment_method: 'cash', amount }
+    });
+    assert.equal((await pay(10)).status, 201);
+    assert.equal((await pay(58.04)).status, 201);
+
+    const after = await api('GET', `/api/invoices/${inv.id}`, { token: company.token });
+    assert.equal(after.data.status, 'paid');
+    assert.equal(Number(after.data.amount_paid), 68.04);
+    assert.equal(Number(after.data.amount_due), 0);
+  });
+});
