@@ -8,6 +8,7 @@ import { query, transaction } from '../services/db.js';
 import { sendMail } from '../services/mailer.js';
 import { loadInvoiceDocument, renderInvoicePdf, invoicePdfBuffer } from '../services/invoicePdf.js';
 import { translator } from '../services/i18n.js';
+import { lockInvoice, takeInvoiceStock } from '../services/invoiceStock.js';
 
 const router = Router();
 router.use(authenticate);
@@ -67,11 +68,12 @@ router.post('/', requirePermission('invoices', 'rw'), async (req, res, next) => 
       return res.status(400).json({ error: 'Customer and at least one line item are required.' });
     }
 
-    // Lines linked to an inventory product take stock out, and stock is
-    // counted in whole units (inventory.quantity_on_hand and
-    // inventory_movements.quantity are INT), so those lines need a positive
-    // whole-number quantity. Unlinked lines (labor hours etc.) may stay
-    // fractional -- invoice_items.quantity is DECIMAL(10,3).
+    // Lines linked to an inventory product will take stock out when the
+    // invoice leaves draft (services/invoiceStock.js), and stock is counted in
+    // whole units (inventory.quantity_on_hand and inventory_movements.quantity
+    // are INT), so those lines need a positive whole-number quantity.
+    // Unlinked lines (labor hours etc.) may stay fractional --
+    // invoice_items.quantity is DECIMAL(10,3).
     const stockOut = new Map(); // inventory_id -> units, several lines may share a product
     for (const it of items) {
       if (it.inventory_id === undefined || it.inventory_id === null || it.inventory_id === '') continue;
@@ -116,6 +118,19 @@ router.post('/', requirePermission('invoices', 'rw'), async (req, res, next) => 
       if (!workOrderRows.length) return res.status(404).json({ error: 'Work order not found.' });
     }
 
+    // Every linked product must belong to the caller's company. A product
+    // from another company simply isn't found.
+    const productIds = [...stockOut.keys()];
+    if (productIds.length) {
+      const [productRows] = await query(
+        `SELECT id FROM inventory WHERE company_id = ? AND id IN (${productIds.map(() => '?').join(',')})`,
+        [req.user.company_id, ...productIds]
+      );
+      if (productRows.length !== productIds.length) {
+        return res.status(404).json({ error: 'Inventory item not found.' });
+      }
+    }
+
     // Invoice number
     const year = new Date().getFullYear();
     // From the numbers already issued this year, not from issue dates -- see
@@ -133,24 +148,9 @@ router.post('/', requirePermission('invoices', 'rw'), async (req, res, next) => 
     const tax_amount  = (subtotal - discount_amount) * tax_rate;
     const total       = subtotal - discount_amount + tax_amount;
 
-    const { invoiceId, stockWarnings } = await transaction(async (conn) => {
-      // Lock the linked products first, scoped to the caller's company and in
-      // id order (so two invoices for the same products can't deadlock). A
-      // product from another company simply isn't found.
-      const productIds = [...stockOut.keys()].sort((a, b) => a - b);
-      let products = [];
-      if (productIds.length) {
-        [products] = await conn.execute(
-          `SELECT id, name, quantity_on_hand, reorder_level, unit_cost FROM inventory
-           WHERE company_id = ? AND id IN (${productIds.map(() => '?').join(',')})
-           ORDER BY id FOR UPDATE`,
-          [req.user.company_id, ...productIds]
-        );
-        if (products.length !== productIds.length) {
-          throw Object.assign(new Error('Inventory item not found.'), { status: 404 });
-        }
-      }
-
+    // A new invoice is a draft, and a draft is not a sale: stock is taken
+    // only when it leaves draft (services/invoiceStock.js).
+    const invoiceId = await transaction(async (conn) => {
       const [res1] = await conn.execute(
         `INSERT INTO invoices
           (invoice_number, company_id, customer_id, work_order_id, status,
@@ -172,37 +172,11 @@ router.post('/', requirePermission('invoices', 'rw'), async (req, res, next) => 
            it.quantity, it.unit_price, it.quantity * it.unit_price, i]
         );
       }
-
-      // Take the stock out now, at creation -- never when the invoice is
-      // printed or sent. Going negative is allowed (the sale already
-      // happened); the caller gets a warning instead of a refusal.
-      const warnings = [];
-      for (const p of products) {
-        const qty = stockOut.get(p.id);
-        await conn.execute(
-          'UPDATE inventory SET quantity_on_hand = quantity_on_hand - ? WHERE id = ? AND company_id = ?',
-          [qty, p.id, req.user.company_id]
-        );
-        await conn.execute(
-          `INSERT INTO inventory_movements (inventory_id, invoice_id, user_id, movement_type, quantity, unit_cost, notes)
-           VALUES (?,?,?,?,?,?,?)`,
-          [p.id, invId, req.user.id, 'out', qty, p.unit_cost, `Invoice ${invoiceNumber}`]
-        );
-        const left = p.quantity_on_hand - qty;
-        // "Low" matches the inventory list's low_stock filter (<= reorder level).
-        if (left < 0 || left <= p.reorder_level) {
-          warnings.push({
-            inventory_id: p.id, name: p.name,
-            quantity_on_hand: left, reorder_level: p.reorder_level,
-            kind: left < 0 ? 'negative' : 'low'
-          });
-        }
-      }
-      return { invoiceId: invId, stockWarnings: warnings };
+      return invId;
     });
 
     const [rows] = await query('SELECT * FROM invoices WHERE id = ? AND company_id = ?', [invoiceId, req.user.company_id]);
-    res.status(201).json({ ...rows[0], stock_warnings: stockWarnings });
+    res.status(201).json(rows[0]);
   } catch (err) { next(err); }
 });
 
@@ -240,25 +214,48 @@ router.get('/:id', requirePermission('invoices', 'r'), async (req, res, next) =>
 });
 
 // ── Update invoice status ──────────────────────────────────────────────────────
+// Statuses a caller may set directly. 'draft' is accepted only as a no-op on a
+// draft; 'void'/'cancelled' go through DELETE /:id, which returns the stock.
+const PATCHABLE_STATUSES = ['sent', 'paid', 'partial', 'overdue'];
+
 router.patch('/:id/status', requirePermission('invoices', 'rw'), async (req, res, next) => {
   try {
     const { status } = req.body;
-    // Voiding returns stock, so it only happens through DELETE /:id. A void
-    // (or cancelled) invoice is final: reopening it would leave its stock
-    // returned while the invoice counts again.
+    // Voiding returns stock, so it only happens through DELETE /:id.
     if (status === 'void' || status === 'cancelled') {
       return res.status(400).json({ error: 'Use the void action to void an invoice.' });
     }
-    const [result] = await query(
-      `UPDATE invoices SET status = ? WHERE id = ? AND company_id = ? AND status NOT IN ('void','cancelled')`,
-      [status, req.params.id, req.user.company_id]);
-    if (!result.affectedRows) {
-      const [rows] = await query('SELECT id FROM invoices WHERE id = ? AND company_id = ?',
-        [req.params.id, req.user.company_id]);
-      if (!rows.length) return res.status(404).json({ error: 'Invoice not found.' });
-      return res.status(409).json({ error: 'A void invoice cannot be changed.' });
+    if (!['draft', ...PATCHABLE_STATUSES].includes(status)) {
+      return res.status(400).json({ error: 'Invalid invoice status.' });
     }
-    res.json({ message: 'Invoice status updated.' });
+
+    const outcome = await transaction(async (conn) => {
+      const inv = await lockInvoice(conn, req.params.id, req.user.company_id);
+      if (!inv) return null;
+      // 'draft' is the way in and 'void' is terminal; neither is reversible.
+      // Reopening a void invoice would count a sale whose stock went back;
+      // returning to draft would leave a draft whose stock already went out.
+      if (inv.status === 'void' || inv.status === 'cancelled') {
+        return { conflict: 'A void invoice cannot be changed.' };
+      }
+      if (status === 'draft' && inv.status !== 'draft') {
+        return { conflict: 'An invoice cannot go back to draft.' };
+      }
+
+      await conn.execute('UPDATE invoices SET status = ? WHERE id = ? AND company_id = ?',
+        [status, inv.id, req.user.company_id]);
+      const warnings = inv.status === 'draft' && status !== 'draft'
+        ? await takeInvoiceStock(conn, {
+            invoiceId: inv.id, invoiceNumber: inv.invoice_number,
+            companyId: req.user.company_id, userId: req.user.id
+          })
+        : [];
+      return { warnings };
+    });
+
+    if (!outcome) return res.status(404).json({ error: 'Invoice not found.' });
+    if (outcome.conflict) return res.status(409).json({ error: outcome.conflict });
+    res.json({ message: 'Invoice status updated.', stock_warnings: outcome.warnings });
   } catch (err) { next(err); }
 });
 
@@ -369,11 +366,20 @@ router.post('/:id/send', requirePermission('invoices', 'rw'), async (req, res, n
       return res.status(502).json({ error: 'The email could not be sent. Check the email settings and try again.' });
     }
 
-    // Emailing a draft is what sends it.
-    if (inv.status === 'draft') {
-      await query('UPDATE invoices SET status = "sent" WHERE id = ? AND company_id = ?', [inv.id, req.user.company_id]);
-    }
-    res.json({ message: 'Invoice emailed.', to: inv.customer_email, status: inv.status === 'draft' ? 'sent' : inv.status });
+    // Emailing a draft is what sends it -- and leaving draft takes the stock
+    // out. Re-read under lock: a payment may have moved it meanwhile.
+    const outcome = await transaction(async (conn) => {
+      const locked = await lockInvoice(conn, inv.id, req.user.company_id);
+      if (!locked || locked.status !== 'draft') return { status: locked?.status ?? inv.status, warnings: [] };
+      await conn.execute(`UPDATE invoices SET status = 'sent' WHERE id = ? AND company_id = ?`,
+        [locked.id, req.user.company_id]);
+      const warnings = await takeInvoiceStock(conn, {
+        invoiceId: locked.id, invoiceNumber: locked.invoice_number,
+        companyId: req.user.company_id, userId: req.user.id
+      });
+      return { status: 'sent', warnings };
+    });
+    res.json({ message: 'Invoice emailed.', to: inv.customer_email, status: outcome.status, stock_warnings: outcome.warnings });
   } catch (err) { next(err); }
 });
 

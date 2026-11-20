@@ -18,6 +18,15 @@ async function openInvoicePdf(invId) {
   }
 }
 
+// Stock leaves inventory when an invoice leaves draft (paid or emailed), so
+// those responses carry the low/negative-stock warnings.
+function showStockWarnings(warnings = []) {
+  for (const w of warnings) {
+    toast(t(w.kind === 'negative' ? 'invoices.stockNegativeToast' : 'invoices.stockLowToast',
+      { name: w.name, count: w.quantity_on_hand, min: w.reorder_level }), 'warning', 8000);
+  }
+}
+
 export async function render(container, params = {}) {
   container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
 
@@ -295,7 +304,7 @@ export async function render(container, params = {}) {
         }
 
         try {
-          const created = await api('/invoices', {
+          await api('/invoices', {
             method: 'POST',
             body: JSON.stringify({
               customer_id:   customerId,
@@ -307,10 +316,6 @@ export async function render(container, params = {}) {
             })
           });
           toast(t('invoices.createdToast'));
-          for (const w of created.stock_warnings || []) {
-            toast(t(w.kind === 'negative' ? 'invoices.stockNegativeToast' : 'invoices.stockLowToast',
-              { name: w.name, count: w.quantity_on_hand, min: w.reorder_level }), 'warning', 8000);
-          }
           closeModal();
           loadAndRender();
         } catch (err) { toast(err.message, 'error'); }
@@ -420,6 +425,7 @@ export async function render(container, params = {}) {
         try {
           const sent = await api(`/invoices/${invId}/send`, { method: 'POST' });
           toast(t('invoices.emailedToast', { email: sent.to }));
+          showStockWarnings(sent.stock_warnings);
           closeModal();
           loadAndRender();
         } catch (err) {
@@ -476,7 +482,7 @@ export async function render(container, params = {}) {
       const amount = parseFloat(body.querySelector('#pm-amount').value);
       if (!amount || amount <= 0) { toast(t('invoices.invalidAmountToast'), 'error'); return; }
       try {
-        await api('/payments', {
+        const paid = await api('/payments', {
           method: 'POST',
           body: JSON.stringify({
             invoice_id:       invId,
@@ -487,6 +493,7 @@ export async function render(container, params = {}) {
           })
         });
         toast(t('invoices.recordedToast'));
+        showStockWarnings(paid.stock_warnings);
         closeModal();
         loadAndRender();
       } catch (err) { toast(err.message, 'error'); }
