@@ -1867,6 +1867,65 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
   /* Wide tables scroll sideways instead of squeezing every column. */
   .table-wrapper table { min-width: 660px; }
 
+  /* Work orders: one card per order instead of a sideways-scrolling table,
+     so status, total and "Open" are visible on a phone. The Open button
+     stays a real button but covers the whole card, so a tap anywhere opens it. */
+  .table-wrapper table.wo-table { min-width: 0; }
+  .wo-table thead { display: none; }
+  .wo-table, .wo-table tbody { display: block; }
+  .wo-table tbody tr {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .wo-table tbody tr:last-child { border-bottom: none; }
+  .wo-table tbody td { display: block; padding: 0; border: 0; }
+  .wo-table td[colspan] { flex: 1 1 100%; }
+  .wo-table .wo-number   { order: 1; flex: 1 1 auto; font-size: 14px; }
+  .wo-table .wo-status   { order: 2; }
+  .wo-table .wo-customer { order: 3; flex: 1 1 100%; font-size: 14px; }
+  .wo-table .wo-customer .td-sub { font-size: 12.5px; }
+  .wo-table .wo-appliance { order: 4; flex: 1 1 100%; }
+  .wo-table .wo-appliance .td-sub { display: inline; }
+  .wo-table .wo-appliance .td-sub::before { content: " · "; }
+  .wo-table .wo-appliance.is-empty { display: none; }
+  .wo-table .wo-priority { order: 5; }
+  .wo-table .wo-tech     { order: 6; }
+  .wo-table .wo-tech::before { content: attr(data-label) ": "; color: var(--text-muted); }
+  .wo-table .wo-date     { order: 7; }
+  .wo-table .wo-total    { order: 8; margin-inline-start: auto; font-weight: 600; color: var(--gray-900); }
+  .wo-table .wo-actions  { order: 9; position: static; }
+  .wo-table .open-wo-btn {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: transparent;
+    font-size: 0;
+  }
+  /* The button lies on top of the card's text: none of its states may paint it. */
+  .wo-table .open-wo-btn:hover,
+  .wo-table .open-wo-btn:active,
+  .wo-table .open-wo-btn:focus {
+    background: transparent;
+    box-shadow: none;
+    color: transparent;
+    transform: none;
+  }
+  .wo-table .open-wo-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .wo-table tbody tr:active { background: var(--blue-50); }
+
   .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
   .search-input-wrap { width: 100%; }
   .toolbar-right { width: 100%; justify-content: space-between; }

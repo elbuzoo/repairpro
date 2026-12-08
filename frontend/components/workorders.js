@@ -58,7 +58,7 @@ export async function render(container, params = {}) {
 
       <div class="card">
         <div class="table-wrapper">
-          <table>
+          <table class="wo-table">
             <thead>
               <tr>
                 <th>${t('common.orderNumber')}</th>
@@ -81,22 +81,22 @@ export async function render(container, params = {}) {
                    </div></td></tr>`
                 : orders.map(wo => `
                   <tr data-id="${wo.id}">
-                    <td class="td-mono td-primary">${wo.order_number}</td>
-                    <td>
+                    <td class="td-mono td-primary wo-number">${wo.order_number}</td>
+                    <td class="wo-customer">
                       <div style="font-weight:500;">${escapeHtml(wo.customer_name)}</div>
                       <div class="td-sub">${escapeHtml(wo.customer_phone)}</div>
                     </td>
-                    <td style="color:var(--gray-600);">
+                    <td class="wo-appliance${wo.appliance_brand || wo.appliance_category ? '' : ' is-empty'}" style="color:var(--gray-600);">
                       ${wo.appliance_brand ? `${escapeHtml(wo.appliance_brand)} ${escapeHtml(wo.appliance_model)}` : '—'}
                       ${wo.appliance_category ? `<div class="td-sub">${escapeHtml(wo.appliance_category)}</div>` : ''}
                     </td>
-                    ${showTechnicians ? `<td style="color:var(--gray-600);">${escapeHtml(wo.technician_name) || '—'}</td>` : ''}
-                    <td>${priorityBadge(wo.priority)}</td>
-                    <td>${statusBadge(wo.status_key)}</td>
-                    <td style="color:var(--gray-500);">${formatDate(wo.intake_date)}</td>
-                    <td class="td-mono">${formatCurrency(wo.total_cost)}</td>
-                    <td>
-                      <button class="btn btn-secondary btn-xs open-wo-btn" data-id="${wo.id}">${t('workOrders.open')}</button>
+                    ${showTechnicians ? `<td class="wo-tech" data-label="${escapeHtml(t('workOrders.technicianHeader'))}" style="color:var(--gray-600);">${escapeHtml(wo.technician_name) || '—'}</td>` : ''}
+                    <td class="wo-priority">${priorityBadge(wo.priority)}</td>
+                    <td class="wo-status">${statusBadge(wo.status_key)}</td>
+                    <td class="wo-date" style="color:var(--gray-500);">${formatDate(wo.intake_date)}</td>
+                    <td class="td-mono wo-total">${formatCurrency(wo.total_cost)}</td>
+                    <td class="wo-actions">
+                      <button class="btn btn-secondary btn-xs open-wo-btn" data-id="${wo.id}" aria-label="${escapeHtml(t('workOrders.open'))} ${wo.order_number}">${t('workOrders.open')}</button>
                     </td>
                   </tr>`).join('')
               }
