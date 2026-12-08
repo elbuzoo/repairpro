@@ -971,15 +971,26 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 
 .check-list { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 
-/* Invoice line-item editor row */
+/* Invoice line-item editor row. Every row is its own grid, so the remove
+   column has a fixed width: the heading row above lines up with the fields. */
 .line-item-row {
   display: grid;
-  grid-template-columns: 2fr 1fr 0.8fr 1fr auto;
+  grid-template-columns: 2fr 1fr 0.8fr 1fr 32px;
   gap: 8px;
   align-items: center;
   margin-bottom: 8px;
 }
-.line-item-row.with-product { grid-template-columns: 1.6fr 2fr 1fr 0.7fr 1fr auto; }
+.line-item-row.with-product { grid-template-columns: 1.6fr 2fr 1fr 0.7fr 1fr 32px; }
+.line-item-row .rm-item { width: 32px; padding: 0; }
+.line-item-head {
+  margin-bottom: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--gray-600);
+}
+.li-field { display: block; min-width: 0; }
+/* Wide screens name the columns once in .line-item-head; phones label each field. */
+.li-label { display: none; }
 
 /* ── Buttons ─────────────────────────────────────────────────────────────── */
 .btn {
@@ -1931,10 +1942,40 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
   .toolbar-right { width: 100%; justify-content: space-between; }
   .invoice-header { flex-direction: column; }
   .invoice-header > :last-child { text-align: start; }
-  .line-item-row { grid-template-columns: 1fr 1fr 1fr auto; }
-  .line-item-row > :first-child { grid-column: 1 / -1; }
-  .line-item-row.with-product { grid-template-columns: 1fr 1fr 1fr auto; }
-  .line-item-row.with-product > :nth-child(2) { grid-column: 1 / -1; }
+  /* Invoice lines: description with the remove button, then type, quantity
+     and price, each with its own label; the product picker on top when present. */
+  .line-item-head { display: none; }
+  .line-item-row,
+  .line-item-row.with-product {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1fr) 38px;
+    grid-template-areas:
+      "desc desc desc rm"
+      "type qty  price price";
+    align-items: end;
+    gap: 8px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .line-item-row.with-product {
+    grid-template-areas:
+      "product product product product"
+      "desc    desc    desc    rm"
+      "type    qty     price   price";
+  }
+  .li-product { grid-area: product; }
+  .li-desc    { grid-area: desc; }
+  .li-type    { grid-area: type; }
+  .li-qty     { grid-area: qty; }
+  .li-price   { grid-area: price; }
+  .line-item-row .rm-item { grid-area: rm; width: 38px; min-height: var(--control-height); }
+  .li-label {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--gray-600);
+  }
 
   .modal-overlay { padding: 0; align-items: flex-end; }
   .modal,

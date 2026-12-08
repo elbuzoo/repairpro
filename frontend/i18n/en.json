@@ -356,7 +356,8 @@
     "voidBtn": "Void",
     "voidConfirm": "Void invoice {{number}}? Any stock it used goes back to inventory. This cannot be undone.",
     "voidedToast": "Invoice voided.",
-    "voidedRestockedToast": "Invoice voided. {{count}} units returned to stock."
+    "voidedRestockedToast": "Invoice voided. {{count}} units returned to stock.",
+    "removeLine": "Remove line"
   },
   "payments": {
     "countOne": "{{count}} payment",

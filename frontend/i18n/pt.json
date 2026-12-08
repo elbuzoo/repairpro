@@ -356,7 +356,8 @@
     "voidBtn": "Anular",
     "voidConfirm": "Anular a fatura {{number}}? O estoque utilizado volta ao inventário. Não é possível desfazer.",
     "voidedToast": "Fatura anulada.",
-    "voidedRestockedToast": "Fatura anulada. {{count}} unidades devolvidas ao estoque."
+    "voidedRestockedToast": "Fatura anulada. {{count}} unidades devolvidas ao estoque.",
+    "removeLine": "Remover item"
   },
   "payments": {
     "countOne": "{{count}} pagamento",

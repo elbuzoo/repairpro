@@ -356,7 +356,8 @@
     "voidBtn": "Anular",
     "voidConfirm": "¿Anular la factura {{number}}? El stock que usó vuelve al inventario. No se puede deshacer.",
     "voidedToast": "Factura anulada.",
-    "voidedRestockedToast": "Factura anulada. {{count}} unidades devueltas al stock."
+    "voidedRestockedToast": "Factura anulada. {{count}} unidades devueltas al stock.",
+    "removeLine": "Quitar partida"
   },
   "payments": {
     "countOne": "{{count}} pago",

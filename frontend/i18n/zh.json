@@ -356,7 +356,8 @@
     "voidBtn": "作废",
     "voidConfirm": "作废发票 {{number}}？已用库存将退回库存。此操作无法撤销。",
     "voidedToast": "发票已作废。",
-    "voidedRestockedToast": "发票已作废。已退回 {{count}} 件库存。"
+    "voidedRestockedToast": "发票已作废。已退回 {{count}} 件库存。",
+    "removeLine": "删除此行"
   },
   "payments": {
     "countOne": "{{count}} 笔付款",

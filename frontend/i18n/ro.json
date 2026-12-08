@@ -356,7 +356,8 @@
     "voidBtn": "Anulează",
     "voidConfirm": "Anulați factura {{number}}? Stocul folosit revine în inventar. Acțiunea nu poate fi anulată.",
     "voidedToast": "Factură anulată.",
-    "voidedRestockedToast": "Factură anulată. {{count}} unități returnate în stoc."
+    "voidedRestockedToast": "Factură anulată. {{count}} unități returnate în stoc.",
+    "removeLine": "Elimină rândul"
   },
   "payments": {
     "countOne": "{{count}} plată",

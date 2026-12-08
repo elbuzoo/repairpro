@@ -356,7 +356,8 @@
     "voidBtn": "무효화",
     "voidConfirm": "청구서 {{number}}을(를) 무효화할까요? 사용한 재고는 다시 입고됩니다. 되돌릴 수 없습니다.",
     "voidedToast": "청구서가 무효화되었습니다.",
-    "voidedRestockedToast": "청구서가 무효화되었습니다. {{count}}개가 재고로 반환되었습니다."
+    "voidedRestockedToast": "청구서가 무효화되었습니다. {{count}}개가 재고로 반환되었습니다.",
+    "removeLine": "항목 삭제"
   },
   "payments": {
     "countOne": "결제 {{count}}건",

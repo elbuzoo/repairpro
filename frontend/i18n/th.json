@@ -356,7 +356,8 @@
     "voidBtn": "ยกเลิก",
     "voidConfirm": "ยกเลิกใบแจ้งหนี้ {{number}} หรือไม่? สต็อกที่ใช้ไปจะคืนเข้าคลัง ไม่สามารถย้อนกลับได้",
     "voidedToast": "ยกเลิกใบแจ้งหนี้แล้ว",
-    "voidedRestockedToast": "ยกเลิกใบแจ้งหนี้แล้ว คืนสต็อก {{count}} หน่วย"
+    "voidedRestockedToast": "ยกเลิกใบแจ้งหนี้แล้ว คืนสต็อก {{count}} หน่วย",
+    "removeLine": "ลบรายการ"
   },
   "payments": {
     "countOne": "{{count}} รายการชำระเงิน",

@@ -178,23 +178,40 @@ export async function render(container, params = {}) {
       }
 
       function renderItems() {
-        body.querySelector('#inv-items-body').innerHTML = lineItems.map((item, idx) => `
+        // Each field carries its own label: above the field on a phone, and
+        // replaced by one row of column headings on a wider screen. Placeholders
+        // alone left the fields unnamed once they held a value.
+        const head = lineItems.length ? `
+          <div class="${rowClass} line-item-head" aria-hidden="true">
+            ${products.length ? `<span>${t('invoices.productLabel')}</span>` : ''}
+            <span>${t('invoices.descriptionHeader')}</span>
+            <span>${t('invoices.typeHeader')}</span>
+            <span>${t('invoices.qtyHeader')}</span>
+            <span>${t('invoices.unitPricePlaceholder')}</span>
+            <span></span>
+          </div>` : '';
+        body.querySelector('#inv-items-body').innerHTML = head + lineItems.map((item, idx) => `
           <div class="${rowClass}">
             ${products.length ? `
+            <label class="li-field li-product"><span class="li-label">${t('invoices.productLabel')}</span>
             <select class="form-select" aria-label="${t('invoices.productLabel')}" data-idx="${idx}" data-field="inventory_id">
               <option value="">${t('invoices.noProduct')}</option>
               ${products.map(p => `<option value="${p.id}" ${String(item.inventory_id) === String(p.id) ? 'selected' : ''}>${escapeHtml(p.name)}${p.sku ? ` (${escapeHtml(p.sku)})` : ''} · ${t('invoices.inStock', { count: p.quantity_on_hand })}</option>`).join('')}
-            </select>` : ''}
+            </select></label>` : ''}
+            <label class="li-field li-desc"><span class="li-label">${t('invoices.descriptionHeader')}</span>
             <input class="form-input" placeholder="${t('invoices.descriptionHeader')}" aria-label="${t('invoices.descriptionHeader')}" value="${escapeHtml(item.description)}"
-              data-idx="${idx}" data-field="description">
+              data-idx="${idx}" data-field="description"></label>
+            <label class="li-field li-type"><span class="li-label">${t('invoices.typeHeader')}</span>
             <select class="form-select" aria-label="${t('invoices.typeHeader')}" data-idx="${idx}" data-field="item_type">
               ${['part','labor','service','other'].map(it => `<option value="${it}" ${item.item_type===it?'selected':''}>${t(`invoices.itemTypes.${it}`)}</option>`).join('')}
-            </select>
+            </select></label>
+            <label class="li-field li-qty"><span class="li-label">${t('invoices.qtyHeader')}</span>
             <input class="form-input" type="number" min="${item.inventory_id ? 1 : 0.01}" step="${item.inventory_id ? 1 : 0.01}" placeholder="${t('invoices.qtyHeader')}" aria-label="${t('invoices.qtyHeader')}" value="${item.quantity}"
-              data-idx="${idx}" data-field="quantity">
+              data-idx="${idx}" data-field="quantity"></label>
+            <label class="li-field li-price"><span class="li-label">${t('invoices.unitPricePlaceholder')}</span>
             <input class="form-input" type="number" min="0" step="0.01" placeholder="${t('invoices.unitPricePlaceholder')}" aria-label="${t('invoices.unitPricePlaceholder')}" value="${item.unit_price}"
-              data-idx="${idx}" data-field="unit_price">
-            <button class="btn btn-danger btn-xs rm-item" data-idx="${idx}">&times;</button>
+              data-idx="${idx}" data-field="unit_price"></label>
+            <button class="btn btn-danger btn-xs rm-item" data-idx="${idx}" aria-label="${t('invoices.removeLine')}" title="${t('invoices.removeLine')}">&times;</button>
           </div>
         `).join('') + `
           <hr class="divider" style="margin:12px 0;">

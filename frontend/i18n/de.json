@@ -356,7 +356,8 @@
     "voidBtn": "Stornieren",
     "voidConfirm": "Rechnung {{number}} stornieren? Der verbrauchte Bestand wird zurückgebucht. Dies kann nicht rückgängig gemacht werden.",
     "voidedToast": "Rechnung storniert.",
-    "voidedRestockedToast": "Rechnung storniert. {{count}} Einheiten zurück auf Lager."
+    "voidedRestockedToast": "Rechnung storniert. {{count}} Einheiten zurück auf Lager.",
+    "removeLine": "Position entfernen"
   },
   "payments": {
     "countOne": "{{count}} Zahlung",

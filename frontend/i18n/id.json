@@ -356,7 +356,8 @@
     "voidBtn": "Batalkan",
     "voidConfirm": "Batalkan faktur {{number}}? Stok yang dipakai dikembalikan ke inventaris. Tindakan ini tidak dapat dibatalkan.",
     "voidedToast": "Faktur dibatalkan.",
-    "voidedRestockedToast": "Faktur dibatalkan. {{count}} unit dikembalikan ke stok."
+    "voidedRestockedToast": "Faktur dibatalkan. {{count}} unit dikembalikan ke stok.",
+    "removeLine": "Hapus baris"
   },
   "payments": {
     "countOne": "{{count}} pembayaran",

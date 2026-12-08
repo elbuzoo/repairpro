@@ -356,7 +356,8 @@
     "voidBtn": "إلغاء",
     "voidConfirm": "إلغاء الفاتورة {{number}}؟ يعود المخزون المستخدم إلى المخزن. لا يمكن التراجع عن ذلك.",
     "voidedToast": "تم إلغاء الفاتورة.",
-    "voidedRestockedToast": "تم إلغاء الفاتورة. أُعيدت {{count}} وحدات إلى المخزون."
+    "voidedRestockedToast": "تم إلغاء الفاتورة. أُعيدت {{count}} وحدات إلى المخزون.",
+    "removeLine": "إزالة البند"
   },
   "payments": {
     "countOne": "دفعة واحدة",

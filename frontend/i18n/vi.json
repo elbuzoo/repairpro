@@ -356,7 +356,8 @@
     "voidBtn": "Hủy",
     "voidConfirm": "Hủy hóa đơn {{number}}? Hàng đã dùng sẽ được trả lại kho. Không thể hoàn tác.",
     "voidedToast": "Đã hủy hóa đơn.",
-    "voidedRestockedToast": "Đã hủy hóa đơn. Đã trả {{count}} đơn vị về kho."
+    "voidedRestockedToast": "Đã hủy hóa đơn. Đã trả {{count}} đơn vị về kho.",
+    "removeLine": "Xóa dòng"
   },
   "payments": {
     "countOne": "{{count}} khoản thanh toán",

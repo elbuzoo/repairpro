@@ -356,7 +356,8 @@
     "voidBtn": "Annuler",
     "voidConfirm": "Annuler la facture {{number}} ? Le stock utilisé retourne à l’inventaire. Cette action est irréversible.",
     "voidedToast": "Facture annulée.",
-    "voidedRestockedToast": "Facture annulée. {{count}} unités remises en stock."
+    "voidedRestockedToast": "Facture annulée. {{count}} unités remises en stock.",
+    "removeLine": "Supprimer la ligne"
   },
   "payments": {
     "countOne": "{{count}} paiement",

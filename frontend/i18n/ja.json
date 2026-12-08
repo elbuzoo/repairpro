@@ -356,7 +356,8 @@
     "voidBtn": "無効にする",
     "voidConfirm": "請求書 {{number}} を無効にしますか？使用した在庫は戻されます。元に戻すことはできません。",
     "voidedToast": "請求書を無効にしました。",
-    "voidedRestockedToast": "請求書を無効にしました。{{count}} 個を在庫に戻しました。"
+    "voidedRestockedToast": "請求書を無効にしました。{{count}} 個を在庫に戻しました。",
+    "removeLine": "行を削除"
   },
   "payments": {
     "countOne": "{{count}} 件の支払い",

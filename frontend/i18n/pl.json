@@ -356,7 +356,8 @@
     "voidBtn": "Anuluj",
     "voidConfirm": "Anulować fakturę {{number}}? Wykorzystany towar wróci do magazynu. Tej operacji nie można cofnąć.",
     "voidedToast": "Faktura anulowana.",
-    "voidedRestockedToast": "Faktura anulowana. {{count}} szt. wróciło do magazynu."
+    "voidedRestockedToast": "Faktura anulowana. {{count}} szt. wróciło do magazynu.",
+    "removeLine": "Usuń pozycję"
   },
   "payments": {
     "countOne": "{{count}} płatność",

@@ -356,7 +356,8 @@
     "voidBtn": "Makulera",
     "voidConfirm": "Makulera faktura {{number}}? Använt lager återförs. Detta kan inte ångras.",
     "voidedToast": "Fakturan makulerad.",
-    "voidedRestockedToast": "Fakturan makulerad. {{count}} enheter återförda till lagret."
+    "voidedRestockedToast": "Fakturan makulerad. {{count}} enheter återförda till lagret.",
+    "removeLine": "Ta bort rad"
   },
   "payments": {
     "countOne": "{{count}} betalning",

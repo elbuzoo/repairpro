@@ -356,7 +356,8 @@
     "voidBtn": "Vervallen verklaren",
     "voidConfirm": "Factuur {{number}} vervallen verklaren? De gebruikte voorraad gaat terug naar de inventaris. Dit kan niet ongedaan worden gemaakt.",
     "voidedToast": "Factuur vervallen verklaard.",
-    "voidedRestockedToast": "Factuur vervallen verklaard. {{count}} stuks terug op voorraad."
+    "voidedRestockedToast": "Factuur vervallen verklaard. {{count}} stuks terug op voorraad.",
+    "removeLine": "Regel verwijderen"
   },
   "payments": {
     "countOne": "{{count}} betaling",

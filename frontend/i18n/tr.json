@@ -356,7 +356,8 @@
     "voidBtn": "İptal et",
     "voidConfirm": "{{number}} numaralı fatura iptal edilsin mi? Kullanılan stok envantere geri döner. Bu işlem geri alınamaz.",
     "voidedToast": "Fatura iptal edildi.",
-    "voidedRestockedToast": "Fatura iptal edildi. {{count}} birim stoğa geri döndü."
+    "voidedRestockedToast": "Fatura iptal edildi. {{count}} birim stoğa geri döndü.",
+    "removeLine": "Kalemi kaldır"
   },
   "payments": {
     "countOne": "{{count}} ödeme",

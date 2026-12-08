@@ -356,7 +356,8 @@
     "voidBtn": "Annulla",
     "voidConfirm": "Annullare la fattura {{number}}? La merce utilizzata torna in magazzino. L’operazione è irreversibile.",
     "voidedToast": "Fattura annullata.",
-    "voidedRestockedToast": "Fattura annullata. {{count}} unità rientrate in magazzino."
+    "voidedRestockedToast": "Fattura annullata. {{count}} unità rientrate in magazzino.",
+    "removeLine": "Rimuovi voce"
   },
   "payments": {
     "countOne": "{{count}} pagamento",
