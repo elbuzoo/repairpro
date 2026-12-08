@@ -49,7 +49,10 @@ async function main() {
   }
 
   // Calendar dates arrive as UTC midnight and are shown as that day; timestamps use local time.
-  const date = (d) => new Date(d).toLocaleDateString(lang, {
+  // Gregorian calendar and Latin digits in every language, as in the app.
+  let dateLocale = 'en-US';
+  try { dateLocale = new Intl.Locale(lang, { calendar: 'gregory', numberingSystem: 'latn' }).toString(); } catch { /* unknown tag */ }
+  const date = (d) => new Date(d).toLocaleDateString(dateLocale, {
     year: 'numeric', month: 'long', day: 'numeric', ...(String(d).endsWith('T00:00:00.000Z') ? { timeZone: 'UTC' } : {})
   });
   const contact = [order.company.phone, order.company.email].filter(Boolean).map(escapeHtml).join(' · ');

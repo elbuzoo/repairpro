@@ -586,9 +586,20 @@ export function formatCurrency(n) {
 // Real timestamps (created_at and the like) are shown in local time.
 const isCalendarDate = (d) => typeof d === 'string' && d.endsWith('T00:00:00.000Z');
 
+// Dates follow the interface language ("8 dic 2026" in Spanish), but always
+// with the Gregorian calendar and Latin digits, like amounts: Thai would
+// otherwise show the Buddhist year and Arabic its own digits.
+function dateLocale() {
+  try {
+    return new Intl.Locale(locale, { calendar: 'gregory', numberingSystem: 'latn' }).toString();
+  } catch {
+    return 'en-US';
+  }
+}
+
 export function formatDate(d) {
   if (!d) return '—';
-  return new Date(d).toLocaleDateString('en-US', {
+  return new Date(d).toLocaleDateString(dateLocale(), {
     month: 'short', day: 'numeric', year: 'numeric', ...(isCalendarDate(d) ? { timeZone: 'UTC' } : {})
   });
 }
