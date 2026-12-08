@@ -503,5 +503,17 @@
     "resetIntro": "我们收到了重置您 RepairPro 账户密码的请求。",
     "resetLink": "打开此链接设置新密码（1 小时内有效）：",
     "resetIgnore": "如果您没有提出此请求，请忽略此邮件。"
+  },
+  "pwa": {
+    "offlineTitle": "无网络连接。",
+    "offlineBanner": "您仍可在应用中浏览，但在网络恢复之前无法加载或保存数据。",
+    "cannotLoad": "无网络连接：目前无法加载此内容。网络恢复后将自动加载。",
+    "cannotSave": "无网络连接：暂时无法保存。尚未发送任何内容；请在网络恢复后重试。",
+    "saveInterrupted": "保存时连接中断。可能已保存，也可能未保存：重试前请先核实。",
+    "needsNetwork": "无网络连接。此操作需要网络；请在网络恢复后重试。",
+    "serverUnavailable": "服务器暂时没有响应。请稍后重试。",
+    "backOnline": "连接已恢复。",
+    "updateAvailable": "RepairPro 新版本已就绪。",
+    "updateNow": "立即更新"
   }
 }

@@ -94,34 +94,139 @@ let currentUser  = null;
 let accessToken  = localStorage.getItem('rp_access_token');
 let refreshToken = localStorage.getItem('rp_refresh_token');
 
+// ── Connection state (PWA stage 1) ─────────────────────────────────────────────
+// "Offline" means the server can't be reached, whatever the cause: no signal,
+// or a router still on battery while the internet line is down (there
+// navigator.onLine stays true, so a failed request is the real signal).
+// Nothing from /api is cached in this stage: offline, views show the
+// "can't load" notice instead of possibly stale prices or stock.
+export class OfflineError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'OfflineError';
+    this.offline = true;
+  }
+}
+
+let offline = navigator.onLine === false;
+let probeTimer = null;
+const PROBE_INTERVAL_MS = 15_000;
+
+export function isOffline() { return offline; }
+
+function renderConnectionState() {
+  const banner = document.getElementById('connection-banner');
+  const pill   = document.getElementById('offline-pill');
+  if (banner) banner.hidden = !offline;
+  if (pill)   pill.hidden   = !offline;
+}
+
+function setOffline(next) {
+  if (next === offline) return;
+  offline = next;
+  renderConnectionState();
+  if (offline) {
+    clearInterval(probeTimer);
+    probeTimer = setInterval(probeServer, PROBE_INTERVAL_MS);
+  } else {
+    clearInterval(probeTimer);
+    probeTimer = null;
+    onBackOnline();
+  }
+}
+
+// Any HTTP answer at all (even a 503) proves the network is back.
+async function probeServer() {
+  try {
+    await fetch(`${API_BASE}/health`, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+    setOffline(false);
+    return true;
+  } catch {
+    setOffline(true);
+    return false;
+  }
+}
+
+async function serverReachable() {
+  if (navigator.onLine === false) { setOffline(true); return false; }
+  return offline ? probeServer() : true;
+}
+
+async function netFetch(url, options) {
+  try {
+    const res = await fetch(url, options);
+    setOffline(false);
+    return res;
+  } catch (err) {
+    if (err.name !== 'AbortError') setOffline(true);
+    throw err;
+  }
+}
+
+const NEEDS_NETWORK_PATHS = ['/auth/login', '/auth/signup', '/auth/forgot-password', '/auth/reset-password'];
+
+// interrupted: the request may have reached the server before the connection
+// dropped, so whether a write was saved is unknown -- say so, rather than
+// invite a retry that could record the same payment twice.
+function offlineMessage(path, isWrite, interrupted) {
+  if (NEEDS_NETWORK_PATHS.includes(path)) return t('pwa.needsNetwork');
+  if (!isWrite) return t('pwa.cannotLoad');
+  return interrupted ? t('pwa.saveInterrupted') : t('pwa.cannotSave');
+}
+
 // ── API Client ─────────────────────────────────────────────────────────────────
 async function authedFetch(path, options = {}) {
+  const method  = (options.method || 'GET').toUpperCase();
+  const isWrite = method !== 'GET' && method !== 'HEAD';
+
+  // A write is only sent when the server looks reachable, so "not saved" is a
+  // certainty rather than a guess. (Stage 2 will queue it instead.)
+  if (isWrite && !(await serverReachable())) {
+    throw new OfflineError(offlineMessage(path, isWrite, false));
+  }
+
   const headers = { 'Content-Type': 'application/json', ...options.headers };
   if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
 
-  let res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  const send = async () => {
+    try {
+      return await netFetch(`${API_BASE}${path}`, { ...options, headers });
+    } catch (err) {
+      if (err.name === 'AbortError') throw err;
+      throw new OfflineError(offlineMessage(path, isWrite, true));
+    }
+  };
+
+  let res = await send();
 
   // Token expired → try refresh
   if (res.status === 401 && refreshToken) {
+    let refreshRes;
     try {
-      const refreshRes = await fetch(`${API_BASE}/auth/refresh`, {
+      refreshRes = await netFetch(`${API_BASE}/auth/refresh`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken })
       });
-      if (refreshRes.ok) {
-        const data = await refreshRes.json();
-        accessToken = data.accessToken;
-        localStorage.setItem('rp_access_token', accessToken);
-        headers['Authorization'] = `Bearer ${accessToken}`;
-        res = await fetch(`${API_BASE}${path}`, { ...options, headers });
-      } else {
-        logout();
-        return null;
-      }
     } catch {
+      // The network dropped while renewing. That says nothing about the
+      // session, so it is kept; the request itself was refused (401), so
+      // nothing was saved.
+      throw new OfflineError(offlineMessage(path, isWrite, false));
+    }
+    if (refreshRes.ok) {
+      const data = await refreshRes.json();
+      accessToken = data.accessToken;
+      localStorage.setItem('rp_access_token', accessToken);
+      headers['Authorization'] = `Bearer ${accessToken}`;
+      res = await send();
+    } else if ([400, 401, 403].includes(refreshRes.status)) {
+      // Only the server's verdict on the refresh token ends the session.
       logout();
       return null;
+    } else {
+      // A 5xx while renewing is server trouble, not a rejected session.
+      throw new Error(t('pwa.serverUnavailable'));
     }
   }
 
@@ -264,6 +369,7 @@ async function login(email, password) {
   currentUser  = data.user;
   localStorage.setItem('rp_access_token',  accessToken);
   localStorage.setItem('rp_refresh_token', refreshToken);
+  saveProfile(data.user);
   return data.user;
 }
 
@@ -277,6 +383,7 @@ async function signup(payload) {
   currentUser  = data.user;
   localStorage.setItem('rp_access_token',  accessToken);
   localStorage.setItem('rp_refresh_token', refreshToken);
+  saveProfile(data.user);
   return data.user;
 }
 
@@ -286,7 +393,25 @@ function logout() {
   currentUser  = null;
   localStorage.removeItem('rp_access_token');
   localStorage.removeItem('rp_refresh_token');
+  localStorage.removeItem(PROFILE_KEY);
+  localStorage.removeItem(UI_CONFIG_KEY);
   showLoginScreen();
+}
+
+// ── Offline session ────────────────────────────────────────────────────────────
+// Enough to draw the app shell without the network: who is signed in (name,
+// role, permissions, company name) and the company's labels and language.
+// No business data. Cleared on logout. Offline the tokens are never checked,
+// which is harmless: the shell holds no data, and the first request after the
+// network returns is checked by the server (refreshing or ending the session).
+const PROFILE_KEY   = 'rp_profile';
+const UI_CONFIG_KEY = 'rp_ui_config';
+
+function saveProfile(user) {
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify(user)); } catch { /* storage full or blocked */ }
+}
+function readStored(key) {
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
 }
 
 // ── Vertical Terminology ──────────────────────────────────────────────────────
@@ -311,11 +436,18 @@ export async function loadVerticalConfig() {
   let cfg = null;
   try {
     cfg = await api('/verticals/config');
-    terms = { ...terms, ...cfg.terminology };
-  } catch {
-    // Keep defaults — nav already shows correct English labels for appliance_repair.
+    if (cfg) {
+      const { language, terminology, enabledModules: modules } = cfg;
+      localStorage.setItem(UI_CONFIG_KEY, JSON.stringify({ language, terminology, enabledModules: modules }));
+    }
+  } catch (err) {
+    // Offline: the labels and language last seen for this company. Otherwise
+    // keep defaults — nav already shows correct English labels for appliance_repair.
+    if (err.offline) cfg = readStored(UI_CONFIG_KEY);
   }
-  await loadLocale(cfg?.language);
+  if (cfg?.terminology) terms = { ...terms, ...cfg.terminology };
+  // Offline with nothing saved: keep the language already on screen rather than drop to English.
+  await loadLocale(cfg ? cfg.language : (offline ? detectPreAuthLocale() : undefined));
   applyTerminology();
   applyEnabledModules(cfg?.enabledModules);
 }
@@ -553,10 +685,14 @@ export function priorityBadge(p) {
 // ── Screens ────────────────────────────────────────────────────────────────────
 const SCREENS = ['login-screen', 'signup-screen', 'forgot-screen', 'reset-screen', 'app-shell'];
 
+let currentScreen = null;
+
 function showScreen(id) {
   for (const screen of SCREENS) {
     document.getElementById(screen).style.display = screen === id ? 'flex' : 'none';
   }
+  currentScreen = id;
+  document.body.dataset.screen = id;
 }
 
 function showLoginScreen() {
@@ -623,6 +759,121 @@ async function loadSubscription() {
   banner.hidden = false;
 }
 
+// ── Session restore and reconnection ───────────────────────────────────────────
+async function restoreSession() {
+  try {
+    const user = await api('/auth/me');
+    if (!user) return; // the server rejected the session; logout() showed sign-in
+    currentUser = user;
+    // Reconstruct companyName from settings call
+    try {
+      const s = await api('/settings');
+      currentUser.companyName = s.company?.name || 'RepairPro';
+    } catch { currentUser.companyName = readStored(PROFILE_KEY)?.companyName || 'RepairPro'; }
+    saveProfile(currentUser);
+    showAppShell(currentUser);
+  } catch (err) {
+    // Offline: open the app from the profile saved at the last sign-in. With
+    // none saved, the sign-in screen waits; onBackOnline() retries.
+    const profile = err.offline ? readStored(PROFILE_KEY) : null;
+    if (profile) {
+      currentUser = profile;
+      showAppShell(profile);
+    } else {
+      showLoginScreen();
+    }
+  }
+}
+
+// The first answer from the server after an outage. This is where a token
+// that expired while offline is dealt with: /auth/me gets a 401, the refresh
+// token (30 days) renews it, or the server refuses and the user signs in.
+async function onBackOnline() {
+  toast(t('pwa.backOnline'));
+  checkForUpdate();
+
+  if (currentScreen === 'login-screen' && accessToken) {
+    await restoreSession();
+    return;
+  }
+  if (currentScreen !== 'app-shell' || !currentUser) return;
+
+  try {
+    const me = await api('/auth/me');
+    if (!me) return; // session ended; sign-in screen is showing
+    currentUser = { ...currentUser, ...me };
+    saveProfile(currentUser);
+  } catch { return; }
+  await loadVerticalConfig();
+  loadSubscription();
+  // Reload the view that showed "can't load", unless a dialog is open:
+  // re-rendering behind it would not lose its input, but would surprise.
+  if (currentView && !isModalOpen()) navigateTo(currentView);
+}
+
+// ── Service worker (app shell) ─────────────────────────────────────────────────
+// A new version installs in the background and waits; this page keeps
+// running on its own version until the user chooses to update, so a lazily
+// imported component is never newer than the app.js that imports it.
+let swRegistration = null;
+let waitingWorker  = null;
+let updateRequested = false;
+const UPDATE_CHECK_MS = 30 * 60 * 1000;
+
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  const sw = navigator.serviceWorker;
+  // Without a controller at load, the first controllerchange is the very
+  // first install taking over this page, not an update.
+  let hadController = !!sw.controller;
+
+  sw.addEventListener('controllerchange', () => {
+    if (updateRequested) { location.reload(); return; }
+    if (hadController) {
+      // Another tab applied the update; this one is still running old code.
+      waitingWorker = null;
+      document.getElementById('update-banner').hidden = false;
+    }
+    hadController = true;
+  });
+
+  sw.register('/sw.js', { updateViaCache: 'none' }).then(reg => {
+    swRegistration = reg;
+    if (reg.waiting && sw.controller) offerUpdate(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const worker = reg.installing;
+      worker?.addEventListener('statechange', () => {
+        if (worker.state === 'installed' && sw.controller) offerUpdate(worker);
+      });
+    });
+    // A single-page app rarely navigates, so it asks for updates itself.
+    setInterval(checkForUpdate, UPDATE_CHECK_MS);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkForUpdate();
+    });
+  }).catch(err => console.warn('Service worker registration failed:', err));
+}
+
+function checkForUpdate() {
+  if (swRegistration && !offline) swRegistration.update().catch(() => {});
+}
+
+function offerUpdate(worker) {
+  waitingWorker = worker;
+  // Nothing typed on the sign-in screen yet: nothing to lose, update now.
+  if (currentScreen === 'login-screen' && !document.getElementById('login-password').value) {
+    applyUpdate();
+    return;
+  }
+  document.getElementById('update-banner').hidden = false;
+}
+
+function applyUpdate() {
+  if (!waitingWorker) { location.reload(); return; }
+  updateRequested = true;
+  waitingWorker.postMessage('skip-waiting');
+}
+
 // ── Bootstrap ──────────────────────────────────────────────────────────────────
 // Registering a plain 'DOMContentLoaded' listener here is unsafe: this module
 // has a top-level `await` (the en.json dictionary fetch above), so by the time
@@ -645,6 +896,14 @@ onDomReady(async () => {
   // or the browser's own locale — same fail-open-to-English pattern as
   // everywhere else once a company's real language is known.
   await loadLocale(detectPreAuthLocale());
+
+  // ── Connection state and app-shell updates ───────────────────────────────────
+  renderConnectionState();
+  if (offline) probeTimer = setInterval(probeServer, PROBE_INTERVAL_MS);
+  window.addEventListener('offline', () => setOffline(true));
+  window.addEventListener('online', probeServer);
+  document.getElementById('update-now-btn').addEventListener('click', applyUpdate);
+  registerServiceWorker();
 
   // ── Login form ───────────────────────────────────────────────────────────────
   document.getElementById('login-form').addEventListener('submit', async (e) => {
@@ -887,6 +1146,12 @@ onDomReady(async () => {
         on('invoices')   ? list(`/invoices?search=${e}&limit=5`)    : []
       ]);
       if (mine !== requestId) return; // a newer search is already under way
+      if (offline) {
+        results = [];
+        panel.innerHTML = `<div class="search-empty">${escapeHtml(t('pwa.cannotLoad'))}</div>`;
+        panel.hidden = false;
+        return;
+      }
 
       const groups = [
         [pluralTerm('customer'),  customers.map(c => ({ view: 'customers',  search: c.last_name,      primary: `${c.first_name} ${c.last_name}`, secondary: c.phone || c.email || '' }))],
@@ -976,18 +1241,7 @@ onDomReady(async () => {
 
   // ── Check existing session ────────────────────────────────────────────────────
   if (accessToken && !wantsSignup) {
-    try {
-      const user = await api('/auth/me');
-      currentUser = user;
-      // Reconstruct companyName from settings call
-      try {
-        const s = await api('/settings');
-        currentUser.companyName = s.company?.name || 'RepairPro';
-      } catch { currentUser.companyName = 'RepairPro'; }
-      showAppShell(currentUser);
-    } catch {
-      showLoginScreen();
-    }
+    await restoreSession();
   } else if (wantsSignup) {
     showSignupScreen();
   } else {

@@ -503,5 +503,17 @@
     "resetIntro": "Recebemos um pedido para redefinir a senha da sua conta do RepairPro.",
     "resetLink": "Abra este link para escolher uma nova senha (válido por 1 hora):",
     "resetIgnore": "Se você não fez esse pedido, pode ignorar esta mensagem."
+  },
+  "pwa": {
+    "offlineTitle": "Sem conexão.",
+    "offlineBanner": "Você pode navegar pelo aplicativo, mas os dados não podem ser carregados nem salvos até a rede voltar.",
+    "cannotLoad": "Sem conexão: isto não pode ser carregado agora. Será carregado quando a rede voltar.",
+    "cannotSave": "Sem conexão: ainda não é possível salvar. Nada foi enviado; tente novamente quando a rede voltar.",
+    "saveInterrupted": "A conexão caiu durante o salvamento. Pode ter sido salvo ou não: verifique antes de tentar novamente.",
+    "needsNetwork": "Sem conexão. Isto precisa da rede; tente novamente quando ela voltar.",
+    "serverUnavailable": "O servidor não está respondendo agora. Tente novamente em instantes.",
+    "backOnline": "Conexão restabelecida.",
+    "updateAvailable": "Uma nova versão do RepairPro está pronta.",
+    "updateNow": "Atualizar agora"
   }
 }

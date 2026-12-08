@@ -503,5 +503,17 @@
     "resetIntro": "Vi har fått en begäran om att återställa lösenordet för ditt RepairPro-konto.",
     "resetLink": "Öppna länken för att välja ett nytt lösenord (giltig i 1 timme):",
     "resetIgnore": "Om du inte begärde detta kan du bortse från det här mejlet."
+  },
+  "pwa": {
+    "offlineTitle": "Ingen anslutning.",
+    "offlineBanner": "Du kan röra dig i appen, men data kan inte läsas in eller sparas förrän nätverket är tillbaka.",
+    "cannotLoad": "Ingen anslutning: detta kan inte läsas in just nu. Det läses in när nätverket är tillbaka.",
+    "cannotSave": "Ingen anslutning: det går inte att spara än. Inget skickades; försök igen när nätverket är tillbaka.",
+    "saveInterrupted": "Anslutningen bröts medan det sparades. Det kan ha sparats eller inte: kontrollera innan du försöker igen.",
+    "needsNetwork": "Ingen anslutning. Detta kräver nätverket; försök igen när det är tillbaka.",
+    "serverUnavailable": "Servern svarar inte just nu. Försök igen om en stund.",
+    "backOnline": "Anslutningen är återställd.",
+    "updateAvailable": "En ny version av RepairPro är klar.",
+    "updateNow": "Uppdatera nu"
   }
 }

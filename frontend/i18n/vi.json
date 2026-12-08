@@ -503,5 +503,17 @@
     "resetIntro": "Chúng tôi đã nhận được yêu cầu đặt lại mật khẩu cho tài khoản RepairPro của bạn.",
     "resetLink": "Mở liên kết này để chọn mật khẩu mới (có hiệu lực trong 1 giờ):",
     "resetIgnore": "Nếu bạn không yêu cầu, hãy bỏ qua email này."
+  },
+  "pwa": {
+    "offlineTitle": "Không có kết nối.",
+    "offlineBanner": "Bạn vẫn có thể di chuyển trong ứng dụng, nhưng không thể tải hoặc lưu dữ liệu cho đến khi có mạng trở lại.",
+    "cannotLoad": "Không có kết nối: hiện không thể tải nội dung này. Nội dung sẽ được tải khi có mạng trở lại.",
+    "cannotSave": "Không có kết nối: chưa thể lưu. Chưa có gì được gửi; hãy thử lại khi có mạng.",
+    "saveInterrupted": "Mất kết nối trong lúc lưu. Dữ liệu có thể đã được lưu hoặc chưa: hãy kiểm tra trước khi thử lại.",
+    "needsNetwork": "Không có kết nối. Thao tác này cần mạng; hãy thử lại khi có mạng.",
+    "serverUnavailable": "Máy chủ hiện không phản hồi. Hãy thử lại sau giây lát.",
+    "backOnline": "Đã khôi phục kết nối.",
+    "updateAvailable": "Đã có phiên bản RepairPro mới.",
+    "updateNow": "Cập nhật ngay"
   }
 }

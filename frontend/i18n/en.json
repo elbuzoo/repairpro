@@ -503,5 +503,17 @@
     "resetIntro": "We received a request to reset the password for your RepairPro account.",
     "resetLink": "Open this link to choose a new password (valid for 1 hour):",
     "resetIgnore": "If you did not request this, you can ignore this email."
+  },
+  "pwa": {
+    "offlineTitle": "No connection.",
+    "offlineBanner": "You can move around the app, but data can't be loaded or saved until the network is back.",
+    "cannotLoad": "No connection: this can't be loaded right now. It will load when the network is back.",
+    "cannotSave": "No connection: can't save yet. Nothing was sent; try again when the network is back.",
+    "saveInterrupted": "The connection dropped while saving. It may or may not have been saved: check before trying again.",
+    "needsNetwork": "No connection. This needs the network; try again when it's back.",
+    "serverUnavailable": "The server isn't responding right now. Try again in a moment.",
+    "backOnline": "Connection restored.",
+    "updateAvailable": "A new version of RepairPro is ready.",
+    "updateNow": "Update now"
   }
 }

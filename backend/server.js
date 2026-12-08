@@ -30,6 +30,7 @@ import subscriptionRoutes from './routes/subscription.js';
 import webhookRoutes     from './routes/webhooks.js';
 import { errorHandler }  from './middleware/errorHandler.js';
 import { notFound }      from './middleware/notFound.js';
+import { serviceWorkerSource } from './services/appShell.js';
 import { missingProductionConfig, trustProxySetting, clientIpHeader } from './config/env.js';
 
 dotenv.config();
@@ -135,7 +136,22 @@ app.use('/api', notFound);
 
 // ── Serve Frontend ─────────────────────────────────────────────────────────────
 const frontendBuild = path.join(__dirname, '../frontend');
-app.use(express.static(frontendBuild));
+// The service worker carries the app shell's version (a hash of its files),
+// so it is generated per request and never cached by the browser: a stale
+// sw.js is how a PWA gets stuck on an old version. See services/appShell.js.
+app.get('/sw.js', (req, res, next) => {
+  try {
+    res.set('Cache-Control', 'no-cache');
+    res.type('application/javascript').send(serviceWorkerSource(frontendBuild));
+  } catch (err) { next(err); }
+});
+// Pages and the manifest are always revalidated. The service worker
+// precaches with cache: 'reload' anyway; this covers the first visit.
+app.use(express.static(frontendBuild, {
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('.html') || filePath.endsWith('manifest.json')) res.set('Cache-Control', 'no-cache');
+  }
+}));
 // Customer-facing status page; the token in the path is read by track.js.
 app.get('/track/:token', (req, res) => {
   res.sendFile(path.join(frontendBuild, 'track.html'));

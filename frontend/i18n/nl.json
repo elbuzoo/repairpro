@@ -503,5 +503,17 @@
     "resetIntro": "We hebben een verzoek ontvangen om het wachtwoord van je RepairPro-account opnieuw in te stellen.",
     "resetLink": "Open deze link om een nieuw wachtwoord te kiezen (1 uur geldig):",
     "resetIgnore": "Heb je dit niet aangevraagd? Dan kun je deze e-mail negeren."
+  },
+  "pwa": {
+    "offlineTitle": "Geen verbinding.",
+    "offlineBanner": "U kunt door de app navigeren, maar gegevens kunnen pas weer worden geladen of opgeslagen als het netwerk terug is.",
+    "cannotLoad": "Geen verbinding: dit kan nu niet worden geladen. Het wordt geladen zodra het netwerk terug is.",
+    "cannotSave": "Geen verbinding: opslaan is nog niet mogelijk. Er is niets verzonden; probeer het opnieuw als het netwerk terug is.",
+    "saveInterrupted": "De verbinding viel weg tijdens het opslaan. Het kan wel of niet zijn opgeslagen: controleer dit voordat u het opnieuw probeert.",
+    "needsNetwork": "Geen verbinding. Hiervoor is het netwerk nodig; probeer het opnieuw als het terug is.",
+    "serverUnavailable": "De server reageert nu niet. Probeer het zo meteen opnieuw.",
+    "backOnline": "Verbinding hersteld.",
+    "updateAvailable": "Er is een nieuwe versie van RepairPro klaar.",
+    "updateNow": "Nu bijwerken"
   }
 }

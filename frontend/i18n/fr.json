@@ -503,5 +503,17 @@
     "resetIntro": "Nous avons reçu une demande de réinitialisation du mot de passe de votre compte RepairPro.",
     "resetLink": "Ouvrez ce lien pour choisir un nouveau mot de passe (valable 1 heure) :",
     "resetIgnore": "Si vous n’êtes pas à l’origine de cette demande, vous pouvez ignorer ce message."
+  },
+  "pwa": {
+    "offlineTitle": "Pas de connexion.",
+    "offlineBanner": "Vous pouvez naviguer dans l'application, mais les données ne peuvent être ni chargées ni enregistrées tant que le réseau n'est pas revenu.",
+    "cannotLoad": "Pas de connexion : impossible de charger ceci pour l'instant. Le chargement se fera au retour du réseau.",
+    "cannotSave": "Pas de connexion : enregistrement impossible pour l'instant. Rien n'a été envoyé ; réessayez au retour du réseau.",
+    "saveInterrupted": "La connexion a été coupée pendant l'enregistrement. Il a peut-être été enregistré, ou non : vérifiez avant de réessayer.",
+    "needsNetwork": "Pas de connexion. Cette action nécessite le réseau ; réessayez à son retour.",
+    "serverUnavailable": "Le serveur ne répond pas pour le moment. Réessayez dans un instant.",
+    "backOnline": "Connexion rétablie.",
+    "updateAvailable": "Une nouvelle version de RepairPro est prête.",
+    "updateNow": "Mettre à jour"
   }
 }

@@ -503,5 +503,17 @@
     "resetIntro": "Kami menerima permintaan untuk mengatur ulang kata sandi akun RepairPro Anda.",
     "resetLink": "Buka tautan ini untuk memilih kata sandi baru (berlaku 1 jam):",
     "resetIgnore": "Jika Anda tidak memintanya, abaikan email ini."
+  },
+  "pwa": {
+    "offlineTitle": "Tidak ada koneksi.",
+    "offlineBanner": "Anda bisa berpindah-pindah di aplikasi, tetapi data tidak dapat dimuat atau disimpan sampai jaringan kembali.",
+    "cannotLoad": "Tidak ada koneksi: ini tidak dapat dimuat sekarang. Akan dimuat saat jaringan kembali.",
+    "cannotSave": "Tidak ada koneksi: belum bisa menyimpan. Tidak ada yang terkirim; coba lagi saat jaringan kembali.",
+    "saveInterrupted": "Koneksi terputus saat menyimpan. Mungkin sudah tersimpan, mungkin belum: periksa sebelum mencoba lagi.",
+    "needsNetwork": "Tidak ada koneksi. Ini memerlukan jaringan; coba lagi saat jaringan kembali.",
+    "serverUnavailable": "Server sedang tidak merespons. Coba lagi sebentar lagi.",
+    "backOnline": "Koneksi pulih.",
+    "updateAvailable": "Versi baru RepairPro sudah siap.",
+    "updateNow": "Perbarui sekarang"
   }
 }

@@ -8,6 +8,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#1F3A68">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="RepairPro">
 </head>
 <body>
 
@@ -296,6 +301,14 @@
         <div class="topbar-company" id="topbar-company">RepairPro Services</div>
       </header>
 
+      <div class="connection-banner" id="connection-banner" role="status" hidden>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" y1="2" x2="22" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        <span><strong data-i18n="pwa.offlineTitle">No connection.</strong> <span data-i18n="pwa.offlineBanner">You can move around the app, but data can't be loaded or saved until the network is back.</span></span>
+      </div>
+      <div class="update-banner" id="update-banner" role="status" hidden>
+        <span data-i18n="pwa.updateAvailable">A new version of RepairPro is ready.</span>
+        <button type="button" class="banner-link" id="update-now-btn" data-i18n="pwa.updateNow">Update now</button>
+      </div>
       <div class="subscription-banner" id="subscription-banner" role="status" hidden></div>
 
       <main class="content" id="main-content">
@@ -322,6 +335,12 @@
 
   <!-- Filled only while printing a work-order ticket (see components/workorders.js) -->
   <div id="print-area"></div>
+
+  <!-- Offline notice for the sign-in screens (the app shell has its own banner) -->
+  <div class="offline-pill" id="offline-pill" role="status" hidden>
+    <span class="offline-dot" aria-hidden="true"></span>
+    <span data-i18n="pwa.offlineTitle">No connection.</span>
+  </div>
 
   <!-- Toast Notifications -->
   <div class="toast-container" id="toast-container" role="status" aria-live="polite"></div>

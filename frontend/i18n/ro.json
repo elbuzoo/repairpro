@@ -503,5 +503,17 @@
     "resetIntro": "Am primit o cerere de resetare a parolei pentru contul tău RepairPro.",
     "resetLink": "Deschide acest link pentru a alege o parolă nouă (valabil 1 oră):",
     "resetIgnore": "Dacă nu ai cerut asta, poți ignora acest e-mail."
+  },
+  "pwa": {
+    "offlineTitle": "Fără conexiune.",
+    "offlineBanner": "Puteți naviga prin aplicație, dar datele nu pot fi încărcate sau salvate până nu revine rețeaua.",
+    "cannotLoad": "Fără conexiune: acest conținut nu poate fi încărcat acum. Se va încărca atunci când revine rețeaua.",
+    "cannotSave": "Fără conexiune: nu se poate salva încă. Nu s-a trimis nimic; încercați din nou când revine rețeaua.",
+    "saveInterrupted": "Conexiunea s-a întrerupt în timpul salvării. Este posibil să se fi salvat sau nu: verificați înainte de a încerca din nou.",
+    "needsNetwork": "Fără conexiune. Este nevoie de rețea; încercați din nou când revine.",
+    "serverUnavailable": "Serverul nu răspunde momentan. Încercați din nou peste câteva clipe.",
+    "backOnline": "Conexiune restabilită.",
+    "updateAvailable": "O versiune nouă RepairPro este pregătită.",
+    "updateNow": "Actualizează acum"
   }
 }

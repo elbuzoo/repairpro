@@ -503,5 +503,17 @@
     "resetIntro": "Wir haben eine Anfrage zum Zurücksetzen des Passworts für Ihr RepairPro-Konto erhalten.",
     "resetLink": "Öffnen Sie diesen Link, um ein neues Passwort festzulegen (1 Stunde gültig):",
     "resetIgnore": "Falls Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren."
+  },
+  "pwa": {
+    "offlineTitle": "Keine Verbindung.",
+    "offlineBanner": "Sie können sich in der App bewegen, aber Daten können erst wieder geladen oder gespeichert werden, wenn das Netz zurück ist.",
+    "cannotLoad": "Keine Verbindung: Dies kann gerade nicht geladen werden. Es wird geladen, sobald das Netz zurück ist.",
+    "cannotSave": "Keine Verbindung: Speichern ist noch nicht möglich. Es wurde nichts gesendet; versuchen Sie es erneut, wenn das Netz zurück ist.",
+    "saveInterrupted": "Die Verbindung brach beim Speichern ab. Möglicherweise wurde gespeichert, möglicherweise nicht: Prüfen Sie das, bevor Sie es erneut versuchen.",
+    "needsNetwork": "Keine Verbindung. Dafür wird das Netz benötigt; versuchen Sie es erneut, sobald es zurück ist.",
+    "serverUnavailable": "Der Server antwortet gerade nicht. Versuchen Sie es gleich noch einmal.",
+    "backOnline": "Verbindung wiederhergestellt.",
+    "updateAvailable": "Eine neue Version von RepairPro ist bereit.",
+    "updateNow": "Jetzt aktualisieren"
   }
 }

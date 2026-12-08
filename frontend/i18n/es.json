@@ -503,5 +503,17 @@
     "resetIntro": "Recibimos una solicitud para restablecer la contraseña de su cuenta de RepairPro.",
     "resetLink": "Abra este enlace para elegir una nueva contraseña (válido por 1 hora):",
     "resetIgnore": "Si no lo solicitó, puede ignorar este mensaje."
+  },
+  "pwa": {
+    "offlineTitle": "Sin conexión.",
+    "offlineBanner": "Puede moverse por la aplicación, pero no se pueden cargar ni guardar datos hasta que vuelva la red.",
+    "cannotLoad": "Sin conexión: esto no se puede cargar ahora. Se cargará cuando vuelva la red.",
+    "cannotSave": "Sin conexión: no se puede guardar todavía. No se envió nada; vuelva a intentarlo cuando regrese la red.",
+    "saveInterrupted": "Se cortó la conexión mientras se guardaba. Puede que se haya guardado o no: compruébelo antes de volver a intentarlo.",
+    "needsNetwork": "Sin conexión. Esto necesita red; vuelva a intentarlo cuando regrese.",
+    "serverUnavailable": "El servidor no responde en este momento. Vuelva a intentarlo en unos instantes.",
+    "backOnline": "Conexión restablecida.",
+    "updateAvailable": "Hay una versión nueva de RepairPro lista.",
+    "updateNow": "Actualizar ahora"
   }
 }

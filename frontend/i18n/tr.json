@@ -503,5 +503,17 @@
     "resetIntro": "RepairPro hesabınızın parolasını sıfırlama isteği aldık.",
     "resetLink": "Yeni bir parola belirlemek için bu bağlantıyı açın (1 saat geçerlidir):",
     "resetIgnore": "Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz."
+  },
+  "pwa": {
+    "offlineTitle": "Bağlantı yok.",
+    "offlineBanner": "Uygulamada gezinebilirsiniz, ancak ağ geri gelene kadar veriler yüklenemez veya kaydedilemez.",
+    "cannotLoad": "Bağlantı yok: bu şu anda yüklenemiyor. Ağ geri geldiğinde yüklenecek.",
+    "cannotSave": "Bağlantı yok: henüz kaydedilemiyor. Hiçbir şey gönderilmedi; ağ geri geldiğinde tekrar deneyin.",
+    "saveInterrupted": "Kaydederken bağlantı koptu. Kaydedilmiş de olabilir, kaydedilmemiş de: tekrar denemeden önce kontrol edin.",
+    "needsNetwork": "Bağlantı yok. Bunun için ağ gerekiyor; geri geldiğinde tekrar deneyin.",
+    "serverUnavailable": "Sunucu şu anda yanıt vermiyor. Birazdan tekrar deneyin.",
+    "backOnline": "Bağlantı yeniden kuruldu.",
+    "updateAvailable": "RepairPro'nun yeni bir sürümü hazır.",
+    "updateNow": "Şimdi güncelle"
   }
 }

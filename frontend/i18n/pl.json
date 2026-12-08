@@ -503,5 +503,17 @@
     "resetIntro": "Otrzymaliśmy prośbę o zresetowanie hasła do Twojego konta RepairPro.",
     "resetLink": "Otwórz ten link, aby ustawić nowe hasło (ważny 1 godzinę):",
     "resetIgnore": "Jeśli to nie Ty, zignoruj tę wiadomość."
+  },
+  "pwa": {
+    "offlineTitle": "Brak połączenia.",
+    "offlineBanner": "Możesz poruszać się po aplikacji, ale danych nie można wczytać ani zapisać, dopóki sieć nie wróci.",
+    "cannotLoad": "Brak połączenia: nie można teraz tego wczytać. Wczyta się, gdy sieć wróci.",
+    "cannotSave": "Brak połączenia: nie można jeszcze zapisać. Nic nie zostało wysłane; spróbuj ponownie, gdy sieć wróci.",
+    "saveInterrupted": "Połączenie zostało przerwane podczas zapisywania. Mogło zostać zapisane albo nie: sprawdź przed ponowną próbą.",
+    "needsNetwork": "Brak połączenia. To wymaga sieci; spróbuj ponownie, gdy wróci.",
+    "serverUnavailable": "Serwer w tej chwili nie odpowiada. Spróbuj ponownie za chwilę.",
+    "backOnline": "Połączenie przywrócone.",
+    "updateAvailable": "Nowa wersja RepairPro jest gotowa.",
+    "updateNow": "Aktualizuj teraz"
   }
 }
