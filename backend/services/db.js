@@ -24,6 +24,17 @@ export const pool = mysql.createPool({
   dateStrings:        false
 });
 
+// `timezone` above only tells mysql2 how to read values; MySQL itself
+// converts TIMESTAMP columns (created_at, last_login_at, ...) to the session
+// time zone, which defaults to the server's. On a server outside UTC every
+// timestamp then reached the app shifted by that offset, and NOW()/CURDATE()
+// ran in local time. Set the session to UTC on every new connection; a
+// connection runs its commands in order, so this runs before anything else
+// on it. TIMESTAMP is stored in UTC, so no stored value changes.
+pool.on('connection', (conn) => {
+  conn.query("SET time_zone = '+00:00'");
+});
+
 /**
  * Test the DB connection on startup.
  */
