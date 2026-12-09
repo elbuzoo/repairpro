@@ -604,6 +604,17 @@ export function formatDate(d) {
   });
 }
 
+// A real timestamp as "2 hours ago" / "hace 2 horas", in the interface language.
+export function formatTimeAgo(d) {
+  if (!d) return '—';
+  const seconds = (new Date(d).getTime() - Date.now()) / 1000;
+  const rtf = new Intl.RelativeTimeFormat(dateLocale(), { numeric: 'auto' });
+  const abs = Math.abs(seconds);
+  if (abs < 3600)  return rtf.format(Math.round(seconds / 60), 'minute');
+  if (abs < 86400) return rtf.format(Math.round(seconds / 3600), 'hour');
+  return rtf.format(Math.round(seconds / 86400), 'day');
+}
+
 // Today (or the given moment) as YYYY-MM-DD in the viewer's own timezone, for date inputs.
 export function localIsoDate(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

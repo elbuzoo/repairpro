@@ -1,7 +1,7 @@
 -- ================================================================
 -- RepairPro -- Full MySQL Schema (DDL only, no seed data)
 --
--- Regenerated 2026-11-19 via a live SHOW CREATE TABLE dump
+-- Regenerated 2026-12-09 via a live SHOW CREATE TABLE dump
 -- of the actual running dev database, to replace a schema.sql that had
 -- drifted out of sync with reality (missing the PHASE 4 vertical-config
 -- columns/tables, per-company appliance_categories/repair_statuses, the
@@ -165,6 +165,7 @@ CREATE TABLE `invoice_items` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `invoice_id` int unsigned NOT NULL,
   `inventory_id` int unsigned DEFAULT NULL,
+  `takes_stock` tinyint(1) NOT NULL DEFAULT '1',
   `item_type` enum('part','labor','service','other') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'part',
   `description` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `quantity` decimal(10,3) NOT NULL DEFAULT '1.000',

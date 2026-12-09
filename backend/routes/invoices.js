@@ -74,8 +74,16 @@ router.post('/', requirePermission('invoices', 'rw'), async (req, res, next) => 
     // are INT), so those lines need a positive whole-number quantity.
     // Unlinked lines (labor hours etc.) may stay fractional --
     // invoice_items.quantity is DECIMAL(10,3).
+    //
+    // takes_stock (default true) says whether a linked line takes its units
+    // out of stock. false bills a part that already left by a manual "out"
+    // adjustment (the technician took it), so it doesn't leave twice; the UI
+    // asks only when such a recent out exists (GET /inventory/:id/unbilled-outs).
     const stockOut = new Map(); // inventory_id -> units, several lines may share a product
     for (const it of items) {
+      if (it.takes_stock !== undefined && ![true, false, 0, 1].includes(it.takes_stock)) {
+        return res.status(400).json({ error: 'takes_stock must be true or false.' });
+      }
       if (it.inventory_id === undefined || it.inventory_id === null || it.inventory_id === '') continue;
       const invId = Number(it.inventory_id);
       const qty = Number(it.quantity);
@@ -166,9 +174,10 @@ router.post('/', requirePermission('invoices', 'rw'), async (req, res, next) => 
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
         await conn.execute(
-          `INSERT INTO invoice_items (invoice_id, inventory_id, item_type, description, quantity, unit_price, total, sort_order)
-           VALUES (?,?,?,?,?,?,?,?)`,
-          [invId, it.inventory_id || null, it.item_type || 'part', it.description,
+          `INSERT INTO invoice_items (invoice_id, inventory_id, takes_stock, item_type, description, quantity, unit_price, total, sort_order)
+           VALUES (?,?,?,?,?,?,?,?,?)`,
+          [invId, it.inventory_id || null, it.takes_stock === false || it.takes_stock === 0 ? 0 : 1,
+           it.item_type || 'part', it.description,
            it.quantity, it.unit_price, it.quantity * it.unit_price, i]
         );
       }

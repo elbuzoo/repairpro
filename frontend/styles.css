@@ -991,6 +991,13 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 .li-field { display: block; min-width: 0; }
 /* Wide screens name the columns once in .line-item-head; phones label each field. */
 .li-label { display: none; }
+/* "This product left stock recently without an invoice": asked under the line. */
+.li-stock-check { margin: -2px 0 12px; padding: 8px 12px; font-size: 13px; min-inline-size: 0; }
+.li-stock-check legend { float: inline-start; width: 100%; padding: 0; font-weight: 600; }
+.li-stock-check ul { clear: both; margin: 4px 0 6px; padding-inline-start: 18px; }
+.li-stock-question { font-weight: 600; margin-bottom: 4px; }
+.li-stock-check .check-label { display: flex; margin: 2px 0; }
+.li-stock-check.needs-answer { outline: 2px solid var(--danger-fill); outline-offset: 1px; }
 
 /* ── Buttons ─────────────────────────────────────────────────────────────── */
 .btn {

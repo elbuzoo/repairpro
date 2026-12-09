@@ -1,7 +1,7 @@
 /**
  * RepairPro - Invoices View
  */
-import { api, apiBlob, formatCurrency, formatDate, statusBadge, invoiceBalanceCell, paymentMethodLabel, toast, openModal, closeModal, terms, escapeHtml, icon, holdInputFocus, downloadCsv, isoDate, localIsoDate, t } from '../app.js';
+import { api, apiBlob, formatCurrency, formatDate, statusBadge, invoiceBalanceCell, paymentMethodLabel, toast, openModal, closeModal, terms, escapeHtml, icon, holdInputFocus, downloadCsv, isoDate, localIsoDate, formatTimeAgo, t } from '../app.js';
 
 // The PDF endpoint requires the same Bearer-token auth as every other API
 // call, so it can't be a plain <a href> navigation (which never carries an
@@ -177,6 +177,40 @@ export async function render(container, params = {}) {
             <div class="inv-total-row grand" style="width:240px;"><span>${t('common.total')}</span><span class="td-mono">${formatCurrency(sub + tax)}</span></div>`;
       }
 
+      // A line that picks a product which recently left stock by a manual
+      // "out" with no invoice (the technician took it) asks whether it takes
+      // the part out again. Unanswered (takes_stock === null) blocks creating
+      // the invoice; with no such out nothing is shown and the line takes stock.
+      function stockQuestionHtml(item, idx) {
+        if (!item.inventory_id || !item.unbilled_outs?.length) return '';
+        const outs = item.unbilled_outs.map(o => `<li>${escapeHtml(t('invoices.unbilledOutLine', { when: formatTimeAgo(o.created_at), count: o.quantity }))}${
+          o.order_number ? ` · ${escapeHtml(o.order_number)}` : ''}${
+          o.user_name ? ` · ${escapeHtml(o.user_name)}` : ''}${
+          o.notes ? ` · “${escapeHtml(o.notes)}”` : ''}</li>`).join('');
+        return `
+          <fieldset class="alert alert-warning li-stock-check" data-idx="${idx}">
+            <legend class="li-stock-title">${t('invoices.unbilledOutsTitle')}</legend>
+            <ul>${outs}</ul>
+            <div class="li-stock-question">${t('invoices.takeStockAgainQuestion')}</div>
+            <label class="check-label"><input type="radio" name="ts-${idx}" value="0" data-idx="${idx}" class="ts-radio" ${item.takes_stock === false ? 'checked' : ''}> ${t('invoices.takesStockNo')}</label>
+            <label class="check-label"><input type="radio" name="ts-${idx}" value="1" data-idx="${idx}" class="ts-radio" ${item.takes_stock === true ? 'checked' : ''}> ${t('invoices.takesStockYes')}</label>
+          </fieldset>`;
+      }
+
+      // Asks the server for the product's recent unbilled manual outs. Only
+      // the line that still holds the same product is updated, in case the
+      // choice changed meanwhile. If the check fails the line keeps the
+      // default (takes stock), as before this check existed.
+      async function checkUnbilledOuts(item, productId) {
+        try {
+          const { data } = await api(`/inventory/${productId}/unbilled-outs`);
+          if (item.inventory_id !== productId || !lineItems.includes(item) || !data.length) return;
+          item.unbilled_outs = data;
+          item.takes_stock = null;
+          renderItems();
+        } catch { /* keep the default */ }
+      }
+
       function renderItems() {
         // Each field carries its own label: above the field on a phone, and
         // replaced by one row of column headings on a wider screen. Placeholders
@@ -213,6 +247,7 @@ export async function render(container, params = {}) {
               data-idx="${idx}" data-field="unit_price"></label>
             <button class="btn btn-danger btn-xs rm-item" data-idx="${idx}" aria-label="${t('invoices.removeLine')}" title="${t('invoices.removeLine')}">&times;</button>
           </div>
+          ${stockQuestionHtml(item, idx)}
         `).join('') + `
           <hr class="divider" style="margin:12px 0;">
           <div id="inv-totals" style="display:flex;justify-content:flex-end;flex-direction:column;align-items:flex-end;gap:4px;">${totalsHtml()}</div>`;
@@ -240,6 +275,9 @@ export async function render(container, params = {}) {
               // whole units, so the quantity is rounded up to one.
               const p = productById.get(e.target.value);
               item.inventory_id = p ? p.id : null;
+              item.unbilled_outs = null;
+              item.takes_stock = true;
+              if (p) checkUnbilledOuts(item, p.id);
               if (p) {
                 item.description = p.name;
                 item.unit_price = Number(p.sell_price);
@@ -250,6 +288,13 @@ export async function render(container, params = {}) {
               item[field] = e.target.value;
             }
             renderItems();
+          });
+        });
+
+        body.querySelectorAll('.ts-radio').forEach(el => {
+          el.addEventListener('change', (e) => {
+            lineItems[parseInt(e.target.dataset.idx)].takes_stock = e.target.value === '1';
+            e.target.closest('.li-stock-check').classList.remove('needs-answer');
           });
         });
 
@@ -319,6 +364,13 @@ export async function render(container, params = {}) {
         if (lineItems.some(i => i.inventory_id && (!Number.isInteger(i.quantity) || i.quantity < 1))) {
           toast(t('invoices.wholeQuantityToast'), 'error'); return;
         }
+        const unanswered = lineItems.findIndex(i => i.inventory_id && i.takes_stock === null);
+        if (unanswered !== -1) {
+          const box = body.querySelector(`.li-stock-check[data-idx="${unanswered}"]`);
+          box?.classList.add('needs-answer');
+          box?.querySelector('input')?.focus();
+          toast(t('invoices.answerStockQuestionToast'), 'error'); return;
+        }
 
         try {
           await api('/invoices', {
@@ -328,7 +380,9 @@ export async function render(container, params = {}) {
               work_order_id: body.querySelector('#inv-wo').value || null,
               issue_date:    body.querySelector('#inv-issue').value,
               due_date:      body.querySelector('#inv-due').value,
-              items:         lineItems,
+              // unbilled_outs is UI-only; takes_stock goes only on linked lines.
+              items:         lineItems.map(({ unbilled_outs: _outs, takes_stock, ...i }) =>
+                               i.inventory_id ? { ...i, takes_stock: takes_stock !== false } : i),
               notes:         body.querySelector('#inv-notes').value.trim()
             })
           });
@@ -373,7 +427,7 @@ export async function render(container, params = {}) {
           <tbody>
             ${inv.items.map(item => `
               <tr>
-                <td>${escapeHtml(item.description)}</td>
+                <td>${escapeHtml(item.description)}${item.inventory_id && !item.takes_stock ? `<div class="td-sub">${t('invoices.billedOnlyNote')}</div>` : ''}</td>
                 <td><span class="badge badge-gray">${t(`invoices.itemTypes.${item.item_type}`)}</span></td>
                 <td>${item.quantity}</td>
                 <td class="td-mono" style="text-align:end;">${formatCurrency(item.unit_price)}</td>

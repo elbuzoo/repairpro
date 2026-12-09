@@ -366,6 +366,8 @@ model InvoiceItem {
   id          Int      @id @default(autoincrement()) @db.UnsignedInt
   invoiceId   Int      @map("invoice_id") @db.UnsignedInt
   inventoryId Int?     @map("inventory_id") @db.UnsignedInt
+  // 0 = bills the product without taking it from stock (it already left by a manual adjustment).
+  takesStock  Boolean  @default(true) @map("takes_stock")
   itemType    ItemType @default(part) @map("item_type")
   description String   @db.VarChar(255)
   quantity    Decimal  @default(1.000) @db.Decimal(10, 3)

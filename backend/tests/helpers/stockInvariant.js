@@ -5,7 +5,9 @@
  *   draft            -> its movements net to 0 (a draft is not a sale)
  *   void / cancelled -> its movements net to 0 (voiding gave everything back)
  *   anything else    -> 'out' minus 'in' equals the quantity on its lines
- *                       linked to that product
+ *                       linked to that product that take stock
+ *                       (takes_stock = 1; a 0 line only bills a part that
+ *                       already left by a manual adjustment)
  *
  * If someone adds editing of invoice lines without adjusting stock, an
  * invoice's lines and its movements stop matching and this fails.
@@ -25,7 +27,7 @@ export async function assertStockInvariant(companyId) {
      ) k ON k.invoice_id = inv.id
      LEFT JOIN (
        SELECT invoice_id, inventory_id, SUM(quantity) AS qty
-       FROM invoice_items WHERE inventory_id IS NOT NULL
+       FROM invoice_items WHERE inventory_id IS NOT NULL AND takes_stock = 1
        GROUP BY invoice_id, inventory_id
      ) l ON l.invoice_id = inv.id AND l.inventory_id = k.inventory_id
      LEFT JOIN (

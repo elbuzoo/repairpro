@@ -43,9 +43,11 @@ export async function takeInvoiceStock(conn, { invoiceId, invoiceNumber, company
   );
   if (Number(taken.n) > 0) return [];
 
+  // A line with takes_stock = 0 bills a part that already left stock by a
+  // manual adjustment; it must not take it a second time.
   const [lines] = await conn.execute(
     `SELECT inventory_id, SUM(quantity) AS quantity FROM invoice_items
-     WHERE invoice_id = ? AND inventory_id IS NOT NULL
+     WHERE invoice_id = ? AND inventory_id IS NOT NULL AND takes_stock = 1
      GROUP BY inventory_id ORDER BY inventory_id`,
     [invoiceId]
   );
